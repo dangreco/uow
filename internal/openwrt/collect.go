@@ -24,6 +24,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/dangreco/uow/internal/domain/radio"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 )
@@ -455,14 +456,13 @@ func parseWirelessStatus(b []byte) []wifiDevice {
 	if json.Unmarshal(b, &st) != nil {
 		return nil
 	}
-	name := map[string]string{"2g": "ng", "5g": "na", "6g": "6e"}
 	var out []wifiDevice
 	for sec, r := range st {
-		band := name[r.Config.Band]
-		if r.Disabled || band == "" {
+		band, err := radio.ParseBand(r.Config.Band)
+		if r.Disabled || err != nil {
 			continue
 		}
-		d := wifiDevice{Section: sec, Band: band, Channel: int(atoi(r.Config.Channel)), Width: 20}
+		d := wifiDevice{Section: sec, Band: band.UniFi(), Channel: int(atoi(r.Config.Channel)), Width: 20}
 		if w := atoi(strings.Trim(r.Config.HTMode, "EHTV+-")); w > 20 {
 			d.Width = int(w)
 		}

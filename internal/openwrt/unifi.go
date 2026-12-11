@@ -4,6 +4,7 @@ package openwrt
 
 import (
 	"fmt"
+	"github.com/dangreco/uow/internal/domain/radio"
 	"github.com/dangreco/uow/internal/models"
 	"github.com/dangreco/uow/internal/translate"
 	"net"
@@ -606,14 +607,11 @@ func (s *Snapshot) RadioNames() map[string]string {
 	m := map[string]string{}
 	names := s.radioNames()
 	for i, r := range s.Radios {
-		b := "5g"
-		switch r.Band {
-		case "ng":
-			b = "2g"
-		case "6e":
-			b = "6g"
+		b, err := radio.ParseBand(r.Band)
+		if err != nil {
+			b = radio.Band5G
 		}
-		m[names[i]] = b
+		m[names[i]] = b.UCI()
 	}
 	return m
 }
