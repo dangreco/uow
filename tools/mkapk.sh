@@ -4,7 +4,9 @@
 # binaries in dist/openwrt/bin (tools/build.sh), without the OpenWrt SDK.
 #
 #   tools/mkapk.sh [OPENWRT_ARCH...]     default: a set of common arches
-#   tools/mkapk.sh --get-apk             fetch a static apk-tools v3 (Alpine)
+#
+# Run it in `nix develop`, which provides apk-tools 3. Without Nix,
+# `tools/mkapk.sh --get-apk` fetches a static apk-tools v3 (Alpine, x86_64 hosts).
 #
 # apk only installs a package whose arch is listed in the device's
 # /etc/apk/arch, so there is one package per OpenWrt arch (cat /etc/apk/arch
@@ -66,7 +68,7 @@ find_apk() {
 		"$a" mkpkg 2>&1 | grep -q "not an apk command" && continue
 		echo "$a"; return
 	done
-	die "no apk-tools v3 with mkpkg found; run tools/mkapk.sh --get-apk, or set APK="
+	die "no apk-tools v3 with mkpkg found; use `nix develop`, run tools/mkapk.sh --get-apk, or set APK="
 }
 
 # OpenWrt arch -> Go binary from tools/build.sh (empty: not supported)

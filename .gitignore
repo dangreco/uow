@@ -6,3 +6,8 @@ dist/
 *.unf
 .secrets
 *.pass
+
+# Nix and local tooling
+.pre-commit-config.yaml
+result*
+.direnv/

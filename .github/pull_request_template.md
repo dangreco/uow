@@ -1,3 +1,4 @@
+<!-- PR title: type(scope): summary -->
 <!-- Short and factual. See CONTRIBUTING.md. -->
 
 **What was wrong**

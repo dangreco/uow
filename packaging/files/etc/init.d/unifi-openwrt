@@ -1,4 +1,5 @@
 #!/bin/sh /etc/rc.common
+# shellcheck shell=ash disable=SC2034 # START, STOP, USE_PROCD are read by /etc/rc.common
 # unifi-openwrt: this OpenWrt AP as a UniFi AP (inform, adoption, settings).
 
 START=99
@@ -37,7 +38,7 @@ start_service() {
 		-mac "$(cat /sys/class/net/br-lan/address)" \
 		-model "$model" -hostname "${hostname:-OpenWrt}" -url "$inform_url" -state "$STATE" \
 		-health-every 0 -ssh-listen ":$ssh_port" -stop-on-reset=false -portal-listen :8882 \
-		-locate-beep=$([ "$locate_beep" = 1 ] && echo true || echo false)
+		-locate-beep="$([ "$locate_beep" = 1 ] && echo true || echo false)"
 	[ "$apply" = 1 ] && procd_append_param command -apply
 	[ "$profile_caps" = 1 ] && procd_append_param command -profile-caps
 	[ "$mesh_uplink" = 1 ] && procd_append_param command -mesh-uplink

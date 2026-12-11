@@ -7,16 +7,20 @@ the OpenWrt SDK / add it to a feed.
 ### Build from the prebuilt binaries
 
 ```sh
-tools/build.sh            # cross-compile dist/openwrt/bin/uow-{armv7,aarch64,mipsel,mips,x86_64}
-tools/mkapk.sh --get-apk  # once: fetch a static apk-tools 3 (Alpine) to ~/.local/opt/apk-tools/bin
-tools/mkapk.sh            # packages for common arches, into dist/apk/
+nix develop                # Go, apk-tools 3 and the other tools; once per shell
+tools/build.sh             # cross-compile dist/openwrt/bin/uow-{armv7,aarch64,mipsel,mips,x86_64}
+tools/mkapk.sh             # packages for common arches, into dist/apk/
 tools/mkapk.sh arm_cortex-a15_neon-vfpv4   # or only the arch(es) you need
 ```
 
 `tools/mkapk.sh` needs an apk-tools 3 that has `mkpkg` (the `apk` on OpenWrt devices
-does not). It looks at `$APK`, then `~/.local/opt/apk-tools/bin/apk`, then `apk` in
-`PATH`. `--get-apk` (x86_64 hosts) downloads Alpine's `apk-tools-static` and checks
-it against the Alpine package index before installing it.
+does not); the dev shell has one. It looks at `$APK`, then
+`~/.local/opt/apk-tools/bin/apk`, then `apk` in `PATH`. Without Nix,
+`tools/mkapk.sh --get-apk` (x86_64 hosts) downloads Alpine's `apk-tools-static` and
+checks it against the Alpine package index before installing it.
+
+Set `VERSION=<semver>` for `tools/build.sh` (stamped into the binary, shown by
+`uow -version`) and `SEMVER=<semver>` for `tools/mkapk.sh` (becomes the apk version).
 
 apk installs a package only if its arch is listed in the device's `/etc/apk/arch`, so
 there is one package per OpenWrt arch. Find yours with `cat /etc/apk/arch` on the
@@ -25,8 +29,9 @@ would be about 40 MB, too big for most flash. Arches without a matching binary
 (ARMv5/v6, ARM cores without an FPU, mips64, i386) are skipped; use the SDK route for
 those.
 
-Output: `dist/apk/unifi-openwrt_<version>_<arch>.apk`. The version comes from
-`packaging/openwrt/unifi-openwrt/Makefile` (set `VERSION=` to override).
+Output: `dist/apk/unifi-openwrt_<version>_<arch>.apk`. The version comes from `SEMVER`
+(or `VERSION`, the apk version itself), else from
+`packaging/openwrt/unifi-openwrt/Makefile`.
 
 ### Install
 

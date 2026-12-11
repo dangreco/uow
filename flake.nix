@@ -1,0 +1,99 @@
+{
+  description = "uow: UniFi controller management for OpenWrt access points";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { self, nixpkgs, git-hooks }:
+    let
+      systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
+      forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system nixpkgs.legacyPackages.${system});
+
+      shellFiles = "^(packaging|tools)/.*\\.sh$|^packaging/files/usr/libexec/uow-update$|^packaging/files/etc/init\\.d/unifi-openwrt$";
+
+      # go vet needs the module cache, which the check sandbox lacks; there it
+      # runs in packages.uow's checkPhase instead.
+      hooksFor = { sandbox ? false }: system: pkgs: git-hooks.lib.${system}.run {
+        src = ./.;
+        hooks = {
+          gofmt.enable = true;
+          govet.enable = !sandbox;
+          shellcheck = {
+            enable = true;
+            files = shellFiles;
+            types_or = [ "file" ];
+            entry = "${pkgs.shellcheck}/bin/shellcheck -S warning";
+          };
+          commitizen.enable = true;
+          branch-name = {
+            enable = true;
+            name = "branch-name";
+            description = "Branch name follows Conventional Branch";
+            entry = "${pkgs.writeShellScript "branch-name" ''
+              exec sh tools/check-branch.sh "$(git branch --show-current)"
+            ''}";
+            language = "system";
+            pass_filenames = false;
+            always_run = true;
+            stages = [ "pre-push" ];
+          };
+        };
+      };
+    in
+    {
+      packages = forAllSystems (system: pkgs: rec {
+        uow = pkgs.buildGoModule {
+          pname = "uow";
+          version = "dev";
+          src = ./.;
+          vendorHash = "sha256-QRkNiaX+C0MKkhJxxfEhkmTSRvw2qn0IqBTDFwKdeo8=";
+          env.CGO_ENABLED = "0";
+          subPackages = [ "cmd/uow" ];
+          ldflags = [ "-s" "-w" "-X main.version=dev" ];
+          doCheck = true;
+          checkPhase = ''
+            runHook preCheck
+            go vet ./...
+            go test ./...
+            runHook postCheck
+          '';
+          meta.mainProgram = "uow";
+        };
+        default = uow;
+      });
+
+      checks = forAllSystems (system: pkgs: {
+        hooks = hooksFor { sandbox = true; } system pkgs;
+        uow = self.packages.${system}.uow;
+        check-branch = pkgs.runCommand "check-branch-test" { } ''
+          cp -r ${./.} src
+          chmod -R u+w src
+          cd src
+          sh tools/check-branch_test.sh
+          touch $out
+        '';
+      });
+
+      devShells = forAllSystems (system: pkgs: {
+        default = pkgs.mkShell {
+          inherit (hooksFor { } system pkgs) shellHook;
+          packages = (hooksFor { } system pkgs).enabledPackages ++ (with pkgs; [
+            go
+            gopls
+            apk-tools
+            commitizen
+            gh
+            shellcheck
+            jq
+            actionlint
+            nodejs
+          ]);
+        };
+      });
+    };
+}
