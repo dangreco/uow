@@ -15,7 +15,7 @@ func TestPersonasLine(t *testing.T) {
 	if got, want := personasLine(68, nil), "personas: 68; no overrides"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
-	got := personasLine(68, []persona.Applied{{File: "a.yaml", Code: "UAL6"}, {File: "b.yaml", Code: "UAL6"}, {File: "c.yaml", Code: "X1"}})
+	got := personasLine(68, []persona.Override{{File: "a.yaml", Code: "UAL6"}, {File: "b.yaml", Code: "UAL6"}, {File: "c.yaml", Code: "X1"}})
 	want := "personas: 68; overrides: a.yaml (UAL6), b.yaml (UAL6, replaces a.yaml), c.yaml (X1)"
 	if got != want {
 		t.Errorf("got %q, want %q", got, want)

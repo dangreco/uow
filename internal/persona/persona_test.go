@@ -110,7 +110,7 @@ func TestOverrideReplaces(t *testing.T) {
 	if !ok || p.Display != "Mine" || len(p.Radios) != 1 || NamingName(p.Naming) != "qualcomm" {
 		t.Fatalf("UAL6 = %+v, %v", p, ok)
 	}
-	if !slices.Equal(applied, []Applied{{"x.yaml", "UAL6"}}) {
+	if !slices.Equal(applied, []Override{{"x.yaml", "UAL6"}}) {
 		t.Errorf("applied %v", applied)
 	}
 	if n := len(c.All()); n != 68 {
@@ -129,7 +129,7 @@ func TestOverrideSameCodeLaterWins(t *testing.T) {
 	if p, _ := c.Lookup("UAL6"); p.Display != "B" {
 		t.Errorf("display %q, want B", p.Display)
 	}
-	if !slices.Equal(applied, []Applied{{"a.yaml", "UAL6"}, {"b.yaml", "UAL6"}}) {
+	if !slices.Equal(applied, []Override{{"a.yaml", "UAL6"}, {"b.yaml", "UAL6"}}) {
 		t.Errorf("applied %v", applied)
 	}
 }
@@ -196,6 +196,24 @@ func TestOverridesIgnoreOtherFiles(t *testing.T) {
 		if err != nil || len(applied) != 0 || !reflect.DeepEqual(c.All(), want) {
 			t.Errorf("%s: applied %v, err %v", name, applied, err)
 		}
+	}
+}
+
+func TestLookupBuiltin(t *testing.T) {
+	if p, err := LookupBuiltin("ual6"); err != nil || p.Code != "UAL6" {
+		t.Fatalf("LookupBuiltin(ual6) = %+v, %v", p, err)
+	}
+	if _, err := LookupBuiltin("NOPE"); err == nil || !strings.Contains(err.Error(), `"NOPE"`) {
+		t.Fatalf("LookupBuiltin(NOPE): err = %v", err)
+	}
+}
+
+func TestOverrideNamesFileByShownPath(t *testing.T) {
+	_, got, err := LoadCatalog(Builtin, overrideFS(map[string]string{
+		"x.yaml": "code: ual6\ndisplay: Mine\nfirmware: 9.9\nnaming: qualcomm\ncaps: base-ac-pro\nradios:\n  - {band: 2g, nss: 1, min_tx: 1, max_tx: 2}\n",
+	}), "/etc/personas.d")
+	if err != nil || !slices.Equal(got, []Override{{"/etc/personas.d/x.yaml", "UAL6"}}) {
+		t.Fatalf("overrides %v, err %v", got, err)
 	}
 }
 

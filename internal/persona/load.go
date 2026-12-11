@@ -69,17 +69,18 @@ type radioCapsFile struct {
 	NSS        int   `yaml:"nss"`
 }
 
-// Applied is an override file that took effect, and the persona code it set.
-type Applied struct{ File, Code string }
+// Override is an override file that took effect, and the persona code it set.
+// File is the path as shown in messages ("<label>/x.yaml").
+type Override struct{ File, Code string }
 
 // LoadCatalog reads the personas from builtin's data/personas and the caps
 // sets from its data/caps. overrides, which may be nil, holds persona files
 // only, *.yaml at its root; they may name the built-in caps sets. A persona
 // from an override file replaces the one with the same code entirely, files
 // later in name order replacing earlier ones. It returns the override files
-// applied, in order, each with the code it set. label is the name of the
+// that took effect, in order, each with the code it set. label is the name of the
 // overrides directory in error messages ("<label>/x.yaml:4: ...").
-func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, error) {
+func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Override, error) {
 	sets, err := loadCapsSets(builtin)
 	if err != nil {
 		return Catalog{}, nil, err
@@ -104,22 +105,37 @@ func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, er
 		}
 		byCode[p.Code], origin[p.Code] = p, file
 	}
-	var applied []Applied
+	var took []Override
 	if overrides != nil {
 		names, err := datafile.List(overrides, ".")
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return Catalog{}, nil, fmt.Errorf("%s: %w", label, err)
 		}
 		for _, name := range names {
-			p, err := loadPersona(overrides, name, path.Join(label, name), sets)
+			shown := path.Join(label, name)
+			p, err := loadPersona(overrides, name, shown, sets)
 			if err != nil {
 				return Catalog{}, nil, err
 			}
 			byCode[p.Code] = p
-			applied = append(applied, Applied{File: name, Code: p.Code})
+			took = append(took, Override{File: shown, Code: p.Code})
 		}
 	}
-	return newCatalog(byCode), applied, nil
+	return newCatalog(byCode), took, nil
+}
+
+// LookupBuiltin finds a persona of the built-in catalogue by code, in any
+// case, for the command-line tools that take a -model.
+func LookupBuiltin(code string) (Persona, error) {
+	cat, _, err := LoadCatalog(Builtin, nil, "")
+	if err != nil {
+		return Persona{}, err
+	}
+	p, ok := cat.Lookup(code)
+	if !ok {
+		return Persona{}, fmt.Errorf("unknown UniFi model %q", code)
+	}
+	return p, nil
 }
 
 func loadCapsSets(fsys fs.FS) (map[string]Caps, error) {

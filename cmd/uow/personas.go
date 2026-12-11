@@ -28,7 +28,7 @@ func overridesFS(dir string) (fs.FS, error) {
 
 // loadPersonas reads the built-in personas and the overrides in dir (none if
 // dir does not exist). Errors name the file as dir/file:line.
-func loadPersonas(dir string) (persona.Catalog, []persona.Applied, error) {
+func loadPersonas(dir string) (persona.Catalog, []persona.Override, error) {
 	overrides, err := overridesFS(dir)
 	if err != nil {
 		return persona.Catalog{}, nil, err
@@ -38,7 +38,7 @@ func loadPersonas(dir string) (persona.Catalog, []persona.Applied, error) {
 
 // personasLine is the startup log line: the size of the catalogue and which
 // override file set which persona code, and which earlier file it replaced.
-func personasLine(n int, applied []persona.Applied) string {
+func personasLine(n int, applied []persona.Override) string {
 	if len(applied) == 0 {
 		return fmt.Sprintf("personas: %d; no overrides", n)
 	}

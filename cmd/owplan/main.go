@@ -24,7 +24,10 @@ func main() {
 	cfgPath := flag.String("cfg", "system_cfg.txt", "system_cfg from the controller (saved by the daemon in its state directory)")
 	model := flag.String("model", "U7PG2", "built-in UniFi model the AP is adopted as (sets the radio names)")
 	flag.Parse()
-	pers := lookup(*model)
+	pers, err := persona.LookupBuiltin(*model)
+	if err != nil {
+		log.Fatal(err)
+	}
 	cfg, err := os.ReadFile(*cfgPath)
 	if err != nil {
 		log.Fatal(err)
@@ -48,16 +51,4 @@ func main() {
 		fmt.Println("  " + n)
 	}
 	fmt.Printf("not translated (yet): %v\n", r.Skipped)
-}
-
-func lookup(code string) persona.Persona {
-	cat, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
-	if err != nil {
-		log.Fatal(err)
-	}
-	p, ok := cat.Lookup(code)
-	if !ok {
-		log.Fatalf("unknown UniFi model %q", code)
-	}
-	return p
 }

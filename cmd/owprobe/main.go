@@ -25,7 +25,10 @@ func main() {
 	raw := flag.String("raw", "", "also save the raw collection output here (mode 600)")
 	model := flag.String("model", "U7PG2", "built-in UniFi model the AP is adopted as (sets the radio names and port numbers)")
 	flag.Parse()
-	pers := lookup(*model)
+	pers, err := persona.LookupBuiltin(*model)
+	if err != nil {
+		log.Fatal(err)
+	}
 	cl := openwrt.NewClient(openwrt.Target{Addr: *addr, User: *user, KeyFile: *key, KnownHosts: *kh})
 	defer cl.Close()
 	s1, err := cl.Collect()
@@ -45,16 +48,4 @@ func main() {
 		s2.Model, s2.Hostname, s2.Release, s2.MAC, s2.IP, s2.Netmask, s2.Gateway, s2.Uptime, len(s2.Radios), len(s2.Ports))
 	b, _ := json.MarshalIndent(s2.Fields(s1, openwrt.CfgInfo{}, nil, pers), "", "  ")
 	fmt.Println(regexp.MustCompile(`"([0-9a-f]{2}):([0-9a-f]{2}):[0-9a-f:]{11}"`).ReplaceAllString(string(b), `"$1:$2:…"`))
-}
-
-func lookup(code string) persona.Persona {
-	cat, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
-	if err != nil {
-		log.Fatal(err)
-	}
-	p, ok := cat.Lookup(code)
-	if !ok {
-		log.Fatalf("unknown UniFi model %q", code)
-	}
-	return p
 }
