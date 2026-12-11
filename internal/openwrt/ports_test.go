@@ -65,7 +65,7 @@ func TestPortTableWiredClients(t *testing.T) {
 			{MAC: "aa:bb:cc:dd:ee:02", Port: 4, Age: 5},
 		},
 	}
-	rows, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["port_table"].([]map[string]any)
+	rows, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["port_table"].([]map[string]any)
 	if len(rows) != 3 || rows[0]["ifname"] != "wan" || rows[0]["is_uplink"] != true {
 		t.Fatalf("port_table = %v", rows)
 	}
@@ -88,7 +88,7 @@ func TestPortTableRearUplink(t *testing.T) {
 		{Name: "lan2", MAC: "08:55:66:77:00:01", BridgePort: 2},
 		{Name: "wan", MAC: "08:55:66:77:00:04", Up: true, BridgePort: 4},
 	}}
-	rows, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{RearUplinkPort: 5})["port_table"].([]map[string]any)
+	rows, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}, RearUplinkPort: 5})["port_table"].([]map[string]any)
 	var got []any
 	for _, r := range rows {
 		got = append(got, r["port_idx"], r["name"], r["ifname"], r["is_uplink"])
@@ -98,7 +98,7 @@ func TestPortTableRearUplink(t *testing.T) {
 		t.Errorf("port_table = %v, want %v", got, want)
 	}
 	// AC-IW (uplink port 3) on an AP with three LAN ports: lan3 goes after it.
-	per := persona.Persona{RearUplinkPort: 3}
+	per := persona.Persona{Naming: persona.QualcommNaming{}, RearUplinkPort: 3}
 	s.Ports = append(s.Ports, Port{Name: "lan3", MAC: "08:55:66:77:00:01", BridgePort: 3})
 	rows, _ = s.Fields(nil, CfgInfo{}, nil, per)["port_table"].([]map[string]any)
 	got = nil
@@ -108,7 +108,7 @@ func TestPortTableRearUplink(t *testing.T) {
 	if want := []any{1, "lan1", 2, "lan2", 3, "wan", 4, "lan3"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("AC-IW port_table = %v, want %v", got, want)
 	}
-	rows, _ = s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["port_table"].([]map[string]any)
+	rows, _ = s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["port_table"].([]map[string]any)
 	if rows[0]["port_idx"] != 1 || rows[0]["name"] != "Main" || rows[0]["ifname"] != "wan" {
 		t.Errorf("without RearUplinkPort the uplink stays port 1 Main: %v", rows[0])
 	}

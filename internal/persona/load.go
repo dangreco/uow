@@ -79,8 +79,9 @@ type Applied struct{ File, Code string }
 // only, *.yaml at its root; they may name the built-in caps sets. A persona
 // from an override file replaces the one with the same code entirely, files
 // later in name order replacing earlier ones. It returns the override files
-// applied, in order, each with the code it set.
-func LoadCatalog(builtin, overrides fs.FS) (Catalog, []Applied, error) {
+// applied, in order, each with the code it set. label is the name of the
+// overrides directory in error messages ("<label>/x.yaml:4: ...").
+func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, error) {
 	sets, err := loadCapsSets(builtin)
 	if err != nil {
 		return Catalog{}, nil, err
@@ -96,7 +97,7 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []Applied, error) {
 	}
 	for _, name := range names {
 		file := path.Join(personasDir, name)
-		p, err := loadPersona(builtin, file, sets)
+		p, err := loadPersona(builtin, file, file, sets)
 		if err != nil {
 			return Catalog{}, nil, err
 		}
@@ -109,10 +110,10 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []Applied, error) {
 	if overrides != nil {
 		names, err := yamlFiles(overrides, ".")
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return Catalog{}, nil, err
+			return Catalog{}, nil, fmt.Errorf("%s: %w", label, err)
 		}
 		for _, name := range names {
-			p, err := loadPersona(overrides, name, sets)
+			p, err := loadPersona(overrides, name, path.Join(label, name), sets)
 			if err != nil {
 				return Catalog{}, nil, err
 			}
@@ -147,7 +148,7 @@ func loadCapsSets(fsys fs.FS) (map[string]Caps, error) {
 	sets := make(map[string]Caps, len(names))
 	for _, name := range names {
 		file := path.Join(capsDir, name)
-		cf, err := decodeFile[capsFile](fsys, file)
+		cf, err := decodeFile[capsFile](fsys, file, file)
 		if err != nil {
 			return nil, err
 		}
@@ -160,14 +161,14 @@ func loadCapsSets(fsys fs.FS) (map[string]Caps, error) {
 	return sets, nil
 }
 
-func loadPersona(fsys fs.FS, file string, sets map[string]Caps) (Persona, error) {
-	pf, err := decodeFile[personaFile](fsys, file)
+func loadPersona(fsys fs.FS, file, shown string, sets map[string]Caps) (Persona, error) {
+	pf, err := decodeFile[personaFile](fsys, file, shown)
 	if err != nil {
 		return Persona{}, err
 	}
 	p, err := buildPersona(pf, sets)
 	if err != nil {
-		return Persona{}, fileError(file, err)
+		return Persona{}, fileError(shown, err)
 	}
 	return p, nil
 }
@@ -267,12 +268,13 @@ func buildCaps(name string, cf capsFile) (Caps, error) {
 }
 
 // decodeFile reads the one YAML document of a file into T, rejecting unknown
-// keys and further documents (an empty trailing one is fine).
-func decodeFile[T any](fsys fs.FS, file string) (T, error) {
+// keys and further documents (an empty trailing one is fine). Errors name
+// the file as shown.
+func decodeFile[T any](fsys fs.FS, file, shown string) (T, error) {
 	var v T
 	f, err := fsys.Open(file)
 	if err != nil {
-		return v, err
+		return v, fmt.Errorf("%s: %w", shown, err)
 	}
 	defer f.Close()
 	dec := yaml.NewDecoder(f)
@@ -281,15 +283,15 @@ func decodeFile[T any](fsys fs.FS, file string) (T, error) {
 		if errors.Is(err, io.EOF) {
 			err = &lineError{1, "empty file"}
 		}
-		return v, fileError(file, err)
+		return v, fileError(shown, err)
 	}
 	var extra yaml.Node
 	switch err := dec.Decode(&extra); {
 	case errors.Is(err, io.EOF):
 	case err != nil:
-		return v, fileError(file, err)
+		return v, fileError(shown, err)
 	case len(extra.Content) != 1 || extra.Content[0].Tag != "!!null":
-		return v, fileError(file, &lineError{extra.Line, "one persona per file"})
+		return v, fileError(shown, &lineError{extra.Line, "one persona per file"})
 	}
 	return v, nil
 }

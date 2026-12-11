@@ -351,7 +351,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -trimpath -ldflags='-s -w' 
 |---|---|
 | `cmd/uow` | The daemon |
 | `cmd/owprobe`, `cmd/owplan`, `cmd/owctl` | Development helpers: Print the inform fields for an AP over SSH, print the UCI plan for a saved system_cfg, run one AP action |
-| `internal/` | Protocol (`inform`, `device`), OpenWrt side (`openwrt`), settings translation (`translate`), model catalogue (`models`), read-only UniFi API client (`unifiapi`) |
+| `internal/` | Protocol (`inform`, `device`), OpenWrt side (`openwrt`), settings translation (`translate`), personas (`persona`), read-only UniFi API client (`unifiapi`) |
 | `packaging/` | Files installed on the AP, `install.sh`, the OpenWrt package Makefile |
 | `tools/` | Build, `.apk` packaging, model catalogue generator, a small SNMP test client |
 | `docs/` | [Internals](docs/internals.md), [packaging](docs/packaging.md) |

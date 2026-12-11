@@ -55,7 +55,7 @@ brport=0x1
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["lldp_table"].([]map[string]any)
+	got, _ := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["lldp_table"].([]map[string]any)
 	want := []map[string]any{{"local_port_idx": 1, "local_port_name": "lan1", "is_wired": true,
 		"chassis_id": "02:00:00:00:00:01", "chassis_descr": "A switch", "port_id": "Port 5", "port_descr": "Port 5"}}
 	if !reflect.DeepEqual(got, want) {
@@ -65,7 +65,7 @@ brport=0x1
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, has := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["lldp_table"]; has {
+	if _, has := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["lldp_table"]; has {
 		t.Error("lldp_table without lldpd")
 	}
 }

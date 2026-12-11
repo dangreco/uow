@@ -130,7 +130,7 @@ func TestPortTable(t *testing.T) {
 		{Name: "teql0"},
 		{Name: "wan", MAC: "08:55:66:77:00:04", Speed: -1},
 	}}
-	m := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})
+	m := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})
 	rows, _ := m["port_table"].([]map[string]any)
 	if len(rows) != 2 || rows[0]["name"] != "Main" || rows[0]["is_uplink"] != true || rows[0]["speed"] != 1000 ||
 		rows[1]["name"] != "Secondary" || rows[1]["up"] != false || rows[1]["speed"] != 0 || m["has_eth1"] != true {

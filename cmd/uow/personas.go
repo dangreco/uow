@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"strings"
 
 	"github.com/dangreco/uow/internal/domain/radio"
@@ -24,15 +23,7 @@ func loadPersonas(dir string) (persona.Catalog, []persona.Applied, error) {
 	case !errors.Is(err, fs.ErrNotExist):
 		return persona.Catalog{}, nil, err
 	}
-	cat, applied, err := persona.LoadCatalog(persona.Builtin, overrides)
-	if err != nil {
-		lines := strings.Split(err.Error(), "\n")
-		for i, l := range lines {
-			lines[i] = filepath.Join(dir, l)
-		}
-		return persona.Catalog{}, nil, errors.New(strings.Join(lines, "\n"))
-	}
-	return cat, applied, nil
+	return persona.LoadCatalog(persona.Builtin, overrides, dir)
 }
 
 // personasLine is the startup log line: the size of the catalogue and which

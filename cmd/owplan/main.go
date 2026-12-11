@@ -51,7 +51,7 @@ func main() {
 }
 
 func lookup(code string) persona.Persona {
-	cat, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	cat, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
 	if err != nil {
 		log.Fatal(err)
 	}

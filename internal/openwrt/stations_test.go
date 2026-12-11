@@ -45,7 +45,7 @@ func staRow(t *testing.T, mac, entry, hostapd string, prev *Snapshot) (map[strin
 	if err != nil {
 		t.Fatal(err)
 	}
-	vaps := s.Fields(prev, CfgInfo{}, nil, persona.Persona{})["vap_table"].([]map[string]any)
+	vaps := s.Fields(prev, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["vap_table"].([]map[string]any)
 	if len(vaps) != 1 {
 		t.Fatalf("vap_table = %v", vaps)
 	}

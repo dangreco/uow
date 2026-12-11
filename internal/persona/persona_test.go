@@ -62,7 +62,7 @@ func TestParseNaming(t *testing.T) {
 
 func builtinCatalog(t *testing.T) Catalog {
 	t.Helper()
-	c, applied, err := LoadCatalog(Builtin, nil)
+	c, applied, err := LoadCatalog(Builtin, nil, "")
 	if err != nil || len(applied) != 0 {
 		t.Fatalf("LoadCatalog(Builtin, nil): applied %v, err %v", applied, err)
 	}
@@ -102,7 +102,7 @@ func TestGoldenSuggest(t *testing.T) {
 func TestOverrideReplaces(t *testing.T) {
 	c, applied, err := LoadCatalog(Builtin, overrideFS(map[string]string{
 		"x.yaml": "code: ual6\ndisplay: Mine\nfirmware: 9.9\nnaming: qualcomm\ncaps: base-ac-pro\nradios:\n  - {band: 2g, nss: 1, min_tx: 1, max_tx: 2}\n",
-	}))
+	}), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -122,7 +122,7 @@ func TestOverrideSameCodeLaterWins(t *testing.T) {
 	c, applied, err := LoadCatalog(Builtin, overrideFS(map[string]string{
 		"a.yaml": strings.Replace(personaYAML("UAL6", "A"), "caps: base", "caps: base-ac-pro", 1),
 		"b.yaml": strings.Replace(personaYAML("UAL6", "B"), "caps: base", "caps: base-ac-pro", 1),
-	}))
+	}), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ func TestOverrideSameCodeLaterWins(t *testing.T) {
 }
 
 func TestBuiltinDuplicateIsError(t *testing.T) {
-	_, _, err := LoadCatalog(mapFS(map[string]string{"a.yaml": personaYAML("X1", "A"), "b.yaml": personaYAML("x1", "B")}), nil)
+	_, _, err := LoadCatalog(mapFS(map[string]string{"a.yaml": personaYAML("X1", "A"), "b.yaml": personaYAML("x1", "B")}), nil, "")
 	if err == nil || !strings.Contains(err.Error(), "a.yaml") || !strings.Contains(err.Error(), "b.yaml") {
 		t.Fatalf("err = %v", err)
 	}
@@ -155,7 +155,7 @@ func TestLoadErrors(t *testing.T) {
 		"radio key":      {head + "naming: qualcomm\ncaps: base\nradios:\n  - {band: 2g, colour: 1}\n", "x.yaml:7"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": tc.yaml}), nil)
+			_, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": tc.yaml}), nil, "")
 			if err == nil || !strings.Contains(err.Error(), tc.want) {
 				t.Fatalf("err = %v, want it to contain %q", err, tc.want)
 			}
@@ -166,7 +166,7 @@ func TestLoadErrors(t *testing.T) {
 func TestBadCapsFile(t *testing.T) {
 	fsys := mapFS(nil)
 	fsys["data/caps/bad.yaml"] = &fstest.MapFile{Data: []byte("fw_caps: 1\nradios:\n  7g: {nss: 1}\n")}
-	_, _, err := LoadCatalog(fsys, nil)
+	_, _, err := LoadCatalog(fsys, nil, "")
 	if err == nil || !strings.Contains(err.Error(), "bad.yaml:3") {
 		t.Fatalf("err = %v", err)
 	}
@@ -174,7 +174,7 @@ func TestBadCapsFile(t *testing.T) {
 
 func TestInlineCaps(t *testing.T) {
 	c, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": "code: X1\ndisplay: X\nfirmware: 1.0\ngen: 6\nnaming: mediatek\n" +
-		"caps:\n  fw_caps: 7\n  radios:\n    5g: {ieee_modes: 21, nss: 2}\nradios:\n  - {band: 6g, nss: 2, min_tx: 1, max_tx: 9}\n"}), nil)
+		"caps:\n  fw_caps: 7\n  radios:\n    5g: {ieee_modes: 21, nss: 2}\nradios:\n  - {band: 6g, nss: 2, min_tx: 1, max_tx: 9}\n"}), nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -192,7 +192,7 @@ func TestOverridesIgnoreOtherFiles(t *testing.T) {
 		"other files": overrideFS(map[string]string{"README": "x", "ual6.yaml.apk-new": "junk: [", ".#ual6.yaml": "junk: [", "sub/x.yaml": "junk: ["}),
 		"empty":       {},
 	} {
-		c, applied, err := LoadCatalog(Builtin, overrides)
+		c, applied, err := LoadCatalog(Builtin, overrides, "")
 		if err != nil || len(applied) != 0 || !reflect.DeepEqual(c.All(), want) {
 			t.Errorf("%s: applied %v, err %v", name, applied, err)
 		}
@@ -207,12 +207,12 @@ func TestLookupCaseInsensitive(t *testing.T) {
 
 func TestMultipleDocuments(t *testing.T) {
 	two := personaYAML("X1", "A") + "---\n" + personaYAML("X2", "B")
-	_, _, err := LoadCatalog(Builtin, overrideFS(map[string]string{"x.yaml": strings.ReplaceAll(two, "caps: base", "caps: base-ac-pro")}))
+	_, _, err := LoadCatalog(Builtin, overrideFS(map[string]string{"x.yaml": strings.ReplaceAll(two, "caps: base", "caps: base-ac-pro")}), "")
 	if err == nil || !strings.Contains(err.Error(), "x.yaml:8: one persona per file") {
 		t.Fatalf("err = %v", err)
 	}
 	// a trailing empty document is fine
-	if _, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": personaYAML("X1", "A") + "---\n"}), nil); err != nil {
+	if _, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": personaYAML("X1", "A") + "---\n"}), nil, ""); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -221,14 +221,14 @@ func TestBuiltinNeedsData(t *testing.T) {
 	noCaps := mapFS(map[string]string{"x.yaml": personaYAML("X1", "A")})
 	delete(noCaps, "data/caps/base.yaml")
 	for name, fsys := range map[string]fstest.MapFS{"no caps dir": noCaps, "no personas dir": mapFS(nil), "empty": {}} {
-		if _, _, err := LoadCatalog(fsys, nil); err == nil {
+		if _, _, err := LoadCatalog(fsys, nil, ""); err == nil {
 			t.Errorf("%s: loaded", name)
 		}
 	}
 }
 
 func TestMissingOverridesDirIsFine(t *testing.T) {
-	if _, applied, err := LoadCatalog(Builtin, missingFS{}); err != nil || len(applied) != 0 {
+	if _, applied, err := LoadCatalog(Builtin, missingFS{}, ""); err != nil || len(applied) != 0 {
 		t.Fatalf("applied %v, err %v", applied, err)
 	}
 }
@@ -236,3 +236,11 @@ func TestMissingOverridesDirIsFine(t *testing.T) {
 type missingFS struct{}
 
 func (missingFS) Open(string) (fs.File, error) { return nil, fs.ErrNotExist }
+
+func TestOverrideErrorNamesLabelAndLine(t *testing.T) {
+	yaml := "code: X1\ndisplay: X\nfirmware: 1.0\ngen: 6\nnaming: nope\ncaps: base-ac-pro\nradios:\n  - {band: 2g, nss: 1, min_tx: 1, max_tx: 2}\n"
+	_, _, err := LoadCatalog(Builtin, overrideFS(map[string]string{"x.yaml": yaml}), "/etc/personas.d")
+	if err == nil || !strings.HasPrefix(err.Error(), "/etc/personas.d/x.yaml:5: ") {
+		t.Fatalf("err = %v", err)
+	}
+}

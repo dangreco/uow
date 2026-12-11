@@ -397,7 +397,8 @@ band, by `wifi-device` section, so the names do not move when an idle radio
 comes up.
 
 The controller names VAPs after their radio, and how depends on the chip
-its persona names (`naming`; Network 10.6). For a Qualcomm model, radio
+its model table gives the model (Network 10.6; the persona's `naming` must
+match it). For a Qualcomm model, radio
 `wifiN` gets VAPs `wifiNap0`, `wifiNap1`, ... For a MediaTek model (U6+,
 U6 Lite, U6 LR, nanoHD, Flex HD and others; persona `naming: mediatek`) a VAP
 is the radio name without its last character plus the VAP's index on that
@@ -633,21 +634,26 @@ personas: 68; overrides: u6-lite.yaml (UAL6)
 A file with a mistake stops the daemon at start with
 `/etc/unifi-openwrt/personas.d/u6-lite.yaml:4: <what is wrong>`.
 
-Example, `/etc/unifi-openwrt/personas.d/u6-lite.yaml`, a U6-Lite that keeps
-Qualcomm VAP names and shows another name in the controller:
+Example, `/etc/unifi-openwrt/personas.d/u6-lite.yaml`, a U6-Lite that shows
+another name in the controller:
 
 ```yaml
 code: UAL6
 display: U6-Lite (attic)
-firmware: 6.7.54.15663
+firmware: 6.7.55.15700
 gen: 6
-naming: qualcomm        # qualcomm or mediatek
+naming: mediatek         # qualcomm or mediatek
 rear_uplink_port: 0     # 0 = the uplink is port 1
 caps: base-ac-pro       # a built-in set (internal/persona/data/caps), or an inline mapping
 radios:
   - {band: 2g, nss: 2, min_tx: 5, max_tx: 20}
   - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}
 ```
+
+`naming` and `rear_uplink_port` must match the controller's model table for
+that code: the controller decides from the code which builder configures the
+AP, and a mismatch makes VAP names clash (see the paragraph on VAP naming
+under [Radios](#radios-radio_table-1)).
 
 `code`, `display`, `firmware`, `naming`, `caps` and at least one radio are
 required; `gen` 0 (the default) keeps the persona out of `-suggest`. Unknown

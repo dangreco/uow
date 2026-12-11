@@ -12,7 +12,7 @@ import (
 )
 
 func TestGoldenDeviceFields(t *testing.T) {
-	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

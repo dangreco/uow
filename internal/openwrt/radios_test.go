@@ -61,7 +61,7 @@ func TestRadiosFromWirelessStatus(t *testing.T) {
 	if got := s2.RadioSections(persona.QualcommNaming{}); !reflect.DeepEqual(got, want) {
 		t.Errorf("after radio0 came up: sections = %v, want %v (wifi1/wifi2 swapped)", got, want)
 	}
-	rt := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any)
+	rt := s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["radio_table"].([]map[string]any)
 	if len(rt) != 3 || rt[2]["radio"] != "na" {
 		t.Errorf("radio_table = %v", rt)
 	}
@@ -139,7 +139,7 @@ func TestHT160(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := map[any]any{}
-	for _, r := range s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any) {
+	for _, r := range s.Fields(nil, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["radio_table"].([]map[string]any) {
 		got[r["radio"]] = r["has_ht160"]
 	}
 	if got["na"] != true || got["ng"] != nil {
@@ -158,7 +158,7 @@ func TestChannelUseMultiRadioWiphy(t *testing.T) {
 		}}
 	}
 	prev, cur := snap(1000, 100, 50000, 40000), snap(2000, 200, 51000, 40500)
-	rt := cur.Fields(prev, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any)
+	rt := cur.Fields(prev, CfgInfo{}, nil, persona.Persona{Naming: persona.QualcommNaming{}})["radio_table"].([]map[string]any)
 	if len(rt) != 2 {
 		t.Fatalf("radio_table = %v", rt)
 	}

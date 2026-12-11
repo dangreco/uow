@@ -54,7 +54,7 @@ type goldenPersona struct {
 
 func newPersona(t *testing.T, code string) goldenPersona {
 	t.Helper()
-	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -173,7 +173,7 @@ func TestGoldenFields(t *testing.T) {
 }
 
 func TestGoldenSuggest(t *testing.T) {
-	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}

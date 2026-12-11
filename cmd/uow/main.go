@@ -100,17 +100,6 @@ func main() {
 		fmt.Println("uow", version)
 		return
 	}
-	catalog, applied, err := loadPersonas(*personasDir)
-	if err != nil {
-		log.Fatal(err)
-	}
-	if *listModels {
-		for _, p := range catalog.All() {
-			fmt.Println(personaLine(p))
-		}
-		return
-	}
-	log.Print(personasLine(len(catalog.All()), applied))
 	if *dump != "" {
 		addr := *apAddr
 		if addr == "" {
@@ -137,6 +126,17 @@ func main() {
 		fmt.Println("MAC and IP addresses, SSIDs and names are replaced, passwords are left out. Read the file before you share it.")
 		return
 	}
+	catalog, applied, err := loadPersonas(*personasDir)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if *listModels {
+		for _, p := range catalog.All() {
+			fmt.Println(personaLine(p))
+		}
+		return
+	}
+	log.Print(personasLine(len(catalog.All()), applied))
 	pers, ok := catalog.Lookup(*modelCode)
 	if !ok {
 		log.Fatalf("unknown UniFi model %q (see -models)", *modelCode)
