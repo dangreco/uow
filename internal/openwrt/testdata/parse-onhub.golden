@@ -2,6 +2,8 @@
 	"Time": "2026-12-11T00:00:00Z",
 	"Model": "TP-Link OnHub",
 	"Hostname": "onhub",
+	"BoardName": "tplink,onhub",
+	"PhyDrivers": {},
 	"Release": "OpenWrt 25.12.6 r33311-981c978eff",
 	"Uptime": 4606,
 	"Load": [

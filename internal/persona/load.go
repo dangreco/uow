@@ -6,15 +6,13 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"path"
-	"reflect"
-	"regexp"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/dangreco/uow/internal/datafile"
 	"github.com/dangreco/uow/internal/domain/radio"
 	"github.com/dangreco/uow/internal/inform"
 )
@@ -88,7 +86,7 @@ func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, er
 	}
 	byCode := map[string]Persona{}
 	origin := map[string]string{}
-	names, err := yamlFiles(builtin, personasDir)
+	names, err := datafile.List(builtin, personasDir)
 	if err != nil {
 		return Catalog{}, nil, err
 	}
@@ -108,7 +106,7 @@ func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, er
 	}
 	var applied []Applied
 	if overrides != nil {
-		names, err := yamlFiles(overrides, ".")
+		names, err := datafile.List(overrides, ".")
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return Catalog{}, nil, fmt.Errorf("%s: %w", label, err)
 		}
@@ -124,24 +122,8 @@ func LoadCatalog(builtin, overrides fs.FS, label string) (Catalog, []Applied, er
 	return newCatalog(byCode), applied, nil
 }
 
-// yamlFiles lists the *.yaml files directly in dir, sorted by name, leaving
-// out directories and hidden files (editor and package-manager leftovers).
-func yamlFiles(fsys fs.FS, dir string) ([]string, error) {
-	entries, err := fs.ReadDir(fsys, dir)
-	if err != nil {
-		return nil, err
-	}
-	var names []string
-	for _, e := range entries {
-		if !e.IsDir() && !strings.HasPrefix(e.Name(), ".") && path.Ext(e.Name()) == ".yaml" {
-			names = append(names, e.Name())
-		}
-	}
-	return names, nil
-}
-
 func loadCapsSets(fsys fs.FS) (map[string]Caps, error) {
-	names, err := yamlFiles(fsys, capsDir)
+	names, err := datafile.List(fsys, capsDir)
 	if err != nil {
 		return nil, err
 	}
@@ -154,7 +136,7 @@ func loadCapsSets(fsys fs.FS) (map[string]Caps, error) {
 		}
 		c, err := buildCaps(strings.TrimSuffix(name, ".yaml"), cf)
 		if err != nil {
-			return nil, fileError(file, err)
+			return nil, datafile.FileError(file, err)
 		}
 		sets[c.Name] = c
 	}
@@ -168,7 +150,7 @@ func loadPersona(fsys fs.FS, file, shown string, sets map[string]Caps) (Persona,
 	}
 	p, err := buildPersona(pf, sets)
 	if err != nil {
-		return Persona{}, fileError(shown, err)
+		return Persona{}, datafile.FileError(shown, err)
 	}
 	return p, nil
 }
@@ -176,31 +158,31 @@ func loadPersona(fsys fs.FS, file, shown string, sets map[string]Caps) (Persona,
 func buildPersona(pf personaFile, sets map[string]Caps) (Persona, error) {
 	for _, req := range []struct{ key, val string }{{"code", pf.Code}, {"display", pf.Display}, {"firmware", pf.Firmware}} {
 		if req.val == "" {
-			return Persona{}, &lineError{1, "missing " + req.key}
+			return Persona{}, datafile.Errorf(1, "missing %s", req.key)
 		}
 	}
 	p := Persona{Code: strings.ToUpper(pf.Code), Display: pf.Display, Firmware: pf.Firmware,
 		Gen: pf.Gen, RearUplinkPort: pf.RearUplinkPort}
 
 	if pf.Naming.Kind == 0 {
-		return Persona{}, &lineError{1, "missing naming"}
+		return Persona{}, datafile.Errorf(1, "missing naming")
 	}
 	var err error
 	if p.Naming, err = ParseNaming(pf.Naming.Value); err != nil {
-		return Persona{}, at(&pf.Naming, "%v", err)
+		return Persona{}, datafile.At(&pf.Naming, "%v", err)
 	}
 
 	switch pf.Caps.Kind {
 	case 0:
-		return Persona{}, &lineError{1, "missing caps"}
+		return Persona{}, datafile.Errorf(1, "missing caps")
 	case yaml.ScalarNode:
 		set, ok := sets[pf.Caps.Value]
 		if !ok {
-			return Persona{}, at(&pf.Caps, "unknown caps set %q", pf.Caps.Value)
+			return Persona{}, datafile.At(&pf.Caps, "unknown caps set %q", pf.Caps.Value)
 		}
 		p.Caps = set
 	case yaml.MappingNode:
-		cf, err := strict[capsFile](&pf.Caps)
+		cf, err := datafile.Strict[capsFile](&pf.Caps)
 		if err != nil {
 			return Persona{}, err
 		}
@@ -208,7 +190,7 @@ func buildPersona(pf personaFile, sets map[string]Caps) (Persona, error) {
 			return Persona{}, err
 		}
 	default:
-		return Persona{}, at(&pf.Caps, "caps must be a set name or a mapping")
+		return Persona{}, datafile.At(&pf.Caps, "caps must be a set name or a mapping")
 	}
 
 	if pf.Radios.Kind != yaml.SequenceNode || len(pf.Radios.Content) == 0 {
@@ -216,20 +198,20 @@ func buildPersona(pf personaFile, sets map[string]Caps) (Persona, error) {
 		if pf.Radios.Kind != 0 {
 			line = pf.Radios.Line
 		}
-		return Persona{}, &lineError{line, "radios needs at least one radio"}
+		return Persona{}, datafile.Errorf(line, "radios needs at least one radio")
 	}
 	seen := map[radio.Band]bool{}
 	for _, n := range pf.Radios.Content {
-		rf, err := strict[radioFile](n)
+		rf, err := datafile.Strict[radioFile](n)
 		if err != nil {
 			return Persona{}, err
 		}
 		band, err := radio.ParseBand(rf.Band)
 		if err != nil {
-			return Persona{}, at(n, "%v", err)
+			return Persona{}, datafile.At(n, "%v", err)
 		}
 		if seen[band] {
-			return Persona{}, at(n, "band %s listed twice", band)
+			return Persona{}, datafile.At(n, "band %s listed twice", band)
 		}
 		seen[band] = true
 		p.Radios = append(p.Radios, Radio{Band: band, NSS: rf.NSS, MinTx: rf.MinTx, MaxTx: rf.MaxTx})
@@ -246,18 +228,18 @@ func buildCaps(name string, cf capsFile) (Caps, error) {
 		return c, nil
 	case yaml.MappingNode:
 	default:
-		return Caps{}, at(&cf.Radios, "radios must map bands to radio capabilities")
+		return Caps{}, datafile.At(&cf.Radios, "radios must map bands to radio capabilities")
 	}
 	for i := 0; i+1 < len(cf.Radios.Content); i += 2 {
 		key, val := cf.Radios.Content[i], cf.Radios.Content[i+1]
 		band, err := radio.ParseBand(key.Value)
 		if err != nil {
-			return Caps{}, at(key, "%v", err)
+			return Caps{}, datafile.At(key, "%v", err)
 		}
 		if _, dup := c.Radios[band]; dup {
-			return Caps{}, at(key, "band %s listed twice", band)
+			return Caps{}, datafile.At(key, "band %s listed twice", band)
 		}
-		rc, err := strict[radioCapsFile](val)
+		rc, err := datafile.Strict[radioCapsFile](val)
 		if err != nil {
 			return Caps{}, err
 		}
@@ -272,80 +254,15 @@ func buildCaps(name string, cf capsFile) (Caps, error) {
 // the file as shown.
 func decodeFile[T any](fsys fs.FS, file, shown string) (T, error) {
 	var v T
-	f, err := fsys.Open(file)
+	docs, err := datafile.Documents(fsys, file, shown)
 	if err != nil {
-		return v, fmt.Errorf("%s: %w", shown, err)
+		return v, err
 	}
-	defer f.Close()
-	dec := yaml.NewDecoder(f)
-	dec.KnownFields(true)
-	if err := dec.Decode(&v); err != nil {
-		if errors.Is(err, io.EOF) {
-			err = &lineError{1, "empty file"}
-		}
-		return v, fileError(shown, err)
+	if len(docs) > 1 {
+		return v, datafile.FileError(shown, datafile.Errorf(docs[1].Line, "one persona per file"))
 	}
-	var extra yaml.Node
-	switch err := dec.Decode(&extra); {
-	case errors.Is(err, io.EOF):
-	case err != nil:
-		return v, fileError(shown, err)
-	case len(extra.Content) != 1 || extra.Content[0].Tag != "!!null":
-		return v, fileError(shown, &lineError{extra.Line, "one persona per file"})
+	if v, err = datafile.Strict[T](docs[0].Root); err != nil {
+		return v, datafile.FileError(shown, err)
 	}
 	return v, nil
-}
-
-// strict decodes a mapping node into T and rejects keys T does not have;
-// Node.Decode alone would not.
-func strict[T any](n *yaml.Node) (T, error) {
-	var v T
-	if n.Kind == yaml.MappingNode {
-		known := map[string]bool{}
-		for f := range reflect.TypeFor[T]().Fields() {
-			known[f.Tag.Get("yaml")] = true
-		}
-		for i := 0; i < len(n.Content); i += 2 {
-			if k := n.Content[i]; !known[k.Value] {
-				return v, at(k, "unknown key %q", k.Value)
-			}
-		}
-	}
-	err := n.Decode(&v)
-	return v, err
-}
-
-// lineError is a problem at a line of the file being loaded.
-type lineError struct {
-	line int
-	msg  string
-}
-
-func (e *lineError) Error() string { return fmt.Sprintf("line %d: %s", e.line, e.msg) }
-
-func at(n *yaml.Node, format string, args ...any) error {
-	return &lineError{n.Line, fmt.Sprintf(format, args...)}
-}
-
-var yamlLine = regexp.MustCompile(`^(?:yaml: )?line (\d+): (.*)$`)
-
-// fileError prefixes err with file and line: "ual6.yaml:4: unknown naming".
-func fileError(file string, err error) error {
-	var le *lineError
-	if errors.As(err, &le) {
-		return fmt.Errorf("%s:%d: %s", file, le.line, le.msg)
-	}
-	msgs := []string{err.Error()}
-	if te, ok := errors.AsType[*yaml.TypeError](err); ok {
-		msgs = te.Errors
-	}
-	var out []error
-	for _, m := range msgs {
-		if sub := yamlLine.FindStringSubmatch(m); sub != nil {
-			out = append(out, fmt.Errorf("%s:%s: %s", file, sub[1], sub[2]))
-		} else {
-			out = append(out, fmt.Errorf("%s: %s", file, m))
-		}
-	}
-	return errors.Join(out...)
 }

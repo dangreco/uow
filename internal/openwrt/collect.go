@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/dangreco/uow/internal/domain/radio"
+	"github.com/dangreco/uow/internal/platform"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/knownhosts"
 )
@@ -134,6 +135,7 @@ for i in $(ubus call iwinfo devices | jsonfilter -e '@.devices[*]'); do
 done
 echo "=== wstatus"; ubus call network.wireless status 2>/dev/null
 echo "=== devphy"; for d in $(uci show wireless 2>/dev/null | sed -n "s/^wireless\.\([A-Za-z0-9_]*\)=wifi-device$/\1/p"); do echo "$d $(ubus call iwinfo info "{\"device\":\"$d\"}" 2>/dev/null | jsonfilter -e "@.phy" 2>/dev/null)"; done
+echo "=== phydrv"; for p in /sys/class/ieee80211/*; do d=$(readlink $p/device/driver); echo "${p##*/} ${d##*/}"; done
 for e in $(ls /sys/class/net); do
   [ -e /sys/class/net/$e/phy80211 ] && continue
   case $e in lo|br-*) continue;; esac
@@ -154,24 +156,29 @@ type Snapshot struct {
 	Time     time.Time
 	Model    string
 	Hostname string
-	Release  string
-	Uptime   int64
-	Load     [3]float64
-	CPUTotal int64 // /proc/stat jiffies, all states
-	CPUIdle  int64 // idle + iowait
-	MemTotal int64
-	MemFree  int64
-	MemBuf   int64
-	MemCache int64
-	MAC      string // br-lan MAC (the AP's identity)
-	IP       string
-	Netmask  string
-	Gateway  string
-	Radios   []Radio
-	Ports    []Port
-	ARP      map[string]string // mac -> ip
-	FDB      []FDBEntry        // br-lan forwarding database
-	LLDP     []LLDPNeighbor    // what lldpd hears on the ports (empty without lldpd)
+	// BoardName: the device tree compatible of the board ("ubnt,unifi-6-plus").
+	BoardName string
+	// PhyDrivers: the kernel driver of each wireless phy ("phy0" ->
+	// "mt798x-wmac"); empty when the AP did not say.
+	PhyDrivers map[string]string
+	Release    string
+	Uptime     int64
+	Load       [3]float64
+	CPUTotal   int64 // /proc/stat jiffies, all states
+	CPUIdle    int64 // idle + iowait
+	MemTotal   int64
+	MemFree    int64
+	MemBuf     int64
+	MemCache   int64
+	MAC        string // br-lan MAC (the AP's identity)
+	IP         string
+	Netmask    string
+	Gateway    string
+	Radios     []Radio
+	Ports      []Port
+	ARP        map[string]string // mac -> ip
+	FDB        []FDBEntry        // br-lan forwarding database
+	LLDP       []LLDPNeighbor    // what lldpd hears on the ports (empty without lldpd)
 	// OffRadios: wifi-devices switched off in UCI (disabled '1') that have
 	// no interface, so they are not in Radios and the controller never
 	// hears of them. Left alone on purpose: it is how a radio is kept out.
@@ -274,20 +281,36 @@ func (cl *Client) Collect() (*Snapshot, error) {
 	return s, nil
 }
 
+// Facts is what the snapshot says about the platform, for quirk matching.
+func (s *Snapshot) Facts() platform.Facts {
+	f := platform.Facts{BoardName: s.BoardName, BoardModel: s.Model, Release: s.Release}
+	for name, drv := range s.PhyDrivers {
+		f.Phys = append(f.Phys, platform.Phy{Name: name, Driver: drv})
+	}
+	sort.Slice(f.Phys, func(i, j int) bool { return f.Phys[i].Name < f.Phys[j].Name })
+	return f
+}
+
 // Parse turns collectScript output into a Snapshot (separate for tests).
 func Parse(out []byte, now time.Time) (*Snapshot, error) {
 	secs := sections(out)
-	s := &Snapshot{Time: now, ARP: map[string]string{}}
+	s := &Snapshot{Time: now, ARP: map[string]string{}, PhyDrivers: map[string]string{}}
 
 	var board struct {
-		Hostname string                       `json:"hostname"`
-		Model    string                       `json:"model"`
-		Release  struct{ Description string } `json:"release"`
+		Hostname  string                       `json:"hostname"`
+		Model     string                       `json:"model"`
+		BoardName string                       `json:"board_name"`
+		Release   struct{ Description string } `json:"release"`
 	}
 	if err := json.Unmarshal(secs.get("board"), &board); err != nil {
 		return nil, fmt.Errorf("board: %w", err)
 	}
-	s.Model, s.Hostname, s.Release = board.Model, board.Hostname, board.Release.Description
+	s.Model, s.Hostname, s.Release, s.BoardName = board.Model, board.Hostname, board.Release.Description, board.BoardName
+	for _, line := range strings.Split(string(secs.get("phydrv")), "\n") {
+		if f := strings.Fields(line); len(f) == 2 { // "phy0 mt798x-wmac"; no driver, no entry
+			s.PhyDrivers[f[0]] = f[1]
+		}
+	}
 
 	var info struct {
 		Uptime int64    `json:"uptime"`

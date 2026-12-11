@@ -4,6 +4,7 @@ package openwrt
 
 import (
 	"os"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -25,6 +26,8 @@ func TestScrub(t *testing.T) {
 not json at all, 0a:11:22:33:44:55 hunter2
 === hostapd phy1-ap0
 {"freq": 2437, "clients": {"02:00:00:00:00:06": {"auth": true, "ht": true, "vht": false, "signature": "wifi4|probe:0,1,45"}}}
+=== phydrv
+phy1 ath10k_pci
 `
 	want, err := Parse([]byte(raw), time.Unix(0, 0))
 	if err != nil {
@@ -49,6 +52,10 @@ not json at all, 0a:11:22:33:44:55 hunter2
 	}
 	if got.Model != want.Model || got.Release != want.Release || got.Hostname != "OpenWrt" || got.MAC == "" {
 		t.Errorf("identity: %q %q %q %s", got.Model, got.Release, got.Hostname, got.MAC)
+	}
+	// driver and board names are not personal: they stay
+	if got.BoardName != want.BoardName || got.BoardName == "" || !reflect.DeepEqual(got.PhyDrivers, map[string]string{"phy1": "ath10k_pci"}) {
+		t.Errorf("platform: %q %v", got.BoardName, got.PhyDrivers)
 	}
 	if len(got.Radios) != len(want.Radios) || len(got.Ports) != len(want.Ports) || len(got.ARP) != len(want.ARP) || len(got.FDB) != len(want.FDB) {
 		t.Fatalf("radios %d/%d ports %d/%d arp %d/%d fdb %d/%d", len(got.Radios), len(want.Radios),

@@ -72,7 +72,7 @@ func Scrub(out []byte) []byte {
 			b.Write(s.json(kind, body))
 		case kind == "fdb":
 			b.WriteString(s.fdb(string(body)))
-		default:
+		default: // (phydrv too: driver and phy names are not personal)
 			b.WriteString(s.text(string(body)))
 		}
 	}

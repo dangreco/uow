@@ -4906,3 +4906,6 @@ brport=0x1
     inet 192.168.1.2/24 brd 192.168.1.4 scope global br-lan
        valid_lft forever preferred_lft forever
 02:00:00:00:00:23
+=== phydrv
+phy0 mt798x-wmac
+phy1 mt798x-wmac

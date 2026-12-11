@@ -49,6 +49,7 @@ import (
 	"github.com/dangreco/uow/internal/device"
 	"github.com/dangreco/uow/internal/inform"
 	"github.com/dangreco/uow/internal/openwrt"
+	"github.com/dangreco/uow/internal/platform"
 	"github.com/dangreco/uow/internal/translate"
 	"github.com/dangreco/uow/internal/unifiapi"
 )
@@ -74,10 +75,12 @@ func main() {
 	flag.StringVar(&ledIdle, "led-idle", "", "idle LED effect instead of steady blue: \"rainbow\" (RGB LED rings, daemon on the AP); empty = blue like the UniFi model")
 	informEvery := flag.Duration("inform-every", 0, "inform at least this often (0 = the controller's interval, 10 s); 2s makes the panel's live bars move")
 	personasDir := flag.String("personas-dir", "/etc/unifi-openwrt/personas.d", "directory of persona override files (*.yaml) that add or replace UniFi models; ignored when absent")
+	quirksDir := flag.String("quirks-dir", "/etc/unifi-openwrt/quirks.d", "directory of quirk files (*.yaml) that say how this platform differs; ignored when absent")
 	modelCode := flag.String("model", "U7PG2", "UniFi model to be adopted as (see -models / -suggest)")
 	listModels := flag.Bool("models", false, "list the UniFi AP models and exit")
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	suggest := flag.Bool("suggest", false, "suggest the closest UniFi model for the AP (-ap) and exit")
+	showPlatform := flag.Bool("platform", false, "print what was detected about the AP (-ap) and the quirks that apply, and exit")
 	profileCaps := flag.Bool("profile-caps", false, "report the real U7PG2's capability words (wifi/fw/radio caps); the translator clamps what the AP can't do")
 	apply := flag.Bool("apply", false, "apply the controller's wireless settings to the AP (with automatic rollback); default log-only")
 	stopOnReset := flag.Bool("stop-on-reset", true, "exit after a setdefault (device removed) instead of going pending again")
@@ -137,6 +140,14 @@ func main() {
 		return
 	}
 	log.Print(personasLine(len(catalog.All()), applied))
+	quirks, err := loadQuirks(*quirksDir)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Print(quirksLine(quirks))
+	if *showPlatform && *apAddr == "" {
+		log.Fatal("-platform needs -ap")
+	}
 	pers, ok := catalog.Lookup(*modelCode)
 	if !ok {
 		log.Fatalf("unknown UniFi model %q (see -models)", *modelCode)
@@ -168,6 +179,10 @@ func main() {
 				}
 				fmt.Println("  ", personaLine(m))
 			}
+			return
+		}
+		if *showPlatform {
+			fmt.Print(platformReport(platform.Resolve(snap.Facts(), quirks)))
 			return
 		}
 		if !strings.EqualFold(snap.MAC, mac.String()) {

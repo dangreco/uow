@@ -664,6 +664,53 @@ and `radios`, per band).
 The persona is chosen with `-model` / UCI `option model` as before; restart
 the daemon after changing a file.
 
+### Quirks
+
+The daemon reads a few facts about the platform it runs on: the board name
+(`ubus call system board`, `board_name`, e.g. `ubnt,unifi-6-plus`), the board
+model, the OpenWrt release and the kernel driver of each Wi-Fi phy (from
+`/sys/class/ieee80211/*/device/driver`, e.g. `mt798x-wmac`). A quirk is a data
+file that says how a platform differs from the default; it matches on those
+facts. Code: `internal/platform` (built-in quirks in
+`internal/platform/data/quirks`).
+
+Today one behaviour key exists, `led_idle_default` (`off`, `steady` or
+`rainbow`); the daemon does not act on it yet. The one built-in quirk matches
+`*,onhub` boards (RGB LED ring) and sets `rainbow`.
+
+`uow -ap <host> -platform` reads the AP once and prints the facts, each quirk
+that applies (`file:line why`, with the keys it overrode from an earlier
+quirk) and the resulting behaviour, then exits.
+
+#### Adding a quirk on the AP
+
+Every `*.yaml` file in `/etc/unifi-openwrt/quirks.d/` (flag `-quirks-dir`; the
+directory is optional) holds quirks. A file may hold several, separated by
+`---`. Built-in quirks come first, then the files in name order; for each
+behaviour key the last quirk that matches wins. Hidden files and files that do
+not end in `.yaml` are ignored. The daemon logs the override files at start:
+
+```
+quirks: 2; overrides: /etc/unifi-openwrt/quirks.d/mine.yaml
+```
+
+A file with a mistake stops the daemon at start with
+`/etc/unifi-openwrt/quirks.d/mine.yaml:4: <what is wrong>`.
+
+Example, `/etc/unifi-openwrt/quirks.d/mine.yaml`, an AP whose LED should stay
+dark when idle:
+
+```yaml
+match:                  # at least one key; each is a glob (path.Match), all must match
+  board_name: "ubnt,unifi-6-*"
+  driver: "mt798x*"     # true when any phy's driver matches
+  # board_model: and release: work the same way
+why: bedroom, no light at night   # required
+led_idle_default: off   # off, steady or rainbow; optional
+```
+
+A later file overrides a built-in quirk for the platforms both match.
+
 ### Capability words
 
 The controller decides what to push from capability words in the inform:

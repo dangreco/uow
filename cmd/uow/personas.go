@@ -13,14 +13,24 @@ import (
 	"github.com/dangreco/uow/internal/persona"
 )
 
+// overridesFS is the override directory dir as a file system, nil if dir does
+// not exist.
+func overridesFS(dir string) (fs.FS, error) {
+	switch _, err := os.Stat(dir); {
+	case err == nil:
+		return os.DirFS(dir), nil
+	case errors.Is(err, fs.ErrNotExist):
+		return nil, nil
+	default:
+		return nil, err
+	}
+}
+
 // loadPersonas reads the built-in personas and the overrides in dir (none if
 // dir does not exist). Errors name the file as dir/file:line.
 func loadPersonas(dir string) (persona.Catalog, []persona.Applied, error) {
-	var overrides fs.FS
-	switch _, err := os.Stat(dir); {
-	case err == nil:
-		overrides = os.DirFS(dir)
-	case !errors.Is(err, fs.ErrNotExist):
+	overrides, err := overridesFS(dir)
+	if err != nil {
 		return persona.Catalog{}, nil, err
 	}
 	return persona.LoadCatalog(persona.Builtin, overrides, dir)
