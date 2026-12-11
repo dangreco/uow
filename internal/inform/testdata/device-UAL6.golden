@@ -1,0 +1,71 @@
+{
+	"_default_key": true,
+	"board_rev": 0,
+	"cfgversion": "0",
+	"default": true,
+	"display_name": "U6-Lite",
+	"fw_caps": 3,
+	"gateway_ip": "192.0.2.1",
+	"has_eth1": false,
+	"hostname": "OpenWrt",
+	"if_table": [
+		{
+			"ip": "192.0.2.10",
+			"mac": "02:00:00:00:00:01",
+			"name": "eth0",
+			"netmask": "255.255.255.0",
+			"up": true
+		}
+	],
+	"inform_ip": "192.0.2.1",
+	"inform_url": "http://192.0.2.1:8080/inform",
+	"ip": "192.0.2.10",
+	"isolated": false,
+	"locating": false,
+	"mac": "02:00:00:00:00:01",
+	"model": "UAL6",
+	"model_display": "U6-Lite",
+	"netmask": "255.255.255.0",
+	"radio_table": [
+		{
+			"name": "wifi0",
+			"radio": "ng",
+			"channel": "auto",
+			"ht": "20",
+			"min_txpower": 5,
+			"max_txpower": 22,
+			"nss": 3,
+			"tx_power": "auto",
+			"tx_power_mode": "auto",
+			"radio_caps": 0,
+			"antenna_gain": 3,
+			"builtin_antenna": true,
+			"builtin_ant_gain": 3
+		},
+		{
+			"name": "wifi1",
+			"radio": "na",
+			"channel": "auto",
+			"ht": "80",
+			"min_txpower": 5,
+			"max_txpower": 23,
+			"nss": 3,
+			"tx_power": "auto",
+			"tx_power_mode": "auto",
+			"radio_caps": 0,
+			"antenna_gain": 3,
+			"builtin_antenna": true,
+			"builtin_ant_gain": 3
+		}
+	],
+	"selfrun_beacon": true,
+	"serial": "020000000001",
+	"state": 1,
+	"time": 1794500000,
+	"type": "uap",
+	"uplink": "eth0",
+	"uptime": 100,
+	"vap_table": [],
+	"version": "6.8.2.15592",
+	"x_authkey": "ba86f2bbe107c7c57eb5f2690775c712"
+}

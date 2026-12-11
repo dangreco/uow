@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+package openwrt
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/dangreco/uow/internal/golden"
+	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/translate"
+)
+
+var goldenClock = time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)
+
+var goldenAPs = []string{"onhub", "u6plus"}
+
+var (
+	vapRe   = regexp.MustCompile(`\bwifi([01])ap(\d+)\b`)
+	radioRe = regexp.MustCompile(`\bwifi([01])\b`)
+)
+
+// mediatekCfg rewrites a Qualcomm-named controller config into the names the
+// controller uses for a MediaTek model: radios wifi0 -> ra0, wifi1 -> rai0;
+// VAPs wifi0apN -> raN, wifi1apN -> raiN (see radioNames in unifi.go).
+func mediatekCfg(qualcomm string) string {
+	pre := map[string]string{"0": "ra", "1": "rai"}
+	s := vapRe.ReplaceAllStringFunc(qualcomm, func(m string) string {
+		g := vapRe.FindStringSubmatch(m)
+		return pre[g[1]] + g[2]
+	})
+	return radioRe.ReplaceAllStringFunc(s, func(m string) string {
+		return pre[m[len(m)-1:]] + "0"
+	})
+}
+
+func TestMediatekCfg(t *testing.T) {
+	in := "radio.1.phyname=wifi0\nradio.2.phyname=wifi1\nwireless.1.devname=wifi0ap0\nwireless.2.devname=wifi1ap12\nwireless.2.parent=wifi1\n"
+	want := "radio.1.phyname=ra0\nradio.2.phyname=rai0\nwireless.1.devname=ra0\nwireless.2.devname=rai12\nwireless.2.parent=rai0\n"
+	if got := mediatekCfg(in); got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+// persona is the part of a UniFi model that today's code reads.
+type persona struct {
+	model models.Model
+	caps  map[string]RadioCaps
+}
+
+func newPersona(t *testing.T, code string) persona {
+	t.Helper()
+	m, ok := models.Lookup(code)
+	if !ok {
+		t.Fatalf("model %s not in the catalogue", code)
+	}
+	// as cmd/uow/main.go builds radioCaps from the profile
+	caps := map[string]RadioCaps{}
+	for b, r := range models.Profile(m).Radios {
+		caps[b] = RadioCaps{IEEEModes: r.IEEEModes, RadioCaps: r.RadioCaps, RadioCaps2: r.RadioCaps2, HasDFS: r.HasDFS, HasFCCDFS: r.HasFCCDFS}
+	}
+	return persona{m, caps}
+}
+
+func (p persona) cfg(qualcomm string) string {
+	if p.model.MediaTek() {
+		return mediatekCfg(qualcomm)
+	}
+	return qualcomm
+}
+
+func goldenSnapshot(t *testing.T, ap string, p persona) *Snapshot {
+	t.Helper()
+	b, err := os.ReadFile("testdata/" + ap + "-collect.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Parse(b, goldenClock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.MediaTek, s.RearUplink = p.model.MediaTek(), p.model.RearUplinkPort()
+	return s
+}
+
+func readTestdata(t *testing.T, name string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join("testdata", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestGoldenParse(t *testing.T) {
+	for _, ap := range goldenAPs {
+		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
+		s.MediaTek, s.RearUplink = false, 0
+		golden.Assert(t, "parse-"+ap, golden.JSON(t, s))
+	}
+}
+
+func TestGoldenPlan(t *testing.T) {
+	cfgs, err := filepath.Glob("testdata/cfg/*.cfg")
+	if err != nil || len(cfgs) == 0 {
+		t.Fatalf("no cfg fixtures: %v", err)
+	}
+	for _, ap := range goldenAPs {
+		uci := readTestdata(t, ap+"-uci.txt")
+		for _, code := range []string{"U7PG2", "UAL6"} {
+			p := newPersona(t, code)
+			s := goldenSnapshot(t, ap, p)
+			f := translate.Features{APAddr: "192.0.2.10", K: true, V: true, R: true, FTRelay: true,
+				Phys: s.RadioNames(), Sections: s.RadioSections(), TxPower: s.RadioTxPower()}
+			for _, path := range cfgs {
+				name := strings.TrimSuffix(filepath.Base(path), ".cfg")
+				cfg := p.cfg(readTestdata(t, "cfg/"+name+".cfg"))
+				r := translate.Plan(translate.ParseCfg(cfg), translate.ParseUCI(uci), f)
+				batch, err := UCIBatch(r.Ops)
+				if err != nil {
+					t.Fatalf("%s %s %s: %v", ap, code, name, err)
+				}
+				var b strings.Builder
+				b.WriteString(batch)
+				b.WriteString("\n# notes\n")
+				// Notes come out in map order for some inputs; sort so the
+				// golden is stable (production order is not pinned here).
+				for _, n := range slices.Sorted(slices.Values(r.Notes)) {
+					fmt.Fprintf(&b, "%v\n", n)
+				}
+				b.WriteString("# skipped\n")
+				for _, n := range slices.Sorted(slices.Values(r.Skipped)) {
+					fmt.Fprintf(&b, "%v\n", n)
+				}
+				b.WriteString("# schedules\n")
+				for _, x := range r.Schedules {
+					b.Write(golden.JSON(t, x))
+				}
+				b.WriteString("# acls\n")
+				for _, x := range r.ACLs {
+					b.Write(golden.JSON(t, x))
+				}
+				golden.Assert(t, fmt.Sprintf("plan-%s-%s-%s", ap, code, name), []byte(b.String()))
+			}
+		}
+	}
+}
+
+func TestGoldenFields(t *testing.T) {
+	for _, ap := range goldenAPs {
+		for _, code := range []string{"U7PG2", "UAL6", "U6IW", "U6ENT"} {
+			p := newPersona(t, code)
+			s := goldenSnapshot(t, ap, p)
+			info := InfoFromCfg(p.cfg(readTestdata(t, "cfg/two-ssids.cfg")))
+			golden.Assert(t, fmt.Sprintf("fields-%s-%s", ap, code), golden.JSON(t, s.Fields(nil, info, p.caps)))
+		}
+	}
+}
+
+func TestGoldenSuggest(t *testing.T) {
+	for _, ap := range goldenAPs {
+		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
+		var b strings.Builder
+		for _, m := range models.Suggest(s.Describe()) {
+			b.WriteString(m.Code + "\n")
+		}
+		golden.Assert(t, "suggest-"+ap, []byte(b.String()))
+	}
+}

@@ -1,0 +1,87 @@
+set network.uow20='interface'
+set network.uow20.device='br-uow20'
+set network.uow20.proto='none'
+set network.uowvlan20='device'
+set network.uowvlan20.name='br-uow20'
+delete network.uowvlan20.ports
+add_list network.uowvlan20.ports='lan1.20'
+set network.uowvlan20.type='bridge'
+set wireless.default_radio0.disabled='1'
+set wireless.default_radio1.disabled='1'
+set wireless.default_radio2.disabled='1'
+set wireless.radio0.legacy_rates='1'
+delete wireless.radio0.txpower
+delete wireless.radio1.txpower
+set wireless.unifi_radio0_1='wifi-iface'
+set wireless.unifi_radio0_1.device='radio0'
+set wireless.unifi_radio0_1.encryption='psk2+ccmp'
+delete wireless.unifi_radio0_1.hostapd_bss_options
+add_list wireless.unifi_radio0_1.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio0_1.key='pass-one'
+set wireless.unifi_radio0_1.mode='ap'
+set wireless.unifi_radio0_1.network='lan'
+set wireless.unifi_radio0_1.ssid='home'
+set wireless.unifi_radio0_1.uapsd='0'
+set wireless.unifi_radio0_3='wifi-iface'
+set wireless.unifi_radio0_3.device='radio0'
+set wireless.unifi_radio0_3.encryption='psk2+ccmp'
+delete wireless.unifi_radio0_3.hostapd_bss_options
+add_list wireless.unifi_radio0_3.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio0_3.key='pass-two'
+set wireless.unifi_radio0_3.mode='ap'
+set wireless.unifi_radio0_3.network='uow20'
+set wireless.unifi_radio0_3.ssid='iot'
+set wireless.unifi_radio0_3.uapsd='0'
+set wireless.unifi_radio1_2='wifi-iface'
+set wireless.unifi_radio1_2.device='radio1'
+set wireless.unifi_radio1_2.encryption='psk2+ccmp'
+delete wireless.unifi_radio1_2.hostapd_bss_options
+add_list wireless.unifi_radio1_2.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio1_2.key='pass-one'
+set wireless.unifi_radio1_2.mode='ap'
+set wireless.unifi_radio1_2.network='lan'
+set wireless.unifi_radio1_2.ssid='home'
+set wireless.unifi_radio1_2.uapsd='0'
+set wireless.unifi_radio1_4='wifi-iface'
+set wireless.unifi_radio1_4.device='radio1'
+set wireless.unifi_radio1_4.encryption='psk2+ccmp'
+delete wireless.unifi_radio1_4.hostapd_bss_options
+add_list wireless.unifi_radio1_4.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio1_4.key='pass-two'
+set wireless.unifi_radio1_4.mode='ap'
+set wireless.unifi_radio1_4.network='uow20'
+set wireless.unifi_radio1_4.ssid='iot'
+set wireless.unifi_radio1_4.uapsd='0'
+
+# notes
+default_radio0 ("HomeWiFi") is not in the controller's config: would be disabled
+default_radio1 ("HomeWiFi") is not in the controller's config: would be disabled
+default_radio2 ("OpenWrt") is not in the controller's config: would be disabled
+new wifi-iface unifi_radio0_1 for "home" on radio0
+new wifi-iface unifi_radio0_3 for "iot" on radio0
+new wifi-iface unifi_radio1_2 for "home" on radio1
+new wifi-iface unifi_radio1_4 for "iot" on radio1
+vlan 20: bridge br-uow20 over lan1.20, no address on the AP
+# skipped
+# schedules
+# acls
+{
+	"Section": "unifi_radio0_1",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio1_2",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio0_3",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio1_4",
+	"Policy": "",
+	"MACs": null
+}

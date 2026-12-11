@@ -1,0 +1,76 @@
+set network.uow120='interface'
+set network.uow120.device='br-uow120'
+set network.uow120.proto='none'
+set network.uow30='interface'
+set network.uow30.device='br-uow30'
+set network.uow30.proto='none'
+set network.uowvlan120='device'
+set network.uowvlan120.name='br-uow120'
+delete network.uowvlan120.ports
+add_list network.uowvlan120.ports='lan1.120'
+set network.uowvlan120.type='bridge'
+set network.uowvlan30='device'
+set network.uowvlan30.name='br-uow30'
+delete network.uowvlan30.ports
+add_list network.uowvlan30.ports='lan1.30'
+set network.uowvlan30.type='bridge'
+set wireless.default_radio0.disabled='1'
+set wireless.default_radio1.disabled='1'
+set wireless.default_radio2.disabled='1'
+set wireless.radio0.legacy_rates='1'
+delete wireless.radio0.txpower
+delete wireless.radio1.txpower
+set wireless.unifi_ppsk_unifi_radio0_1_1='wifi-station'
+set wireless.unifi_ppsk_unifi_radio0_1_1.iface='unifi_radio0_1'
+set wireless.unifi_ppsk_unifi_radio0_1_1.key='example-key-one'
+delete wireless.unifi_ppsk_unifi_radio0_1_1.mac
+add_list wireless.unifi_ppsk_unifi_radio0_1_1.mac='00:00:00:00:00:00'
+set wireless.unifi_ppsk_unifi_radio0_1_1.vid='120'
+set wireless.unifi_ppsk_unifi_radio0_1_2='wifi-station'
+set wireless.unifi_ppsk_unifi_radio0_1_2.iface='unifi_radio0_1'
+set wireless.unifi_ppsk_unifi_radio0_1_2.key='example-key-two'
+delete wireless.unifi_ppsk_unifi_radio0_1_2.mac
+add_list wireless.unifi_ppsk_unifi_radio0_1_2.mac='00:00:00:00:00:00'
+set wireless.unifi_ppsk_unifi_radio0_1_2.vid='30'
+set wireless.unifi_ppsk_unifi_radio0_1_3='wifi-station'
+set wireless.unifi_ppsk_unifi_radio0_1_3.iface='unifi_radio0_1'
+set wireless.unifi_ppsk_unifi_radio0_1_3.key='example-key-three'
+delete wireless.unifi_ppsk_unifi_radio0_1_3.mac
+add_list wireless.unifi_ppsk_unifi_radio0_1_3.mac='00:00:00:00:00:00'
+set wireless.unifi_radio0_1='wifi-iface'
+set wireless.unifi_radio0_1.device='radio0'
+set wireless.unifi_radio0_1.dynamic_vlan='1'
+set wireless.unifi_radio0_1.encryption='psk2+ccmp'
+delete wireless.unifi_radio0_1.hostapd_bss_options
+add_list wireless.unifi_radio0_1.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio0_1.key='0123456789abcdef0123456789abcdef'
+set wireless.unifi_radio0_1.mode='ap'
+set wireless.unifi_radio0_1.network='lan'
+set wireless.unifi_radio0_1.ssid='iot'
+set wireless.unifi_radio0_1.uapsd='0'
+set wireless.unifi_vlan_unifi_radio0_1_120='wifi-vlan'
+set wireless.unifi_vlan_unifi_radio0_1_120.iface='unifi_radio0_1'
+set wireless.unifi_vlan_unifi_radio0_1_120.name='v120'
+set wireless.unifi_vlan_unifi_radio0_1_120.network='uow120'
+set wireless.unifi_vlan_unifi_radio0_1_120.vid='120'
+set wireless.unifi_vlan_unifi_radio0_1_30='wifi-vlan'
+set wireless.unifi_vlan_unifi_radio0_1_30.iface='unifi_radio0_1'
+set wireless.unifi_vlan_unifi_radio0_1_30.name='v30'
+set wireless.unifi_vlan_unifi_radio0_1_30.network='uow30'
+set wireless.unifi_vlan_unifi_radio0_1_30.vid='30'
+
+# notes
+default_radio0 ("HomeWiFi") is not in the controller's config: would be disabled
+default_radio1 ("HomeWiFi") is not in the controller's config: would be disabled
+default_radio2 ("OpenWrt") is not in the controller's config: would be disabled
+new wifi-iface unifi_radio0_1 for "iot" on radio0
+vlan 120: bridge br-uow120 over lan1.120, no address on the AP
+vlan 30: bridge br-uow30 over lan1.30, no address on the AP
+# skipped
+# schedules
+# acls
+{
+	"Section": "unifi_radio0_1",
+	"Policy": "",
+	"MACs": null
+}

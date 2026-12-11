@@ -1,0 +1,2586 @@
+[
+	{
+		"code": "BZ2",
+		"profile": {
+			"Model": "BZ2",
+			"Display": "UniFi AP",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "BZ2LR",
+		"profile": {
+			"Model": "BZ2LR",
+			"Display": "UniFi AP-LR",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 28,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2HSR",
+		"profile": {
+			"Model": "U2HSR",
+			"Display": "UniFi AP-Outdoor+",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2IW",
+		"profile": {
+			"Model": "U2IW",
+			"Display": "UniFi AP-In Wall",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 18,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2L48",
+		"profile": {
+			"Model": "U2L48",
+			"Display": "U2L48",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2M",
+		"profile": {
+			"Model": "U2M",
+			"Display": "U2M",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 18,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2O",
+		"profile": {
+			"Model": "U2O",
+			"Display": "UniFi AP-Outdoor",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 28,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U2S48",
+		"profile": {
+			"Model": "U2S48",
+			"Display": "U2S48",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U5O",
+		"profile": {
+			"Model": "U5O",
+			"Display": "UniFi AP-Outdoor 5G",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 27,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U6ENT",
+		"profile": {
+			"Model": "U6ENT",
+			"Display": "U6-Enterprise",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U6ENTIW",
+		"profile": {
+			"Model": "U6ENTIW",
+			"Display": "U6-Enterprise-IW",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 5,
+		"mediatek": false
+	},
+	{
+		"code": "U6EXT",
+		"profile": {
+			"Model": "U6EXT",
+			"Display": "U6-Extender",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U6IW",
+		"profile": {
+			"Model": "U6IW",
+			"Display": "U6-IW",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 5,
+		"mediatek": false
+	},
+	{
+		"code": "U6M",
+		"profile": {
+			"Model": "U6M",
+			"Display": "U6-Mesh",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U6MP",
+		"profile": {
+			"Model": "U6MP",
+			"Display": "U6-Mesh-Pro",
+			"Version": "7.0.103.16014",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7EDU",
+		"profile": {
+			"Model": "U7EDU",
+			"Display": "UniFi AP-AC-EDU",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7HD",
+		"profile": {
+			"Model": "U7HD",
+			"Display": "UniFi AP-HD",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7IW",
+		"profile": {
+			"Model": "U7IW",
+			"Display": "UniFi AP-AC-In Wall",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 3,
+		"mediatek": false
+	},
+	{
+		"code": "U7IWP",
+		"profile": {
+			"Model": "U7IWP",
+			"Display": "UniFi AP-AC-In Wall Pro",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7LR",
+		"profile": {
+			"Model": "U7LR",
+			"Display": "UniFi AP-AC-LR",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 24,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7LT",
+		"profile": {
+			"Model": "U7LT",
+			"Display": "UniFi AP-AC-Lite",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7MP",
+		"profile": {
+			"Model": "U7MP",
+			"Display": "UniFi AP-AC-Mesh-Pro",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 3
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 3
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7MSH",
+		"profile": {
+			"Model": "U7MSH",
+			"Display": "UniFi AP-AC-Mesh",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7NHD",
+		"profile": {
+			"Model": "U7NHD",
+			"Display": "UniFi AP-nanoHD",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "U7P",
+		"profile": {
+			"Model": "U7P",
+			"Display": "UniFi AP-Pro",
+			"Version": "4.3.28.11361",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7PG2",
+		"profile": {
+			"Model": "U7PG2",
+			"Display": "UniFi AP-AC-Pro",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 6,
+					"MaxTx": 22,
+					"NSS": 3
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 6,
+					"MaxTx": 22,
+					"NSS": 3
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7PIW",
+		"profile": {
+			"Model": "U7PIW",
+			"Display": "U7-Pro-Wall",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7PRO",
+		"profile": {
+			"Model": "U7PRO",
+			"Display": "U7-Pro",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7PROMAX",
+		"profile": {
+			"Model": "U7PROMAX",
+			"Display": "U7-Pro-Max",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7SHD",
+		"profile": {
+			"Model": "U7SHD",
+			"Display": "UniFi AP-SHD",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "U7UKU",
+		"profile": {
+			"Model": "U7UKU",
+			"Display": "UK Ultra",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAE6",
+		"profile": {
+			"Model": "UAE6",
+			"Display": "U6-Extender-EA",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UAIW6",
+		"profile": {
+			"Model": "UAIW6",
+			"Display": "U6-IW-EA",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 5,
+		"mediatek": true
+	},
+	{
+		"code": "UAL6",
+		"profile": {
+			"Model": "UAL6",
+			"Display": "U6-Lite",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UALR6",
+		"profile": {
+			"Model": "UALR6",
+			"Display": "U6-LR-EA",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UALRPL6",
+		"profile": {
+			"Model": "UALRPL6",
+			"Display": "U6 LR+",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UAM6",
+		"profile": {
+			"Model": "UAM6",
+			"Display": "U6-Mesh-EA",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UAP6MP",
+		"profile": {
+			"Model": "UAP6MP",
+			"Display": "U6-Pro",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA693",
+		"profile": {
+			"Model": "UAPA693",
+			"Display": "UAPA693",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 24,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA697",
+		"profile": {
+			"Model": "UAPA697",
+			"Display": "UAPA697",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA698",
+		"profile": {
+			"Model": "UAPA698",
+			"Display": "UAPA698",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA699",
+		"profile": {
+			"Model": "UAPA699",
+			"Display": "UAPA699",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA69E",
+		"profile": {
+			"Model": "UAPA69E",
+			"Display": "UAPA69E",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 24,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6A4",
+		"profile": {
+			"Model": "UAPA6A4",
+			"Display": "UAPA6A4",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6A5",
+		"profile": {
+			"Model": "UAPA6A5",
+			"Display": "UAPA6A5",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 24,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6A6",
+		"profile": {
+			"Model": "UAPA6A6",
+			"Display": "UAPA6A6",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6A9",
+		"profile": {
+			"Model": "UAPA6A9",
+			"Display": "UAPA6A9",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6AB",
+		"profile": {
+			"Model": "UAPA6AB",
+			"Display": "UAPA6AB",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6AC",
+		"profile": {
+			"Model": "UAPA6AC",
+			"Display": "UAPA6AC",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6AE",
+		"profile": {
+			"Model": "UAPA6AE",
+			"Display": "UAPA6AE",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6AF",
+		"profile": {
+			"Model": "UAPA6AF",
+			"Display": "UAPA6AF",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6B0",
+		"profile": {
+			"Model": "UAPA6B0",
+			"Display": "UAPA6B0",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6B1",
+		"profile": {
+			"Model": "UAPA6B1",
+			"Display": "UAPA6B1",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6B3",
+		"profile": {
+			"Model": "UAPA6B3",
+			"Display": "UAPA6B3",
+			"Version": "8.0.74.16817",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 29,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UAPA6BA",
+		"profile": {
+			"Model": "UAPA6BA",
+			"Display": "UAPA6BA",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 24,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPA6BC",
+		"profile": {
+			"Model": "UAPA6BC",
+			"Display": "UAPA6BC",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"6e": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				},
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 23,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 30,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UAPL6",
+		"profile": {
+			"Model": "UAPL6",
+			"Display": "U6+",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UCMSH",
+		"profile": {
+			"Model": "UCMSH",
+			"Display": "UniFi AP-MeshXG",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UCXG",
+		"profile": {
+			"Model": "UCXG",
+			"Display": "UniFi AP-XG",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UDMB",
+		"profile": {
+			"Model": "UDMB",
+			"Display": "UDM Beacon",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UFLHD",
+		"profile": {
+			"Model": "UFLHD",
+			"Display": "UniFi Flex HD",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": true
+	},
+	{
+		"code": "UHDIW",
+		"profile": {
+			"Model": "UHDIW",
+			"Display": "UniFi AP-HD-In Wall",
+			"Version": "6.7.54.15663",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 5,
+		"mediatek": true
+	},
+	{
+		"code": "UKPW",
+		"profile": {
+			"Model": "UKPW",
+			"Display": "UK-Pro",
+			"Version": "8.6.11.18870",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 26,
+					"NSS": 2
+				},
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 22,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "ULTE",
+		"profile": {
+			"Model": "ULTE",
+			"Display": "UniFi AP-LTE",
+			"Version": "7.0.110.16137",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "ULTEPEU",
+		"profile": {
+			"Model": "ULTEPEU",
+			"Display": "UniFi LTE Pro EU",
+			"Version": "7.0.110.16137",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "ULTEPUS",
+		"profile": {
+			"Model": "ULTEPUS",
+			"Display": "UniFi LTE Pro US",
+			"Version": "7.0.110.16137",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"ng": {
+					"IEEEModes": 10,
+					"RadioCaps": 16420,
+					"RadioCaps2": 27,
+					"Is11ac": false,
+					"HasDFS": false,
+					"HasFCCDFS": false,
+					"MinTx": 5,
+					"MaxTx": 20,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UXBSDM",
+		"profile": {
+			"Model": "UXBSDM",
+			"Display": "UniFi AP-BlackBaseStationXG",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	},
+	{
+		"code": "UXSDM",
+		"profile": {
+			"Model": "UXSDM",
+			"Display": "UniFi AP-BaseStationXG",
+			"Version": "6.8.2.15592",
+			"FWCaps": 3892247871,
+			"FW2Caps": 1208549376,
+			"WifiCaps": 559857373,
+			"WifiCaps2": 48,
+			"Radios": {
+				"na": {
+					"IEEEModes": 21,
+					"RadioCaps": 50479140,
+					"RadioCaps2": 27,
+					"Is11ac": true,
+					"HasDFS": true,
+					"HasFCCDFS": true,
+					"MinTx": 5,
+					"MaxTx": 25,
+					"NSS": 2
+				}
+			}
+		},
+		"rear_uplink": 0,
+		"mediatek": false
+	}
+]

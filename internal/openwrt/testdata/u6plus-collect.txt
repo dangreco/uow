@@ -1,0 +1,4908 @@
+=== board
+{
+	"board_name": "ubnt,unifi-6-plus",
+	"hostname": "OpenWrt",
+	"kernel": "6.12.112",
+	"model": "Ubiquiti UniFi 6 Plus",
+	"release": {
+		"builddate": "1792273538",
+		"description": "OpenWrt 25.12.6 r33311-981c978eff",
+		"distribution": "OpenWrt",
+		"firmware_url": "https://downloads.openwrt.org/",
+		"revision": "r33311-981c978eff",
+		"target": "mediatek/filogic",
+		"version": "25.12.6"
+	},
+	"rootfs_type": "squashfs",
+	"system": "ARMv8 Processor rev 4"
+}
+=== info
+{
+	"load": [
+		10496,
+		9696,
+		6784
+	],
+	"localtime": 1796978564,
+	"memory": {
+		"available": 81043456,
+		"buffered": 13770752,
+		"cached": 51695616,
+		"free": 77295616,
+		"shared": 20512768,
+		"total": 245288960
+	},
+	"root": {
+		"avail": 71544,
+		"free": 71544,
+		"total": 123264,
+		"used": 51720
+	},
+	"swap": {
+		"free": 0,
+		"total": 0
+	},
+	"tmp": {
+		"avail": 99736,
+		"free": 99736,
+		"total": 119768,
+		"used": 20032
+	},
+	"uptime": 132462
+}
+=== route
+default via 192.168.1.1 dev br-lan  src 192.168.1.2 
+192.168.1.3/24 dev br-lan scope link  src 192.168.1.2 
+=== cpu
+cpu  356795 0 734308 25118266 3954 69650 108706 0 0 0
+=== arp
+IP address       HW type     Flags       HW address            Mask     Device
+192.168.1.1      0x1         0x2         02:00:00:00:00:01     *        br-lan
+=== iface phy1-ap0 phy1
+{
+	"bssid": "02:00:00:00:00:02",
+	"center_chan1": 155,
+	"channel": 149,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"sae"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			3
+		]
+	},
+	"frequency": 5745,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HE80",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"VHT20",
+		"VHT40",
+		"VHT80",
+		"VHT160",
+		"HE20",
+		"HE40",
+		"HE80",
+		"HE160"
+	],
+	"hwmode": "ax",
+	"hwmodes": [
+		"n",
+		"ac",
+		"ax"
+	],
+	"hwmodes_text": "ac/ax/n",
+	"mode": "Master",
+	"noise": -91,
+	"phy": "phy1",
+	"quality_max": 70,
+	"ssid": "ssid1",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy1-ap0
+{
+	"results": []
+}
+=== hostapd phy1-ap0
+{
+	"clients": {},
+	"freq": 5745
+}
+=== txpw phy1-ap0
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy1-ap0
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy1-ap0
+	frequency:			5745 MHz [in use]
+	noise:				-91 dBm
+	channel active time:		121682327 ms
+	channel busy time:		4823893 ms
+	channel receive time:		2243700 ms
+	channel BSS receive time:	341777 ms
+	channel transmit time:		2424219 ms
+=== stats phy1-ap0
+rx_bytes=0
+tx_bytes=1713276
+rx_packets=0
+tx_packets=22886
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap3 phy0
+{
+	"bssid": "02:00:00:00:00:03",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"psk"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			2
+		]
+	},
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master",
+	"noise": -91,
+	"phy": "phy0",
+	"quality_max": 70,
+	"ssid": "ssid2",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap3
+{
+	"results": []
+}
+=== hostapd phy0-ap3
+{
+	"clients": {},
+	"freq": 2437
+}
+=== txpw phy0-ap3
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap3
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap3
+	frequency:			2437 MHz [in use]
+	noise:				-92 dBm
+	channel active time:		122432447 ms
+	channel busy time:		57393886 ms
+	channel receive time:		42002832 ms
+	channel BSS receive time:	9486223 ms
+	channel transmit time:		14499046 ms
+=== stats phy0-ap3
+rx_bytes=0
+tx_bytes=41911869
+rx_packets=0
+tx_packets=225886
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap1 phy0
+{
+	"bssid": "02:00:00:00:00:04",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"sae"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			3
+		]
+	},
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master",
+	"noise": -92,
+	"phy": "phy0",
+	"quality_max": 70,
+	"ssid": "ssid1",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap1
+{
+	"results": []
+}
+=== hostapd phy0-ap1
+{
+	"clients": {},
+	"freq": 2437
+}
+=== txpw phy0-ap1
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap1
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap1
+	frequency:			2437 MHz [in use]
+	noise:				-92 dBm
+	channel active time:		122432524 ms
+	channel busy time:		57393915 ms
+	channel receive time:		42002857 ms
+	channel BSS receive time:	9486225 ms
+	channel transmit time:		14499048 ms
+=== stats phy0-ap1
+rx_bytes=0
+tx_bytes=1752352
+rx_packets=0
+tx_packets=23408
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap0-v120 phy0
+{
+	"bitrate": 58200,
+	"bssid": "02:00:00:00:00:05",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master (VLAN)",
+	"noise": -92,
+	"phy": "phy0",
+	"quality": 68,
+	"quality_max": 70,
+	"signal": -42,
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap0-v120
+{
+	"results": [
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36614,
+			"inactive": 4250,
+			"mac": "02:00:00:00:00:06",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"bytes": 5103793,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 28558,
+				"rate": 24000,
+				"vht": false
+			},
+			"signal": -47,
+			"signal_avg": -45,
+			"tdls": false,
+			"thr": 40264,
+			"tx": {
+				"bytes": 3332503,
+				"eht": false,
+				"failed": 672,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 19023,
+				"rate": 54000,
+				"retries": 672,
+				"vht": false
+			},
+			"wme": false
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36612,
+			"inactive": 8070,
+			"mac": "02:00:00:00:00:07",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 14147141,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 18990,
+				"rate": 65000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -36,
+			"signal_avg": -40,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 1960029,
+				"eht": false,
+				"failed": 344,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 15018,
+				"rate": 65000,
+				"retries": 344,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36612,
+			"inactive": 2020,
+			"mac": "02:00:00:00:00:08",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 86005,
+				"drop_misc": 0,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 1746,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -45,
+			"signal_avg": -44,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 83200,
+				"eht": false,
+				"failed": 67,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 651,
+				"rate": 65000,
+				"retries": 67,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36611,
+			"inactive": 9150,
+			"mac": "02:00:00:00:00:09",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 844575,
+				"drop_misc": 381,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 6953,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -42,
+			"signal_avg": -39,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 199285,
+				"eht": false,
+				"failed": 485,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 2465,
+				"rate": 65000,
+				"retries": 485,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36609,
+			"inactive": 7980,
+			"mac": "02:00:00:00:00:0A",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 1886274,
+				"drop_misc": 1578,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 4,
+				"mhz": 20,
+				"packets": 16872,
+				"rate": 39000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -46,
+			"signal_avg": -47,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 184265,
+				"eht": false,
+				"failed": 29,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 843,
+				"rate": 65000,
+				"retries": 29,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36608,
+			"inactive": 1130,
+			"mac": "02:00:00:00:00:0B",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 7729708,
+				"drop_misc": 22131,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 5,
+				"mhz": 20,
+				"packets": 84768,
+				"rate": 52000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -52,
+			"signal_avg": -51,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 9363675,
+				"eht": false,
+				"failed": 1112,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 60731,
+				"rate": 65000,
+				"retries": 1112,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36608,
+			"inactive": 80,
+			"mac": "02:00:00:00:00:0C",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 7871878,
+				"drop_misc": 28208,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 4,
+				"mhz": 20,
+				"packets": 84722,
+				"rate": 39000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -42,
+			"signal_avg": -40,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 9356895,
+				"eht": false,
+				"failed": 9009,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 60694,
+				"rate": 65000,
+				"retries": 9009,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36607,
+			"inactive": 11640,
+			"mac": "02:00:00:00:00:0D",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"bytes": 4468898,
+				"drop_misc": 2,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 9062,
+				"rate": 24000,
+				"vht": false
+			},
+			"signal": -32,
+			"signal_avg": -32,
+			"tdls": false,
+			"thr": 40264,
+			"tx": {
+				"bytes": 133136,
+				"eht": false,
+				"failed": 40,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 1064,
+				"rate": 54000,
+				"retries": 40,
+				"vht": false
+			},
+			"wme": false
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36607,
+			"inactive": 0,
+			"mac": "02:00:00:00:00:0E",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 22596267,
+				"drop_misc": 0,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 30800,
+				"rate": 65000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -47,
+			"signal_avg": -46,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 5618573,
+				"eht": false,
+				"failed": 461,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 31603,
+				"rate": 65000,
+				"retries": 461,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36605,
+			"inactive": 12120,
+			"mac": "02:00:00:00:00:0F",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"bytes": 732037,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 6286,
+				"rate": 36000,
+				"vht": false
+			},
+			"signal": -65,
+			"signal_avg": -65,
+			"tdls": false,
+			"thr": 40264,
+			"tx": {
+				"bytes": 167254,
+				"eht": false,
+				"failed": 90,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 1927,
+				"rate": 54000,
+				"retries": 90,
+				"vht": false
+			},
+			"wme": false
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36604,
+			"inactive": 20,
+			"mac": "02:00:00:00:00:10",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 50537610,
+				"drop_misc": 53875,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 5,
+				"mhz": 20,
+				"packets": 876867,
+				"rate": 52000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -53,
+			"signal_avg": -52,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 12678855,
+				"eht": false,
+				"failed": 3534,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 158318,
+				"rate": 65000,
+				"retries": 3528,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36604,
+			"inactive": 20,
+			"mac": "02:00:00:00:00:11",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 52611365,
+				"drop_misc": 22195,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 979200,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -53,
+			"signal_avg": -53,
+			"tdls": false,
+			"thr": 52824,
+			"tx": {
+				"40mhz": false,
+				"bytes": 12752041,
+				"eht": false,
+				"failed": 39689,
+				"he": false,
+				"ht": true,
+				"mcs": 6,
+				"mhz": 20,
+				"packets": 159265,
+				"rate": 58500,
+				"retries": 39350,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36603,
+			"inactive": 3950,
+			"mac": "02:00:00:00:00:12",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 11493062,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 40771,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -59,
+			"signal_avg": -59,
+			"tdls": false,
+			"thr": 17104,
+			"tx": {
+				"40mhz": false,
+				"bytes": 6696046,
+				"eht": false,
+				"failed": 11669,
+				"he": false,
+				"ht": true,
+				"mcs": 2,
+				"mhz": 20,
+				"packets": 41924,
+				"rate": 19500,
+				"retries": 11667,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36603,
+			"inactive": 0,
+			"mac": "02:00:00:00:00:13",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 47970174,
+				"drop_misc": 13,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 1311032,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -42,
+			"signal_avg": -42,
+			"tdls": false,
+			"thr": 896,
+			"tx": {
+				"bytes": 86848612,
+				"eht": false,
+				"failed": 33713,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 118276,
+				"rate": 1000,
+				"retries": 33551,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36568,
+			"inactive": 20,
+			"mac": "02:00:00:00:00:14",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 25333813,
+				"drop_misc": 12795,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 4,
+				"mhz": 20,
+				"packets": 791648,
+				"rate": 39000,
+				"short_gi": false,
+				"vht": false
+			},
+			"signal": -68,
+			"signal_avg": -68,
+			"tdls": false,
+			"thr": 35008,
+			"tx": {
+				"40mhz": false,
+				"bytes": 5646573,
+				"eht": false,
+				"failed": 8033,
+				"he": false,
+				"ht": true,
+				"mcs": 4,
+				"mhz": 20,
+				"packets": 70128,
+				"rate": 39000,
+				"retries": 8032,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36350,
+			"inactive": 550,
+			"mac": "02:00:00:00:00:15",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 61322567,
+				"drop_misc": 3,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 873132,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -46,
+			"signal_avg": -45,
+			"tdls": false,
+			"thr": 116928,
+			"tx": {
+				"40mhz": false,
+				"bytes": 8055739012,
+				"eht": false,
+				"failed": 1247095,
+				"he": false,
+				"ht": true,
+				"mcs": 15,
+				"mhz": 20,
+				"packets": 5295552,
+				"rate": 130000,
+				"retries": 1246896,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 23943,
+			"inactive": 1850,
+			"mac": "02:00:00:00:00:16",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -90,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 10195949,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 43520,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -41,
+			"signal_avg": -43,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 11313475,
+				"eht": false,
+				"failed": 185,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 35726,
+				"rate": 65000,
+				"retries": 185,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		}
+	]
+}
+=== hostapd phy0-ap0-v120
+=== txpw phy0-ap0-v120
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap0-v120
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap0-v120
+	frequency:			2437 MHz [in use]
+	noise:				-90 dBm
+	channel active time:		122432624 ms
+	channel busy time:		57393965 ms
+	channel receive time:		42002898 ms
+	channel BSS receive time:	9486241 ms
+	channel transmit time:		14499056 ms
+=== stats phy0-ap0-v120
+rx_bytes=236558009
+tx_bytes=8308736093
+rx_packets=1500824
+tx_packets=6263552
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy1-ap1 phy1
+{
+	"bitrate": 499200,
+	"bssid": "02:00:00:00:00:17",
+	"center_chan1": 155,
+	"channel": 149,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"sae"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			3
+		]
+	},
+	"frequency": 5745,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HE80",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"VHT20",
+		"VHT40",
+		"VHT80",
+		"VHT160",
+		"HE20",
+		"HE40",
+		"HE80",
+		"HE160"
+	],
+	"hwmode": "ax",
+	"hwmodes": [
+		"n",
+		"ac",
+		"ax"
+	],
+	"hwmodes_text": "ac/ax/n",
+	"mode": "Master",
+	"noise": -91,
+	"phy": "phy1",
+	"quality": 49,
+	"quality_max": 70,
+	"signal": -61,
+	"ssid": "ssid3",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy1-ap1
+{
+	"results": [
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36968,
+			"inactive": 1180,
+			"mac": "02:00:00:00:00:18",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "long",
+			"rx": {
+				"bytes": 15706251,
+				"drop_misc": 2,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mcs": 7,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 121306,
+				"rate": 585000,
+				"short_gi": false,
+				"vht": true
+			},
+			"signal": -38,
+			"signal_avg": -40,
+			"tdls": false,
+			"thr": 633856,
+			"tx": {
+				"bytes": 20364553,
+				"eht": false,
+				"failed": 6708,
+				"he": false,
+				"ht": false,
+				"mcs": 9,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 62071,
+				"rate": 780000,
+				"retries": 6707,
+				"short_gi": false,
+				"vht": true
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36635,
+			"inactive": 26490,
+			"mac": "02:00:00:00:00:19",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "long",
+			"rx": {
+				"bytes": 14894441,
+				"drop_misc": 3,
+				"eht": false,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 1,
+				"ht": false,
+				"mcs": 0,
+				"mhz": 20,
+				"nss": 1,
+				"packets": 43980,
+				"rate": 8100,
+				"vht": false
+			},
+			"signal": -98,
+			"signal_avg": -96,
+			"tdls": false,
+			"thr": 64736,
+			"tx": {
+				"bytes": 42554788,
+				"eht": false,
+				"failed": 2951,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 0,
+				"ht": false,
+				"mcs": 1,
+				"mhz": 80,
+				"nss": 1,
+				"packets": 54805,
+				"rate": 72000,
+				"retries": 2950,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 36396,
+			"inactive": 310,
+			"mac": "02:00:00:00:00:1A",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "long",
+			"rx": {
+				"bytes": 1216039380,
+				"drop_misc": 84,
+				"eht": false,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 0,
+				"ht": false,
+				"mcs": 7,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 1503864,
+				"rate": 720600,
+				"vht": false
+			},
+			"signal": -65,
+			"signal_avg": -64,
+			"tdls": false,
+			"thr": 192120,
+			"tx": {
+				"bytes": 1552062468,
+				"eht": false,
+				"failed": 363780,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 0,
+				"ht": false,
+				"mcs": 4,
+				"mhz": 80,
+				"nss": 1,
+				"packets": 1469051,
+				"rate": 216100,
+				"retries": 363734,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 30692,
+			"inactive": 6630,
+			"mac": "02:00:00:00:00:1B",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "long",
+			"rx": {
+				"bytes": 123958606,
+				"drop_misc": 5,
+				"eht": false,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 1,
+				"ht": false,
+				"mcs": 6,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 341249,
+				"rate": 612500,
+				"vht": false
+			},
+			"signal": -60,
+			"signal_avg": -61,
+			"tdls": false,
+			"thr": 564848,
+			"tx": {
+				"bytes": 2539721228,
+				"eht": false,
+				"failed": 94169,
+				"he": true,
+				"he_dcm": 0,
+				"he_gi": 0,
+				"ht": false,
+				"mcs": 6,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 1911370,
+				"rate": 648500,
+				"retries": 94169,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 22878,
+			"inactive": 14700,
+			"mac": "02:00:00:00:00:1C",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "long",
+			"rx": {
+				"bytes": 702582,
+				"drop_misc": 2,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mhz": 80,
+				"packets": 6799,
+				"rate": 6000,
+				"vht": false
+			},
+			"signal": -49,
+			"signal_avg": -48,
+			"tdls": false,
+			"thr": 633856,
+			"tx": {
+				"bytes": 17841511,
+				"eht": false,
+				"failed": 351,
+				"he": false,
+				"ht": false,
+				"mcs": 9,
+				"mhz": 80,
+				"nss": 2,
+				"packets": 15850,
+				"rate": 780000,
+				"retries": 351,
+				"short_gi": false,
+				"vht": true
+			},
+			"wme": true
+		}
+	]
+}
+=== hostapd phy1-ap1
+{
+	"clients": {
+		"02:00:00:00:00:18": {
+			"aid": 2,
+			"airtime": {
+				"rx": 8546175,
+				"tx": 50639491
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 15706251,
+				"tx": 20364553
+			},
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": true,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				1,
+				155,
+				8,
+				0,
+				4,
+				0,
+				112,
+				87
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 121306,
+				"tx": 62071
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 58500000,
+				"tx": 78000000
+			},
+			"rrm": [
+				123,
+				0,
+				2,
+				0,
+				0
+			],
+			"signal": -38,
+			"signature": "REDACTED",
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:19": {
+			"aid": 5,
+			"airtime": {
+				"rx": 2253938,
+				"tx": 3822739
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 14894441,
+				"tx": 42554788
+			},
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": false,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				0,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				64
+			],
+			"he": true,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 43980,
+				"tx": 54805
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 810000,
+				"tx": 7200000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -98,
+			"signature": "REDACTED",
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:1a": {
+			"aid": 4,
+			"airtime": {
+				"rx": 67263321,
+				"tx": 550905463
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 1216039380,
+				"tx": 1552062468
+			},
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": true,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				0,
+				0,
+				74,
+				2,
+				1,
+				0,
+				0,
+				64
+			],
+			"he": true,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 1503864,
+				"tx": 1469051
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 72060000,
+				"tx": 21610000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -65,
+			"signature": "REDACTED",
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:1b": {
+			"aid": 3,
+			"airtime": {
+				"rx": 16261950,
+				"tx": 94769884
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 123958606,
+				"tx": 2539721228
+			},
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": true,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				4,
+				0,
+				8,
+				0,
+				1,
+				0,
+				0,
+				192,
+				1,
+				32
+			],
+			"he": true,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 341249,
+				"tx": 1911370
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 61250000,
+				"tx": 64850000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -60,
+			"signature": "REDACTED",
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:1c": {
+			"aid": 6,
+			"airtime": {
+				"rx": 613817,
+				"tx": 5089867
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 702582,
+				"tx": 17841511
+			},
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": 9,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": true,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				1,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				64
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 6799,
+				"tx": 15850
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 600000,
+				"tx": 78000000
+			},
+			"rrm": [
+				123,
+				0,
+				2,
+				0,
+				0
+			],
+			"signal": -49,
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:1d": {
+			"aid": 1,
+			"assoc": false,
+			"auth": true,
+			"authorized": false,
+			"capabilities": {
+				"vht": {
+					"mcs_map": {
+						"rx": {
+							"1ss": 9,
+							"2ss": -1,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						},
+						"tx": {
+							"1ss": 9,
+							"2ss": -1,
+							"3ss": -1,
+							"4ss": -1,
+							"5ss": -1,
+							"6ss": -1,
+							"7ss": -1,
+							"8ss": -1
+						}
+					},
+					"mu_beamformee": false,
+					"su_beamformee": true
+				}
+			},
+			"extended_capabilities": [
+				0,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				64
+			],
+			"he": true,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"preauth": false,
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signature": "REDACTED",
+			"vht": true,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		}
+	},
+	"freq": 5745
+}
+=== txpw phy1-ap1
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy1-ap1
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy1-ap1
+	frequency:			5745 MHz [in use]
+	noise:				-91 dBm
+	channel active time:		121682667 ms
+	channel busy time:		4823904 ms
+	channel receive time:		2243702 ms
+	channel BSS receive time:	341778 ms
+	channel transmit time:		2424224 ms
+=== stats phy1-ap1
+rx_bytes=1579013587
+tx_bytes=5168874944
+rx_packets=2175811
+tx_packets=4396696
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap2 phy0
+{
+	"bitrate": 22300,
+	"bssid": "02:00:00:00:00:1E",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"sae"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			3
+		]
+	},
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master",
+	"noise": -91,
+	"phy": "phy0",
+	"quality": 18,
+	"quality_max": 70,
+	"signal": -92,
+	"ssid": "ssid3",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap2
+{
+	"results": [
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 37790,
+			"inactive": 27770,
+			"mac": "02:00:00:00:00:1F",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 54802,
+				"drop_misc": 2,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 1457,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -93,
+			"signal_avg": -78,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 92526,
+				"eht": false,
+				"failed": 48,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 467,
+				"rate": 65000,
+				"retries": 48,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 37090,
+			"inactive": 26430,
+			"mac": "02:00:00:00:00:20",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 49181030,
+				"drop_misc": 11,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 15,
+				"mhz": 20,
+				"packets": 184768,
+				"rate": 144400,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -94,
+			"signal_avg": -73,
+			"tdls": false,
+			"thr": 896,
+			"tx": {
+				"bytes": 596267726,
+				"eht": false,
+				"failed": 64886,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 462626,
+				"rate": 1000,
+				"retries": 64793,
+				"vht": false
+			},
+			"wme": true
+		},
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 29,
+			"inactive": 28680,
+			"mac": "02:00:00:00:00:1D",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": true,
+			"noise": -91,
+			"preamble": "short",
+			"rx": {
+				"bytes": 460,
+				"drop_misc": 1,
+				"eht": false,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 7,
+				"rate": 1000,
+				"vht": false
+			},
+			"signal": -91,
+			"signal_avg": -88,
+			"tdls": false,
+			"thr": 896,
+			"tx": {
+				"bytes": 2083,
+				"eht": false,
+				"failed": 2,
+				"he": false,
+				"ht": false,
+				"mhz": 20,
+				"packets": 20,
+				"rate": 1000,
+				"retries": 2,
+				"vht": false
+			},
+			"wme": true
+		}
+	]
+}
+=== hostapd phy0-ap2
+{
+	"clients": {
+		"02:00:00:00:00:1d": {
+			"aid": 3,
+			"airtime": {
+				"rx": 3405,
+				"tx": 8850
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 460,
+				"tx": 2083
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				0,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				64
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 7,
+				"tx": 20
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 100000,
+				"tx": 100000
+			},
+			"rrm": [
+				65,
+				8,
+				1,
+				0,
+				0
+			],
+			"signal": -91,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:1f": {
+			"aid": 1,
+			"airtime": {
+				"rx": 741868,
+				"tx": 173400
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 54802,
+				"tx": 92526
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				0,
+				0,
+				8,
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 1457,
+				"tx": 467
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				2,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -93,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:20": {
+			"aid": 2,
+			"airtime": {
+				"rx": 32809311,
+				"tx": 60174706
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 49181030,
+				"tx": 596267726
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				0,
+				0,
+				8,
+				0,
+				0,
+				64,
+				0,
+				64
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": true,
+			"packets": {
+				"rx": 184768,
+				"tx": 462626
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 14440000,
+				"tx": 100000
+			},
+			"rrm": [
+				66,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -94,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		}
+	},
+	"freq": 2437
+}
+=== txpw phy0-ap2
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap2
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap2
+	frequency:			2437 MHz [in use]
+	noise:				-91 dBm
+	channel active time:		122432793 ms
+	channel busy time:		57394046 ms
+	channel receive time:		42002959 ms
+	channel BSS receive time:	9486260 ms
+	channel transmit time:		14499072 ms
+=== stats phy0-ap2
+rx_bytes=56920158
+tx_bytes=621279432
+rx_packets=172256
+tx_packets=563562
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap0-v30 phy0
+{
+	"bitrate": 65000,
+	"bssid": "02:00:00:00:00:05",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master (VLAN)",
+	"noise": -91,
+	"phy": "phy0",
+	"quality": 68,
+	"quality_max": 70,
+	"signal": -42,
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap0-v30
+{
+	"results": [
+		{
+			"authenticated": true,
+			"authorized": true,
+			"connected_time": 2010,
+			"inactive": 50,
+			"mac": "02:00:00:00:00:21",
+			"mesh llid": 0,
+			"mesh local PS": "",
+			"mesh non-peer PS": "",
+			"mesh peer PS": "",
+			"mesh plid": 0,
+			"mesh plink": "",
+			"mfp": false,
+			"noise": -91,
+			"preamble": "short",
+			"rx": {
+				"40mhz": false,
+				"bytes": 247466938,
+				"drop_misc": 0,
+				"eht": false,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 297529,
+				"rate": 72200,
+				"short_gi": true,
+				"vht": false
+			},
+			"signal": -42,
+			"signal_avg": -41,
+			"tdls": false,
+			"thr": 58576,
+			"tx": {
+				"40mhz": false,
+				"bytes": 19984999,
+				"eht": false,
+				"failed": 4626,
+				"he": false,
+				"ht": true,
+				"mcs": 7,
+				"mhz": 20,
+				"packets": 231771,
+				"rate": 65000,
+				"retries": 4626,
+				"short_gi": false,
+				"vht": false
+			},
+			"wme": true
+		}
+	]
+}
+=== hostapd phy0-ap0-v30
+=== txpw phy0-ap0-v30
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap0-v30
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap0-v30
+	frequency:			2437 MHz [in use]
+	noise:				-92 dBm
+	channel active time:		122432874 ms
+	channel busy time:		57394073 ms
+	channel receive time:		42002978 ms
+	channel BSS receive time:	9486268 ms
+	channel transmit time:		14499080 ms
+=== stats phy0-ap0-v30
+rx_bytes=3138873183
+tx_bytes=260800357
+rx_packets=3822253
+tx_packets=3027317
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy0-ap0 phy0
+{
+	"bssid": "02:00:00:00:00:05",
+	"center_chan1": 6,
+	"channel": 6,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"psk"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			2
+		]
+	},
+	"frequency": 2437,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HT20",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"HE20",
+		"HE40"
+	],
+	"hwmode": "n",
+	"hwmodes": [
+		"b",
+		"g",
+		"n",
+		"ax"
+	],
+	"hwmodes_text": "ax/b/g/n",
+	"mode": "Master",
+	"noise": -92,
+	"phy": "phy0",
+	"quality_max": 70,
+	"ssid": "ssid4",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy0-ap0
+{
+	"results": []
+}
+=== hostapd phy0-ap0
+{
+	"clients": {
+		"02:00:00:00:00:06": {
+			"aid": 1,
+			"airtime": {
+				"rx": 6981395,
+				"tx": 2152915
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 5103793,
+				"tx": 3332503
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": false,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 28558,
+				"tx": 19023
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 2400000,
+				"tx": 5400000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -47,
+			"vht": false,
+			"wds": false,
+			"wmm": false,
+			"wps": false
+		},
+		"02:00:00:00:00:07": {
+			"aid": 2,
+			"airtime": {
+				"rx": 4187809,
+				"tx": 2266675
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 14147141,
+				"tx": 1960029
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				4,
+				0,
+				8,
+				128
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 18990,
+				"tx": 15018
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 6500000,
+				"tx": 6500000
+			},
+			"rrm": [
+				123,
+				6,
+				0,
+				96,
+				0
+			],
+			"signal": -36,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:08": {
+			"aid": 3,
+			"airtime": {
+				"rx": 1498404,
+				"tx": 154782
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 86005,
+				"tx": 83200
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 1746,
+				"tx": 651
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -45,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:09": {
+			"aid": 4,
+			"airtime": {
+				"rx": 3207940,
+				"tx": 496047
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 844575,
+				"tx": 199285
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 6953,
+				"tx": 2465
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -42,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:0a": {
+			"aid": 6,
+			"airtime": {
+				"rx": 5527942,
+				"tx": 152531
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 1886274,
+				"tx": 184265
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 16872,
+				"tx": 843
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 3900000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -46,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:0b": {
+			"aid": 7,
+			"airtime": {
+				"rx": 20076535,
+				"tx": 10201068
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 7729708,
+				"tx": 9363675
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 84768,
+				"tx": 60731
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 5200000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -52,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:0c": {
+			"aid": 8,
+			"airtime": {
+				"rx": 18852308,
+				"tx": 11838573
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 7872654,
+				"tx": 9357828
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 84730,
+				"tx": 60700
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 5200000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -42,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:0d": {
+			"aid": 9,
+			"airtime": {
+				"rx": 3467756,
+				"tx": 113001
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 4468898,
+				"tx": 133136
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": false,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 9062,
+				"tx": 1064
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 2400000,
+				"tx": 5400000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -32,
+			"vht": false,
+			"wds": false,
+			"wmm": false,
+			"wps": false
+		},
+		"02:00:00:00:00:0e": {
+			"aid": 10,
+			"airtime": {
+				"rx": 14526677,
+				"tx": 5344189
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 22598093,
+				"tx": 5618733
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 30802,
+				"tx": 31605
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 6500000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -47,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:0f": {
+			"aid": 11,
+			"airtime": {
+				"rx": 1927873,
+				"tx": 225593
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 732037,
+				"tx": 167254
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": false,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 6286,
+				"tx": 1927
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 3600000,
+				"tx": 5400000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -65,
+			"vht": false,
+			"wds": false,
+			"wmm": false,
+			"wps": false
+		},
+		"02:00:00:00:00:10": {
+			"aid": 12,
+			"airtime": {
+				"rx": 270022590,
+				"tx": 25964053
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 50537898,
+				"tx": 12678935
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 876875,
+				"tx": 158319
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 5850000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -52,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:11": {
+			"aid": 13,
+			"airtime": {
+				"rx": 278090026,
+				"tx": 37434787
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 52611658,
+				"tx": 12752121
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 979208,
+				"tx": 159266
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 5850000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -54,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:12": {
+			"aid": 14,
+			"airtime": {
+				"rx": 6671797,
+				"tx": 8621176
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 11493062,
+				"tx": 6696046
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				1
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 40771,
+				"tx": 41924
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 1950000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -59,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:13": {
+			"aid": 15,
+			"airtime": {
+				"rx": 1036135027,
+				"tx": 38182434
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 47970628,
+				"tx": 86848811
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				0,
+				64
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 1311043,
+				"tx": 118278
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -42,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:14": {
+			"aid": 16,
+			"airtime": {
+				"rx": 372198026,
+				"tx": 11894320
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 25333981,
+				"tx": 5646573
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 791655,
+				"tx": 70128
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 3900000,
+				"tx": 3900000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -68,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:15": {
+			"aid": 17,
+			"airtime": {
+				"rx": 96472646,
+				"tx": 683767752
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 61322567,
+				"tx": 8055739012
+			},
+			"capabilities": {},
+			"extended_capabilities": [
+				0,
+				0,
+				0,
+				0,
+				1
+			],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 873132,
+				"tx": 5295552
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 13000000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -46,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:16": {
+			"aid": 5,
+			"airtime": {
+				"rx": 13888818,
+				"tx": 5805026
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 10195949,
+				"tx": 11313475
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 43520,
+				"tx": 35726
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -41,
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		},
+		"02:00:00:00:00:21": {
+			"aid": 18,
+			"airtime": {
+				"rx": 41393568,
+				"tx": 30024319
+			},
+			"assoc": true,
+			"auth": true,
+			"authorized": true,
+			"bytes": {
+				"rx": 247474904,
+				"tx": 19986302
+			},
+			"capabilities": {},
+			"extended_capabilities": [],
+			"he": false,
+			"ht": true,
+			"mbo": false,
+			"mfp": false,
+			"packets": {
+				"rx": 297536,
+				"tx": 231778
+			},
+			"preauth": false,
+			"rate": {
+				"rx": 7220000,
+				"tx": 6500000
+			},
+			"rrm": [
+				0,
+				0,
+				0,
+				0,
+				0
+			],
+			"signal": -43,
+			"signature": "REDACTED",
+			"vht": false,
+			"wds": false,
+			"wmm": true,
+			"wps": false
+		}
+	},
+	"freq": 2437
+}
+=== txpw phy0-ap0
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy0-ap0
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy0-ap0
+	frequency:			2437 MHz [in use]
+	noise:				-91 dBm
+	channel active time:		122432961 ms
+	channel busy time:		57394112 ms
+	channel receive time:		42003008 ms
+	channel BSS receive time:	9486276 ms
+	channel transmit time:		14499089 ms
+=== stats phy0-ap0
+rx_bytes=6696
+tx_bytes=39396070
+rx_packets=54
+tx_packets=214468
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== iface phy1-ap2 phy1
+{
+	"bssid": "02:00:00:00:00:22",
+	"center_chan1": 155,
+	"channel": 149,
+	"country": "CA",
+	"encryption": {
+		"authentication": [
+			"psk"
+		],
+		"ciphers": [
+			"ccmp"
+		],
+		"enabled": true,
+		"wpa": [
+			2
+		]
+	},
+	"frequency": 5745,
+	"frequency_offset": 0,
+	"hardware": {
+		"id": [
+			0,
+			0,
+			0,
+			0
+		],
+		"name": "MediaTek MT7981"
+	},
+	"htmode": "HE80",
+	"htmodes": [
+		"HT20",
+		"HT40",
+		"VHT20",
+		"VHT40",
+		"VHT80",
+		"VHT160",
+		"HE20",
+		"HE40",
+		"HE80",
+		"HE160"
+	],
+	"hwmode": "ax",
+	"hwmodes": [
+		"n",
+		"ac",
+		"ax"
+	],
+	"hwmodes_text": "ac/ax/n",
+	"mode": "Master",
+	"noise": -91,
+	"phy": "phy1",
+	"quality_max": 70,
+	"ssid": "ssid2",
+	"txpower": 23,
+	"txpower_offset": 0
+}
+=== assoc phy1-ap2
+{
+	"results": []
+}
+=== hostapd phy1-ap2
+{
+	"clients": {},
+	"freq": 5745
+}
+=== txpw phy1-ap2
+{
+	"results": [
+		{
+			"active": false,
+			"dbm": 0,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 1,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 2,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 3,
+			"mw": 1
+		},
+		{
+			"active": false,
+			"dbm": 4,
+			"mw": 2
+		},
+		{
+			"active": false,
+			"dbm": 5,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 6,
+			"mw": 3
+		},
+		{
+			"active": false,
+			"dbm": 7,
+			"mw": 5
+		},
+		{
+			"active": false,
+			"dbm": 8,
+			"mw": 6
+		},
+		{
+			"active": false,
+			"dbm": 9,
+			"mw": 7
+		},
+		{
+			"active": false,
+			"dbm": 10,
+			"mw": 10
+		},
+		{
+			"active": false,
+			"dbm": 11,
+			"mw": 12
+		},
+		{
+			"active": false,
+			"dbm": 12,
+			"mw": 15
+		},
+		{
+			"active": false,
+			"dbm": 13,
+			"mw": 19
+		},
+		{
+			"active": false,
+			"dbm": 14,
+			"mw": 25
+		},
+		{
+			"active": false,
+			"dbm": 15,
+			"mw": 31
+		},
+		{
+			"active": false,
+			"dbm": 16,
+			"mw": 39
+		},
+		{
+			"active": false,
+			"dbm": 17,
+			"mw": 50
+		},
+		{
+			"active": false,
+			"dbm": 18,
+			"mw": 63
+		},
+		{
+			"active": false,
+			"dbm": 19,
+			"mw": 79
+		},
+		{
+			"active": false,
+			"dbm": 20,
+			"mw": 100
+		},
+		{
+			"active": false,
+			"dbm": 21,
+			"mw": 125
+		},
+		{
+			"active": false,
+			"dbm": 22,
+			"mw": 158
+		},
+		{
+			"active": true,
+			"dbm": 23,
+			"mw": 199
+		}
+	]
+}
+=== ant phy1-ap2
+	Available Antennas: TX 0x3 RX 0x3
+=== survey phy1-ap2
+	frequency:			5745 MHz [in use]
+	noise:				-91 dBm
+	channel active time:		121682998 ms
+	channel busy time:		4823917 ms
+	channel receive time:		2243707 ms
+	channel BSS receive time:	341778 ms
+	channel transmit time:		2424229 ms
+=== stats phy1-ap2
+rx_bytes=0
+tx_bytes=40365347
+rx_packets=0
+tx_packets=218641
+rx_errors=0
+tx_errors=0
+rx_dropped=0
+tx_dropped=0
+=== wstatus
+{
+	"radio0": {
+		"autostart": true,
+		"config": {
+			"band": "2g",
+			"channel": "6",
+			"country": "CA",
+			"disabled": false,
+			"htmode": "HT20",
+			"legacy_rates": true,
+			"path": "platform/soc/18000000.wifi",
+			"type": "mac80211"
+		},
+		"disabled": false,
+		"interfaces": [
+			{
+				"config": {
+					"device": [
+						"radio0"
+					],
+					"disabled": false,
+					"dtim_period": 1,
+					"dynamic_vlan": 1,
+					"encryption": "psk2+ccmp",
+					"hidden": true,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"key": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"lan"
+					],
+					"radios": [],
+					"ssid": "ssid4",
+					"uapsd": false
+				},
+				"ifname": "phy0-ap0",
+				"section": "unifi_radio0_1",
+				"stations": [
+					{
+						"config": {
+							"iface": [
+								"REDACTED"
+							],
+							"key": "REDACTED",
+							"mac": [
+								"00:00:00:00:00:00"
+							],
+							"vid": "REDACTED"
+						},
+						"section": "unifi_ppsk_unifi_radio0_1_1"
+					},
+					{
+						"config": {
+							"iface": [
+								"REDACTED"
+							],
+							"key": "REDACTED",
+							"mac": [
+								"00:00:00:00:00:00"
+							],
+							"vid": "REDACTED"
+						},
+						"section": "unifi_ppsk_unifi_radio0_1_2"
+					}
+				],
+				"vlans": [
+					{
+						"config": {
+							"iface": [
+								"REDACTED"
+							],
+							"name": "REDACTED",
+							"network": [
+								"uow120"
+							],
+							"vid": "REDACTED"
+						},
+						"ifname": "phy0-ap0-v120",
+						"section": "unifi_vlan_unifi_radio0_1_120"
+					},
+					{
+						"config": {
+							"iface": [
+								"REDACTED"
+							],
+							"name": "REDACTED",
+							"network": [
+								"uow30"
+							],
+							"vid": "REDACTED"
+						},
+						"ifname": "phy0-ap0-v30",
+						"section": "unifi_vlan_unifi_radio0_1_30"
+					}
+				]
+			},
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio0"
+					],
+					"disabled": false,
+					"dtim_period": 1,
+					"encryption": "sae",
+					"ft_psk_generate_local": false,
+					"hidden": true,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"ieee80211r": true,
+					"ieee80211w": 2,
+					"isolate": true,
+					"key": "REDACTED",
+					"mobility_domain": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"uow110"
+					],
+					"pmk_r1_push": true,
+					"r0kh": [
+						"REDACTED"
+					],
+					"r1kh": [
+						"REDACTED"
+					],
+					"radios": [],
+					"ssid": "ssid1",
+					"uapsd": false
+				},
+				"ifname": "phy0-ap1",
+				"section": "unifi_radio0_2",
+				"stations": [],
+				"vlans": []
+			},
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio0"
+					],
+					"disabled": false,
+					"dtim_period": 1,
+					"encryption": "sae",
+					"ft_psk_generate_local": false,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"ieee80211r": true,
+					"ieee80211w": 2,
+					"key": "REDACTED",
+					"mobility_domain": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"uow100"
+					],
+					"pmk_r1_push": true,
+					"r0kh": [
+						"REDACTED"
+					],
+					"r1kh": [
+						"REDACTED"
+					],
+					"radios": [],
+					"ssid": "ssid3",
+					"uapsd": false
+				},
+				"ifname": "phy0-ap2",
+				"section": "unifi_radio0_3",
+				"stations": [],
+				"vlans": []
+			},
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio0"
+					],
+					"disabled": false,
+					"dtim_period": 1,
+					"encryption": "psk2+ccmp",
+					"hidden": true,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"key": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"lan"
+					],
+					"radios": [],
+					"ssid": "ssid2",
+					"uapsd": false
+				},
+				"ifname": "phy0-ap3",
+				"section": "unifi_radio0_4",
+				"stations": [],
+				"vlans": []
+			}
+		],
+		"pending": false,
+		"retry_setup_failed": false,
+		"up": true
+	},
+	"radio1": {
+		"autostart": true,
+		"config": {
+			"band": "5g",
+			"channel": "149",
+			"country": "CA",
+			"disabled": false,
+			"htmode": "HE80",
+			"path": "platform/soc/18000000.wifi+1",
+			"type": "mac80211"
+		},
+		"disabled": false,
+		"interfaces": [
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio1"
+					],
+					"disabled": false,
+					"dtim_period": 3,
+					"encryption": "sae",
+					"ft_psk_generate_local": false,
+					"hidden": true,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"ieee80211r": true,
+					"ieee80211w": 2,
+					"isolate": true,
+					"key": "REDACTED",
+					"mobility_domain": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"uow110"
+					],
+					"pmk_r1_push": true,
+					"r0kh": [
+						"REDACTED"
+					],
+					"r1kh": [
+						"REDACTED"
+					],
+					"radios": [],
+					"ssid": "ssid1",
+					"uapsd": false
+				},
+				"ifname": "phy1-ap0",
+				"section": "unifi_radio1_5",
+				"stations": [],
+				"vlans": []
+			},
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio1"
+					],
+					"disabled": false,
+					"dtim_period": 3,
+					"encryption": "sae",
+					"ft_psk_generate_local": false,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"ieee80211r": true,
+					"ieee80211w": 2,
+					"key": "REDACTED",
+					"mobility_domain": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"uow100"
+					],
+					"pmk_r1_push": true,
+					"r0kh": [
+						"REDACTED"
+					],
+					"r1kh": [
+						"REDACTED"
+					],
+					"radios": [],
+					"ssid": "ssid3",
+					"uapsd": false
+				},
+				"ifname": "phy1-ap1",
+				"section": "unifi_radio1_6",
+				"stations": [],
+				"vlans": []
+			},
+			{
+				"config": {
+					"bss_transition": true,
+					"device": [
+						"radio1"
+					],
+					"disabled": false,
+					"dtim_period": 3,
+					"encryption": "psk2+ccmp",
+					"hidden": true,
+					"hostapd_bss_options": [
+						"REDACTED"
+					],
+					"key": "REDACTED",
+					"mode": "ap",
+					"network": [
+						"lan"
+					],
+					"radios": [],
+					"ssid": "ssid2",
+					"uapsd": false
+				},
+				"ifname": "phy1-ap2",
+				"section": "unifi_radio1_7",
+				"stations": [],
+				"vlans": []
+			}
+		],
+		"pending": false,
+		"retry_setup_failed": false,
+		"up": true
+	}
+}
+=== devphy
+radio0 phy0
+radio1 phy1
+=== port eth0
+mac=02:00:00:00:00:23
+speed=1000
+duplex=full
+oper=up
+rx_bytes=34803314733
+tx_bytes=9731787973
+rx_packets=32491351
+tx_packets=16361917
+brport=0x1
+=== fdb
+020000000024 1 0 3791 0
+020000000005 4 1 0 0
+020000000005 4 1 0 0
+020000000022 3 1 0 0
+020000000022 3 1 0 0
+020000000003 2 1 0 0
+020000000003 2 1 0 0
+020000000025 1 0 2103 0
+020000000026 1 0 1363 0
+020000000027 1 0 13 0
+020000000001 1 0 94 0
+020000000023 1 1 0 0
+020000000023 1 1 0 0
+=== lldp
+=== lan
+5: br-lan: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP qlen 1000
+    inet 192.168.1.2/24 brd 192.168.1.4 scope global br-lan
+       valid_lft forever preferred_lft forever
+02:00:00:00:00:23

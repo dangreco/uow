@@ -1,0 +1,101 @@
+delete network.uow100
+delete network.uow110
+delete network.uow120
+delete network.uow30
+delete network.uowvlan100
+delete network.uowvlan110
+delete network.uowvlan120
+delete network.uowvlan30
+set wireless.radio0.country='US'
+set wireless.radio1.channel='36'
+set wireless.radio1.country='US'
+delete wireless.unifi_ppsk_unifi_radio0_1_1
+delete wireless.unifi_ppsk_unifi_radio0_1_2
+set wireless.unifi_radio0_1='wifi-iface'
+set wireless.unifi_radio0_1.disabled='1'
+set wireless.unifi_radio0_1.dynamic_vlan='0'
+set wireless.unifi_radio0_1.hidden='0'
+set wireless.unifi_radio0_1.key='pass-one'
+set wireless.unifi_radio0_1.ssid='home'
+set wireless.unifi_radio0_2.disabled='1'
+set wireless.unifi_radio0_3='wifi-iface'
+set wireless.unifi_radio0_3.bss_transition='0'
+set wireless.unifi_radio0_3.disabled='1'
+set wireless.unifi_radio0_3.encryption='psk2+ccmp'
+delete wireless.unifi_radio0_3.ft_psk_generate_local
+delete wireless.unifi_radio0_3.hostapd_bss_options
+add_list wireless.unifi_radio0_3.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio0_3.ieee80211r='0'
+set wireless.unifi_radio0_3.ieee80211w='0'
+set wireless.unifi_radio0_3.key='pass-three'
+delete wireless.unifi_radio0_3.mobility_domain
+set wireless.unifi_radio0_3.network='lan'
+delete wireless.unifi_radio0_3.pmk_r1_push
+delete wireless.unifi_radio0_3.r0kh
+delete wireless.unifi_radio0_3.r1kh
+set wireless.unifi_radio0_3.ssid='visitors'
+set wireless.unifi_radio0_4.disabled='1'
+set wireless.unifi_radio1_2='wifi-iface'
+set wireless.unifi_radio1_2.device='radio1'
+set wireless.unifi_radio1_2.encryption='psk2+ccmp'
+delete wireless.unifi_radio1_2.hostapd_bss_options
+add_list wireless.unifi_radio1_2.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio1_2.key='pass-one'
+set wireless.unifi_radio1_2.mode='ap'
+set wireless.unifi_radio1_2.network='lan'
+set wireless.unifi_radio1_2.ssid='home'
+set wireless.unifi_radio1_2.uapsd='0'
+set wireless.unifi_radio1_4='wifi-iface'
+set wireless.unifi_radio1_4.device='radio1'
+set wireless.unifi_radio1_4.encryption='psk2+ccmp'
+delete wireless.unifi_radio1_4.hostapd_bss_options
+add_list wireless.unifi_radio1_4.hostapd_bss_options='wpa_key_mgmt=WPA-PSK'
+set wireless.unifi_radio1_4.key='pass-three'
+set wireless.unifi_radio1_4.mode='ap'
+set wireless.unifi_radio1_4.network='lan'
+set wireless.unifi_radio1_4.ssid='visitors'
+set wireless.unifi_radio1_4.uapsd='0'
+set wireless.unifi_radio1_5.disabled='1'
+set wireless.unifi_radio1_6.disabled='1'
+set wireless.unifi_radio1_7.disabled='1'
+delete wireless.unifi_vlan_unifi_radio0_1_120
+delete wireless.unifi_vlan_unifi_radio0_1_30
+
+# notes
+new wifi-iface unifi_radio0_1 for "home" on radio0
+new wifi-iface unifi_radio0_3 for "visitors" on radio0
+new wifi-iface unifi_radio1_2 for "home" on radio1
+new wifi-iface unifi_radio1_4 for "visitors" on radio1
+unifi_radio0_1 ("ssid-2") is not in the controller's config: would be disabled
+unifi_radio0_2 ("ssid-3") is not in the controller's config: would be disabled
+unifi_radio0_3 ("ssid-4") is not in the controller's config: would be disabled
+unifi_radio0_3 ("visitors" on radio0): WPA2-only from the controller (no SAE): this interface would lose WPA3
+unifi_radio0_4 ("ssid-5") is not in the controller's config: would be disabled
+unifi_radio1_5 ("ssid-3") is not in the controller's config: would be disabled
+unifi_radio1_6 ("ssid-4") is not in the controller's config: would be disabled
+unifi_radio1_7 ("ssid-5") is not in the controller's config: would be disabled
+# skipped
+ipset
+redirector
+# schedules
+# acls
+{
+	"Section": "unifi_radio0_1",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio1_2",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio0_3",
+	"Policy": "",
+	"MACs": null
+}
+{
+	"Section": "unifi_radio1_4",
+	"Policy": "",
+	"MACs": null
+}
