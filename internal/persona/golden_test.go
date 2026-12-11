@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-package models
+package persona
 
 import (
 	"testing"
@@ -17,8 +17,8 @@ func TestGoldenProfiles(t *testing.T) {
 		MediaTek   bool           `json:"mediatek"`
 	}
 	var rows []row
-	for _, m := range All() {
-		rows = append(rows, row{m.Code, Profile(m), m.RearUplinkPort(), m.MediaTek()})
+	for _, p := range builtinCatalog(t).All() {
+		rows = append(rows, row{p.Code, p.Profile(), p.RearUplinkPort, NamingName(p.Naming) == "mediatek"})
 	}
 	golden.Assert(t, "profiles", golden.JSON(t, rows))
 }

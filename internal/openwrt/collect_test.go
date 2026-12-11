@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/dangreco/uow/internal/persona"
 )
 
 func TestParseOnHub(t *testing.T) {
@@ -31,7 +33,7 @@ func TestParseOnHub(t *testing.T) {
 	if len(r0.VAPs) != 1 || len(r0.VAPs[0].Stations) != 1 || r0.VAPs[0].Stations[0].Signal > -10 || r0.VAPs[0].Stations[0].TxRate == 0 {
 		t.Errorf("vaps/stations: %+v", r0.VAPs)
 	}
-	f := s.Fields(s, CfgInfo{IDs: map[string]string{"HomeWiFi": "abc123"}, DevName: map[string]string{"HomeWiFi|wifi1": "ath7"}}, nil)
+	f := s.Fields(s, CfgInfo{IDs: map[string]string{"HomeWiFi": "abc123"}, DevName: map[string]string{"HomeWiFi|wifi1": "ath7"}}, nil, persona.Persona{})
 	vaps := f["vap_table"].([]map[string]any)
 	if len(vaps) != 2 || vaps[0]["name"] != "ath0" || vaps[0]["radio_name"] != "wifi0" || vaps[0]["state"] != "RUN" || vaps[0]["id"] != "abc123" || vaps[1]["name"] != "ath7" {
 		t.Errorf("vap_table: %v", vaps)
@@ -66,7 +68,7 @@ func TestGroupByPhy(t *testing.T) {
 	if len(snap.Radios) != 2 || len(snap.Radios[0].VAPs) != 2 {
 		t.Fatalf("radios=%d vaps0=%d", len(snap.Radios), len(snap.Radios[0].VAPs))
 	}
-	f := snap.Fields(nil, CfgInfo{}, nil)
+	f := snap.Fields(nil, CfgInfo{}, nil, persona.Persona{})
 	if n := len(f["radio_table"].([]map[string]any)); n != 2 {
 		t.Fatalf("radio_table %d", n)
 	}

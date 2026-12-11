@@ -41,9 +41,6 @@ type Client struct {
 	t  Target
 	mu sync.Mutex
 	c  *ssh.Client
-	// MediaTek is copied into every Snapshot that Collect reads
-	// (Snapshot.MediaTek).
-	MediaTek bool
 }
 
 func NewClient(t Target) *Client { return &Client{t: t} }
@@ -182,13 +179,6 @@ type Snapshot struct {
 	// UplinkName: the port that is always the uplink (-uplink-port, not
 	// read from the AP); empty = found from the gateway's FDB entry.
 	UplinkName string
-	// RearUplink: the port number the model gives its rear uplink jack
-	// (models.Model.RearUplinkPort); 0 = the uplink is port 1.
-	RearUplink int
-	// MediaTek: the model is one the controller configures as a MediaTek
-	// AP (models.Model.MediaTek), so the radios get MediaTek names (see
-	// radioNames).
-	MediaTek bool
 }
 
 // FDBEntry is one row of the br-lan forwarding database
@@ -281,7 +271,6 @@ func (cl *Client) Collect() (*Snapshot, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.MediaTek = cl.MediaTek
 	return s, nil
 }
 

@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/dangreco/uow/internal/golden"
-	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/persona"
 	"github.com/dangreco/uow/internal/translate"
 )
 
@@ -23,7 +23,7 @@ func goldenAPs() []string { return []string{"onhub", "u6plus"} }
 
 // mediatekCfg rewrites a Qualcomm-named controller config into the names the
 // controller uses for a MediaTek model: radios wifi0 -> ra0, wifi1 -> rai0;
-// VAPs wifi0apN -> raN, wifi1apN -> raiN (see radioNames in unifi.go).
+// VAPs wifi0apN -> raN, wifi1apN -> raiN (see persona.RadioNames).
 func mediatekCfg(qualcomm string) string {
 	vapRe := regexp.MustCompile(`\bwifi([01])ap(\d+)\b`)
 	radioRe := regexp.MustCompile(`\bwifi([01])\b`)
@@ -45,34 +45,41 @@ func TestMediatekCfg(t *testing.T) {
 	}
 }
 
-// persona is the part of a UniFi model that today's code reads.
-type persona struct {
-	model models.Model
-	caps  map[string]RadioCaps
+// goldenPersona is a built-in persona with the radio caps cmd/uow builds from
+// its profile.
+type goldenPersona struct {
+	persona.Persona
+	caps map[string]RadioCaps
 }
 
-func newPersona(t *testing.T, code string) persona {
+func newPersona(t *testing.T, code string) goldenPersona {
 	t.Helper()
-	m, ok := models.Lookup(code)
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, ok := catalog.Lookup(code)
 	if !ok {
-		t.Fatalf("model %s not in the catalogue", code)
+		t.Fatalf("persona %s not in the catalogue", code)
 	}
 	// as cmd/uow/main.go builds radioCaps from the profile
 	caps := map[string]RadioCaps{}
-	for b, r := range models.Profile(m).Radios {
+	for b, r := range m.Profile().Radios {
 		caps[b] = RadioCaps{IEEEModes: r.IEEEModes, RadioCaps: r.RadioCaps, RadioCaps2: r.RadioCaps2, HasDFS: r.HasDFS, HasFCCDFS: r.HasFCCDFS}
 	}
-	return persona{m, caps}
+	return goldenPersona{m, caps}
 }
 
-func (p persona) cfg(qualcomm string) string {
-	if p.model.MediaTek() {
+func (p goldenPersona) cfg(qualcomm string) string {
+	switch p.Naming.(type) {
+	case persona.MediaTekNaming:
 		return mediatekCfg(qualcomm)
+	case persona.QualcommNaming:
 	}
 	return qualcomm
 }
 
-func goldenSnapshot(t *testing.T, ap string, p persona) *Snapshot {
+func goldenSnapshot(t *testing.T, ap string) *Snapshot {
 	t.Helper()
 	b, err := os.ReadFile("testdata/" + ap + "-collect.txt")
 	if err != nil {
@@ -82,7 +89,6 @@ func goldenSnapshot(t *testing.T, ap string, p persona) *Snapshot {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.MediaTek, s.RearUplink = p.model.MediaTek(), p.model.RearUplinkPort()
 	return s
 }
 
@@ -97,8 +103,7 @@ func readTestdata(t *testing.T, name string) string {
 
 func TestGoldenParse(t *testing.T) {
 	for _, ap := range goldenAPs() {
-		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
-		s.MediaTek, s.RearUplink = false, 0
+		s := goldenSnapshot(t, ap)
 		golden.Assert(t, "parse-"+ap, golden.JSON(t, s))
 	}
 }
@@ -112,9 +117,9 @@ func TestGoldenPlan(t *testing.T) {
 		uci := readTestdata(t, ap+"-uci.txt")
 		for _, code := range []string{"U7PG2", "UAL6"} {
 			p := newPersona(t, code)
-			s := goldenSnapshot(t, ap, p)
+			s := goldenSnapshot(t, ap)
 			f := translate.Features{APAddr: "192.0.2.10", K: true, V: true, R: true, FTRelay: true,
-				Phys: s.RadioNames(), Sections: s.RadioSections(), TxPower: s.RadioTxPower()}
+				Phys: s.RadioNames(p.Naming), Sections: s.RadioSections(p.Naming), TxPower: s.RadioTxPower(p.Naming)}
 			for _, path := range cfgs {
 				name := strings.TrimSuffix(filepath.Base(path), ".cfg")
 				cfg := p.cfg(readTestdata(t, "cfg/"+name+".cfg"))
@@ -160,18 +165,22 @@ func TestGoldenFields(t *testing.T) {
 	for _, ap := range goldenAPs() {
 		for _, code := range []string{"U7PG2", "UAL6", "U6IW", "U6ENT"} {
 			p := newPersona(t, code)
-			s := goldenSnapshot(t, ap, p)
+			s := goldenSnapshot(t, ap)
 			info := InfoFromCfg(p.cfg(readTestdata(t, "cfg/two-ssids.cfg")))
-			golden.Assert(t, fmt.Sprintf("fields-%s-%s", ap, code), golden.JSON(t, s.Fields(nil, info, p.caps)))
+			golden.Assert(t, fmt.Sprintf("fields-%s-%s", ap, code), golden.JSON(t, s.Fields(nil, info, p.caps, p.Persona)))
 		}
 	}
 }
 
 func TestGoldenSuggest(t *testing.T) {
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, ap := range goldenAPs() {
-		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
+		s := goldenSnapshot(t, ap)
 		var b strings.Builder
-		for _, m := range models.Suggest(s.Describe()) {
+		for _, m := range catalog.Suggest(s.Describe()) {
 			b.WriteString(m.Code + "\n")
 		}
 		golden.Assert(t, "suggest-"+ap, []byte(b.String()))
@@ -184,7 +193,7 @@ func TestGoldenFields6G(t *testing.T) {
 	got := map[string][]byte{}
 	for _, code := range []string{"U7PG2", "U6ENT"} {
 		p := newPersona(t, code)
-		s := goldenSnapshot(t, "u6plus", p)
+		s := goldenSnapshot(t, "u6plus")
 		var five Radio
 		for _, r := range s.Radios {
 			if r.Band == "na" {
@@ -201,7 +210,7 @@ func TestGoldenFields6G(t *testing.T) {
 		six.SSID, six.BSSID = "ssid-6g", "02:00:00:00:00:66"
 		s.Radios = append(s.Radios, six)
 		info := InfoFromCfg(p.cfg(readTestdata(t, "cfg/two-ssids.cfg")))
-		got[code] = golden.JSON(t, s.Fields(nil, info, p.caps))
+		got[code] = golden.JSON(t, s.Fields(nil, info, p.caps, p.Persona))
 		golden.Assert(t, "fields-u6plus6g-"+code, got[code])
 	}
 	if string(got["U7PG2"]) == string(got["U6ENT"]) {

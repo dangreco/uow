@@ -5,9 +5,10 @@ package openwrt
 import (
 	"fmt"
 	"github.com/dangreco/uow/internal/domain/radio"
-	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/persona"
 	"github.com/dangreco/uow/internal/translate"
 	"net"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -38,7 +39,7 @@ type CfgInfo struct {
 	Authorized map[string]bool
 }
 
-func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCaps) map[string]any {
+func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCaps, per persona.Persona) map[string]any {
 	m := map[string]any{
 		"uptime":   s.Uptime,
 		"ip":       s.IP,
@@ -85,9 +86,9 @@ func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCap
 	// reports them (port 1 "Main" = the uplink port, then the rest); the
 	// controller keeps port_idx/media/poe/speed_caps and shows the row as
 	// port_stats (gliBtHTTrWRd, docs/internals.md). An in-wall model numbers
-	// its front ports from 1 and the rear uplink jack last (RearUplink).
+	// its front ports from 1 and the rear uplink jack last (Persona.RearUplinkPort).
 	if len(phys) > 0 {
-		rear := s.RearUplink > 0 && s.uplinkPort() != nil
+		rear := per.RearUplinkPort > 0 && s.uplinkPort() != nil
 		var rows []map[string]any
 		for i, p := range phys {
 			idx, name := i+1, "Main"
@@ -97,10 +98,10 @@ func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCap
 				name = fmt.Sprintf("Port %d", i+1)
 			}
 			if rear && i == 0 {
-				idx, name = s.RearUplink, "PoE In + Data"
+				idx, name = per.RearUplinkPort, "PoE In + Data"
 			} else if rear {
 				idx = i // front ports from 1; more ports than the model has go after the uplink
-				if i >= s.RearUplink {
+				if i >= per.RearUplinkPort {
 					idx = i + 1
 				}
 				name = fmt.Sprintf("Port %d", idx)
@@ -158,7 +159,7 @@ func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCap
 
 	var radios, rstats, vaps []map[string]any
 	var nsta, nextAth, allSat int
-	names := s.radioNames()
+	names := s.radioNames(per.Naming)
 	for i, r := range s.Radios {
 		name := names[i]
 		ht := fmt.Sprintf("%d", r.Width)
@@ -576,39 +577,28 @@ func WLANIDs(systemCfg string) map[string]string {
 	return out
 }
 
-// radioNames are the radio names we report, by position in s.Radios. The
-// controller names each VAP after its radio. On a Qualcomm model radio
-// wifiN gets wifiNap0, wifiNap1, ... On a MediaTek model a VAP is the radio
-// name without its last character plus the VAP's index on the radio, so
-// wifi0 and wifi1 would both give wifi0, wifi1, ... There the radios are
-// ra0 (2.4 GHz) and rai0 (5 GHz), as on a MediaTek UAP, and a radio the
-// model does not have (a second 5 GHz, 6 GHz) is wifiN0, whose VAPs
-// wifiN0, wifiN1, ... no other radio's VAP can be.
-func (s *Snapshot) radioNames() []string {
-	names := make([]string, len(s.Radios))
-	taken := map[string]bool{}
+// bands are the bands of s.Radios, BandUnknown for one the AP did not place.
+func (s *Snapshot) bands() []radio.Band {
+	bands := make([]radio.Band, len(s.Radios))
 	for i, r := range s.Radios {
-		names[i] = fmt.Sprintf("wifi%d", i)
-		if !s.MediaTek {
-			continue
-		}
-		n := map[string]string{"ng": "ra0", "na": "rai0"}[r.Band]
-		if n == "" || taken[n] {
-			n = fmt.Sprintf("wifi%d0", i)
-		}
-		names[i], taken[n] = n, true
+		bands[i], _ = radio.ParseBand(r.Band)
 	}
-	return names
+	return bands
+}
+
+// radioNames are the radio names we report, by position in s.Radios (see
+// persona.RadioNames).
+func (s *Snapshot) radioNames(n persona.Naming) []string {
+	return persona.RadioNames(n, s.bands())
 }
 
 // RadioNames maps the radio names we report (radioNames) to the UCI band
 // of that radio ("2g"/"5g").
-func (s *Snapshot) RadioNames() map[string]string {
+func (s *Snapshot) RadioNames(n persona.Naming) map[string]string {
 	m := map[string]string{}
-	names := s.radioNames()
-	for i, r := range s.Radios {
-		b, err := radio.ParseBand(r.Band)
-		if err != nil {
+	names := s.radioNames(n)
+	for i, b := range s.bands() {
+		if b == radio.BandUnknown {
 			b = radio.Band5G
 		}
 		m[names[i]] = b.UCI()
@@ -618,9 +608,9 @@ func (s *Snapshot) RadioNames() map[string]string {
 
 // RadioSections maps the radio names we report (radioNames) to their UCI
 // wifi-device, for radios whose device is known.
-func (s *Snapshot) RadioSections() map[string]string {
+func (s *Snapshot) RadioSections(n persona.Naming) map[string]string {
 	m := map[string]string{}
-	names := s.radioNames()
+	names := s.radioNames(n)
 	for i, r := range s.Radios {
 		if r.Section != "" {
 			m[names[i]] = r.Section
@@ -631,9 +621,9 @@ func (s *Snapshot) RadioSections() map[string]string {
 
 // RadioTxPower maps the radio names we report (radioNames) to the {min,
 // max} dBm the hardware offers, for radios where it is known.
-func (s *Snapshot) RadioTxPower() map[string][2]int {
+func (s *Snapshot) RadioTxPower(n persona.Naming) map[string][2]int {
 	m := map[string][2]int{}
-	names := s.radioNames()
+	names := s.radioNames(n)
 	for i, r := range s.Radios {
 		if r.TxMax > 0 {
 			m[names[i]] = [2]int{r.TxMin, r.TxMax}
@@ -642,14 +632,12 @@ func (s *Snapshot) RadioTxPower() map[string][2]int {
 	return m
 }
 
-// Describe summarises the AP for models.Suggest.
-func (s *Snapshot) Describe() models.AP {
-	var d models.AP
-	seen := map[string]bool{}
-	for _, r := range s.Radios {
-		b := r.Band
-		if !seen[b] {
-			seen[b] = true
+// Describe summarises the AP for persona.Catalog.Suggest.
+func (s *Snapshot) Describe() persona.AP {
+	var d persona.AP
+	for i, b := range s.bands() {
+		r := s.Radios[i]
+		if b != radio.BandUnknown && !slices.Contains(d.Bands, b) {
 			d.Bands = append(d.Bands, b)
 		}
 		d.NSS = max(d.NSS, r.NSS)

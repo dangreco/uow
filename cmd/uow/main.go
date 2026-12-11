@@ -26,7 +26,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/persona"
 	"io"
 	"io/fs"
 	"log"
@@ -73,6 +73,7 @@ func main() {
 	flag.StringVar(&portalListen, "portal-listen", "", "guest portal redirect endpoint (UniFi APs: :8882); empty = off")
 	flag.StringVar(&ledIdle, "led-idle", "", "idle LED effect instead of steady blue: \"rainbow\" (RGB LED rings, daemon on the AP); empty = blue like the UniFi model")
 	informEvery := flag.Duration("inform-every", 0, "inform at least this often (0 = the controller's interval, 10 s); 2s makes the panel's live bars move")
+	personasDir := flag.String("personas-dir", "/etc/unifi-openwrt/personas.d", "directory of persona override files (*.yaml) that add or replace UniFi models; ignored when absent")
 	modelCode := flag.String("model", "U7PG2", "UniFi model to be adopted as (see -models / -suggest)")
 	listModels := flag.Bool("models", false, "list the UniFi AP models and exit")
 	showVersion := flag.Bool("version", false, "print the version and exit")
@@ -99,12 +100,17 @@ func main() {
 		fmt.Println("uow", version)
 		return
 	}
+	catalog, applied, err := loadPersonas(*personasDir)
+	if err != nil {
+		log.Fatal(err)
+	}
 	if *listModels {
-		for _, m := range models.All() {
-			fmt.Println(m)
+		for _, p := range catalog.All() {
+			fmt.Println(personaLine(p))
 		}
 		return
 	}
+	log.Print(personasLine(len(catalog.All()), applied))
 	if *dump != "" {
 		addr := *apAddr
 		if addr == "" {
@@ -131,11 +137,11 @@ func main() {
 		fmt.Println("MAC and IP addresses, SSIDs and names are replaced, passwords are left out. Read the file before you share it.")
 		return
 	}
-	model, ok := models.Lookup(*modelCode)
+	pers, ok := catalog.Lookup(*modelCode)
 	if !ok {
 		log.Fatalf("unknown UniFi model %q (see -models)", *modelCode)
 	}
-	profile := models.Profile(model)
+	profile := pers.Profile()
 
 	mac, err := net.ParseMAC(*macStr)
 	if err != nil || len(mac) != 6 || mac[0]&0x01 != 0 {
@@ -149,19 +155,18 @@ func main() {
 		}
 	} else {
 		ap = openwrt.NewClient(openwrt.Target{Addr: *apAddr, User: *apUser, KeyFile: *apKey, KnownHosts: *apKH})
-		ap.MediaTek = model.MediaTek()
 		defer ap.Close()
 		if snap, err = ap.Collect(); err != nil {
 			log.Fatalf("reading the AP: %v", err)
 		}
 		if *suggest {
 			d := snap.Describe()
-			fmt.Printf("this AP: %q, bands %v, %d streams, Wi-Fi %d\nclosest UniFi models:\n", snap.Model, d.Bands, d.NSS, d.Gen)
-			for i, m := range models.Suggest(d) {
+			fmt.Printf("this AP: %q, bands %v, %d streams, Wi-Fi %d\nclosest UniFi models:\n", snap.Model, bandsOf(d.Bands), d.NSS, d.Gen)
+			for i, m := range catalog.Suggest(d) {
 				if i == 5 {
 					break
 				}
-				fmt.Println("  ", m)
+				fmt.Println("  ", personaLine(m))
 			}
 			return
 		}
@@ -263,7 +268,7 @@ func main() {
 			} else {
 				lastErr = ""
 			}
-			s.UplinkName, s.RearUplink = *uplinkName, model.RearUplinkPort()
+			s.UplinkName = *uplinkName
 			cfg, _ := os.ReadFile(filepath.Join(*stateDir, "system_cfg.txt"))
 			info := openwrt.InfoFromCfg(string(cfg))
 			info.Authorized = map[string]bool{}
@@ -274,8 +279,8 @@ func main() {
 			}
 			shapeReconcile(ap, s)
 			minRSSIKick(ap, s)
-			roamAssist(ap, s)
-			f := s.Fields(prev, info, radioCaps)
+			roamAssist(ap, pers.Naming, s)
+			f := s.Fields(prev, info, radioCaps, pers)
 			scans.fields(f, s, info)
 			prev = s
 			return f
@@ -354,7 +359,7 @@ func main() {
 	}
 	if ap != nil {
 		if _, err := os.Stat(filepath.Join(*stateDir, "system_cfg.txt")); err == nil {
-			syncAP(ap, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
+			syncAP(ap, pers.Naming, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
 		}
 		syncFT(ap)
 	}
@@ -394,7 +399,7 @@ func main() {
 			lastFT = time.Now()
 			if updateFTPeers(scans.siblingFT()) {
 				log.Printf("FT: the other APs of a WLAN offer fast roaming for other key types than this AP: planning again")
-				syncAP(ap, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
+				syncAP(ap, pers.Naming, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
 			}
 			syncFT(ap)
 		}
@@ -405,7 +410,7 @@ func main() {
 		if ap != nil && *apply && time.Since(acsChecked) >= time.Minute {
 			acsChecked = time.Now()
 			if checkACS(ap) {
-				syncAP(ap, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
+				syncAP(ap, pers.Naming, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
 			}
 		}
 		if ok && !ledStarted {
@@ -413,11 +418,11 @@ func main() {
 		}
 		if ap != nil {
 			for _, a := range next.Actions {
-				runAction(ap, x, a)
+				runAction(ap, pers.Naming, x, a)
 			}
 		}
 		if ap != nil && x.S.CfgVersion != cfgBefore {
-			syncAP(ap, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
+			syncAP(ap, pers.Naming, filepath.Join(*stateDir, "system_cfg.txt"), *apply, api, base, x.S.InformURL, x.S.Blocked)
 			lastBan = time.Time{} // a wifi reload drops hostapd's bans
 			scans.rrmSoon()       // ... and its neighbour lists
 		}
@@ -724,16 +729,16 @@ func syncACLs(ap *openwrt.Client, r translate.Result, blocked []string) {
 // AP and, when apply is set, applies them with an automatic rollback that is
 // cancelled only if the radios come back, the controller can still be
 // reached (a daemon on the AP) and the console stays healthy.
-func syncAP(ap *openwrt.Client, cfgPath string, apply bool, api *unifiapi.Client, base unifiapi.Health, informURL string, blocked []string) {
+func syncAP(ap *openwrt.Client, n persona.Naming, cfgPath string, apply bool, api *unifiapi.Client, base unifiapi.Health, informURL string, blocked []string) {
 	syncUsers(ap, cfgPath, apply)
-	defer syncGuest(ap, cfgPath, apply)
+	defer syncGuest(ap, n, cfgPath, apply)
 	defer syncSteering(ap, cfgPath, apply)
-	defer syncLimits(ap, cfgPath, apply)
+	defer syncLimits(ap, n, cfgPath, apply)
 	defer syncMesh(ap, cfgPath, apply)
 	if apply {
 		defer syncSNMP(ap, cfgPath)
 	}
-	r, err := plan(ap, cfgPath)
+	r, err := plan(ap, n, cfgPath)
 	if err != nil {
 		log.Printf("plan: %v", err)
 		return
@@ -845,7 +850,7 @@ func syncAP(ap *openwrt.Client, cfgPath string, apply bool, api *unifiapi.Client
 		if again {
 			acsRetry = true
 			defer func() { acsRetry = false }()
-			defer syncAP(ap, cfgPath, apply, api, base, informURL, blocked)
+			defer syncAP(ap, n, cfgPath, apply, api, base, informURL, blocked)
 		}
 		return
 	}
@@ -859,7 +864,7 @@ func syncAP(ap *openwrt.Client, cfgPath string, apply bool, api *unifiapi.Client
 	if how != "live" || !aclsSynced {
 		syncACLs(ap, r, blocked)
 	}
-	if r2, err := plan(ap, cfgPath); err == nil {
+	if r2, err := plan(ap, n, cfgPath); err == nil {
 		log.Printf("after apply: %d change(s) left", len(r2.Ops))
 	}
 }
@@ -895,7 +900,7 @@ func appliedMsg(id, how string) string {
 	return fmt.Sprintf("apply %s: committed, reloading; %s", id, check)
 }
 
-func plan(ap *openwrt.Client, cfgPath string) (translate.Result, error) {
+func plan(ap *openwrt.Client, n persona.Naming, cfgPath string) (translate.Result, error) {
 	cfg, err := os.ReadFile(cfgPath)
 	if err != nil {
 		return translate.Result{}, err
@@ -904,7 +909,7 @@ func plan(ap *openwrt.Client, cfgPath string) (translate.Result, error) {
 	if err != nil {
 		return translate.Result{}, fmt.Errorf("reading the AP's uci: %w", err)
 	}
-	f := ap.Features()
+	f := ap.Features(n)
 	f.FTRelay = ftRelay != nil
 	f.NoFTPSK, f.NoFTSAE = ftLimits()
 	f.AutoChannel = acsPicks
@@ -915,7 +920,7 @@ func plan(ap *openwrt.Client, cfgPath string) (translate.Result, error) {
 }
 
 // runAction carries out a controller action on the real AP.
-func runAction(ap *openwrt.Client, x *device.Session, a string) {
+func runAction(ap *openwrt.Client, n persona.Naming, x *device.Session, a string) {
 	if mac, ok := strings.CutPrefix(a, "guest-auth:"); ok {
 		ttl := time.Until(time.Unix(x.S.Guests[mac], 0))
 		log.Printf("GUEST AUTHORIZED: %s for %s", mac, ttl.Round(time.Minute))
@@ -972,13 +977,13 @@ func runAction(ap *openwrt.Client, x *device.Session, a string) {
 			log.Printf("reboot: %v", err)
 			return
 		}
-		waitForAP(ap, x)
+		waitForAP(ap, n, x)
 	}
 }
 
 // waitForAP pauses informing while the AP reboots (a real AP goes quiet
 // too), then re-applies the LED state.
-func waitForAP(ap *openwrt.Client, x *device.Session) {
+func waitForAP(ap *openwrt.Client, n persona.Naming, x *device.Session) {
 	time.Sleep(20 * time.Second)
 	deadline := time.Now().Add(5 * time.Minute)
 	for time.Now().Before(deadline) {
@@ -987,7 +992,7 @@ func waitForAP(ap *openwrt.Client, x *device.Session) {
 			x.Boot = time.Now().Add(-time.Duration(s.Uptime) * time.Second)
 			ledUpdate(ap, x)
 			if guestCfgPath != "" {
-				syncGuest(ap, guestCfgPath, true)
+				syncGuest(ap, n, guestCfgPath, true)
 			}
 			return
 		}
@@ -1045,7 +1050,7 @@ var guestCfgPath string
 
 // syncGuest installs the controller's guest-network restrictions on the AP's
 // guest interfaces (nftables bridge table unifi_guest), or removes them.
-func syncGuest(ap *openwrt.Client, cfgPath string, apply bool) {
+func syncGuest(ap *openwrt.Client, n persona.Naming, cfgPath string, apply bool) {
 	guestCfgPath = cfgPath
 	b, err := os.ReadFile(cfgPath)
 	if err != nil {
@@ -1057,7 +1062,7 @@ func syncGuest(ap *openwrt.Client, cfgPath string, apply bool) {
 		log.Printf("guest: %v", err)
 		return
 	}
-	byDev := snap.IfnamesByDevname(openwrt.InfoFromCfg(string(b)))
+	byDev := snap.IfnamesByDevname(openwrt.InfoFromCfg(string(b)), n)
 	var ifs []string
 	for _, d := range g.Devnames {
 		if i := byDev[d]; i != "" {
@@ -1122,7 +1127,7 @@ func syncSteering(ap *openwrt.Client, cfgPath string, apply bool) {
 }
 
 // syncLimits applies the controller's per-client rate limits (user groups).
-func syncLimits(ap *openwrt.Client, cfgPath string, apply bool) {
+func syncLimits(ap *openwrt.Client, n persona.Naming, cfgPath string, apply bool) {
 	b, err := os.ReadFile(cfgPath)
 	if err != nil {
 		return
@@ -1135,7 +1140,7 @@ func syncLimits(ap *openwrt.Client, cfgPath string, apply bool) {
 			log.Printf("limits: %v", err)
 			return
 		}
-		byDev := snap.IfnamesByDevname(openwrt.InfoFromCfg(string(b)))
+		byDev := snap.IfnamesByDevname(openwrt.InfoFromCfg(string(b)), n)
 		for _, l := range lims {
 			if i := byDev[l.Devname]; i != "" {
 				ifl = append(ifl, openwrt.IfLimit{Ifname: i, DownKbps: l.DownKbps, UpKbps: l.UpKbps})
@@ -1618,12 +1623,12 @@ var (
 	roamErr string
 )
 
-func roamAssist(ap *openwrt.Client, s *openwrt.Snapshot) {
+func roamAssist(ap *openwrt.Client, n persona.Naming, s *openwrt.Snapshot) {
 	if s == nil {
 		return
 	}
 	b, _ := os.ReadFile(ledCfgPath) // system_cfg.txt
-	send, noWNM := roam.Step(translate.RoamAssist(translate.ParseCfg(string(b))), s, time.Now(), func(iface string) (openwrt.BSSInfo, error) {
+	send, noWNM := roam.Step(translate.RoamAssist(translate.ParseCfg(string(b))), s, n, time.Now(), func(iface string) (openwrt.BSSInfo, error) {
 		bi, err := ap.BSSInfo(iface)
 		e := ""
 		if err != nil {

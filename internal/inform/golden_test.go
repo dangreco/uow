@@ -8,16 +8,20 @@ import (
 
 	"github.com/dangreco/uow/internal/golden"
 	"github.com/dangreco/uow/internal/inform"
-	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/persona"
 )
 
 func TestGoldenDeviceFields(t *testing.T) {
+	catalog, _, err := persona.LoadCatalog(persona.Builtin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, code := range []string{"U7PG2", "UAL6"} {
-		m, ok := models.Lookup(code)
+		pers, ok := catalog.Lookup(code)
 		if !ok {
-			t.Fatalf("model %s not in the catalogue", code)
+			t.Fatalf("persona %s not in the catalogue", code)
 		}
-		p := models.Profile(m)
+		p := pers.Profile()
 		d := inform.Device{
 			MAC:          net.HardwareAddr{0x02, 0x00, 0x00, 0x00, 0x00, 0x01},
 			IP:           "192.0.2.10",

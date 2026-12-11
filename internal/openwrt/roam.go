@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/dangreco/uow/internal/persona"
 )
 
 // Roaming Assistant (docs/internals.md): the UniFi WLAN setting that nudges
@@ -49,7 +51,7 @@ type RoamAssist struct {
 // called for an interface with a client due a request, once per Step.
 // Returns the requests to send, and the clients newly found without BSS
 // transition support.
-func (ra *RoamAssist) Step(thr map[string]int, s *Snapshot, now time.Time, info func(iface string) (BSSInfo, error)) (send, noWNM []BTMRequest) {
+func (ra *RoamAssist) Step(thr map[string]int, s *Snapshot, n persona.Naming, now time.Time, info func(iface string) (BSSInfo, error)) (send, noWNM []BTMRequest) {
 	if ra.below == nil {
 		ra.below, ra.sent, ra.noWNM = map[string]time.Time{}, map[string]time.Time{}, map[string]bool{}
 	}
@@ -61,7 +63,7 @@ func (ra *RoamAssist) Step(thr map[string]int, s *Snapshot, now time.Time, info 
 		}
 	}
 	read := map[string]*BSSInfo{} // nil: hostapd did not answer
-	names := s.radioNames()
+	names := s.radioNames(n)
 	for i, r := range s.Radios {
 		for _, v := range r.VAPs {
 			t, ok := thr[v.SSID+"|"+names[i]]

@@ -15,7 +15,7 @@ type Naming interface{ naming() }
 type QualcommNaming struct{}
 
 // MediaTekNaming is the controller's MediaTek builder, which names each VAP
-// after its radio (see openwrt.Snapshot.MediaTek).
+// after its radio (see RadioNames).
 type MediaTekNaming struct{}
 
 func (QualcommNaming) naming() {}

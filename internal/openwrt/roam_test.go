@@ -7,6 +7,8 @@ import (
 	"reflect"
 	"testing"
 	"time"
+
+	"github.com/dangreco/uow/internal/persona"
 )
 
 func TestRoamAssist(t *testing.T) {
@@ -44,7 +46,7 @@ func TestRoamAssist(t *testing.T) {
 	ra := &RoamAssist{}
 	t0 := time.Unix(1000, 0)
 	step := func(sec int, s *Snapshot) ([]BTMRequest, []BTMRequest) {
-		return ra.Step(thr, s, t0.Add(time.Duration(sec)*time.Second), info)
+		return ra.Step(thr, s, persona.QualcommNaming{}, t0.Add(time.Duration(sec)*time.Second), info)
 	}
 	expect := func(sec int, s *Snapshot, nSend int) {
 		t.Helper()

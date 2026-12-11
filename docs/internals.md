@@ -397,9 +397,9 @@ band, by `wifi-device` section, so the names do not move when an idle radio
 comes up.
 
 The controller names VAPs after their radio, and how depends on the chip
-its model table gives the model (Network 10.6). For a Qualcomm model, radio
+its persona names (`naming`; Network 10.6). For a Qualcomm model, radio
 `wifiN` gets VAPs `wifiNap0`, `wifiNap1`, ... For a MediaTek model (U6+,
-U6 Lite, U6 LR, nanoHD, Flex HD and others; `models.Model.MediaTek`) a VAP
+U6 Lite, U6 LR, nanoHD, Flex HD and others; persona `naming: mediatek`) a VAP
 is the radio name without its last character plus the VAP's index on that
 radio. `wifi0` and `wifi1` would both give `wifi0`, `wifi1`, ..., so one
 devname would name VAPs on both radios and a WLAN's VLAN bridge would take
@@ -586,16 +586,21 @@ Two searches found no Ubiquiti page or community write-up with the formula. The 
 ## Models and capability profiles
 
 The daemon reports itself as one UniFi AP model (UCI `option model`, flag
-`-model`; default `U7PG2`, UniFi AP-AC-Pro). Code: `internal/models`
-(catalogue, profiles, suggestion), `internal/inform/profile.go`.
+`-model`; default `U7PG2`, UniFi AP-AC-Pro). Code: `internal/persona`
+(personas, suggestion), `internal/inform/profile.go`.
 
-### Catalogue
+### Personas
 
-`internal/models/catalog.json` lists 68 UniFi AP models: Code, display name,
-firmware version, radios (band, streams, transmit power range) and Wi-Fi
-generation. It is generated from unifi-emu's `model_profiles.json` (MIT; see
-`NOTICE`), which was harvested from the hardware database of UniFi Network
-10.4.57:
+A persona is what the AP reports itself as: a model code, display name,
+firmware version, Wi-Fi generation, radios (band, streams, transmit power
+range), the capability words it claims, how the controller names its VAPs
+(`naming`: `qualcomm` or `mediatek`, see
+[Radios](#radios-radio_table-1)) and, for in-wall models, the
+port number of the rear uplink jack (`rear_uplink_port`). The built-in 68 are
+YAML files in `internal/persona/data/personas`; capability sets shared by
+several personas are in `internal/persona/data/caps`. The personas are
+generated from unifi-emu's `model_profiles.json` (MIT; see `NOTICE`), which
+was harvested from the hardware database of UniFi Network 10.4.57:
 
 ```
 python3 -I tools/gen-models.py <path to a unifi-emu checkout>
@@ -605,11 +610,53 @@ python3 -I tools/gen-models.py <path to a unifi-emu checkout>
 codename-only models generation 0 (selectable, never suggested) and applies
 measured corrections (the UAP-AC-Pro has 3x3 radios; the source says 2).
 
-`uow -models` lists the catalogue. `uow -ap local -suggest` ranks it for the
+`uow -models` lists the personas. `uow -ap local -suggest` ranks them for the
 AP it runs on: Same set of bands first, then the same Wi-Fi generation, then
 the same stream count; `U7PG2` wins ties because its capability words are
 measured. 6 GHz radios are band `6e` (frequency above 5925 MHz; UCI band
-`6g`).
+`6g`; the persona files spell bands `2g`, `5g`, `6g`).
+
+#### Overriding or adding a persona on the AP
+
+Every `*.yaml` file in `/etc/unifi-openwrt/personas.d/` (flag
+`-personas-dir`; the directory is optional) holds one persona. A file whose
+`code` is a built-in one replaces that persona entirely; any other code adds a
+model. Files are read in name order and a later file replaces an earlier one
+with the same code. Hidden files and files that do not end in `.yaml` are
+ignored. `uow -models` and `-suggest` list the overrides too, and the daemon
+logs which file set which code at start:
+
+```
+personas: 68; overrides: u6-lite.yaml (UAL6)
+```
+
+A file with a mistake stops the daemon at start with
+`/etc/unifi-openwrt/personas.d/u6-lite.yaml:4: <what is wrong>`.
+
+Example, `/etc/unifi-openwrt/personas.d/u6-lite.yaml`, a U6-Lite that keeps
+Qualcomm VAP names and shows another name in the controller:
+
+```yaml
+code: UAL6
+display: U6-Lite (attic)
+firmware: 6.7.54.15663
+gen: 6
+naming: qualcomm        # qualcomm or mediatek
+rear_uplink_port: 0     # 0 = the uplink is port 1
+caps: base-ac-pro       # a built-in set (internal/persona/data/caps), or an inline mapping
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 20}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}
+```
+
+`code`, `display`, `firmware`, `naming`, `caps` and at least one radio are
+required; `gen` 0 (the default) keeps the persona out of `-suggest`. Unknown
+keys are errors. An inline `caps` mapping has the keys of a file in
+`data/caps` (`measured_on`, `fw_caps`, `fw2_caps`, `wifi_caps`, `wifi_caps2`
+and `radios`, per band).
+
+The persona is chosen with `-model` / UCI `option model` as before; restart
+the daemon after changing a file.
 
 ### Capability words
 
@@ -640,17 +687,19 @@ The only full set of words is the UAP-AC-Pro one
 (`internal/inform/profile.go`, from a real U7PG2 on 6.8.2.15592 as recorded
 by open-unifi). `-profile-caps` (UCI `profile_caps`) claims it; the
 translator then clamps what the hardware or the AP's hostapd cannot do. For
-any other model, `models.Profile` takes identity, firmware version and radios
-from the catalogue and the capability words from the AC-Pro profile.
+any other model, `Persona.Profile` takes identity, firmware version and radios
+from the persona and the capability words from the caps set it names (the
+AC-Pro one for all built-in ones).
 
 ### Adding a model or profile
 
-1. If the model is missing from `catalog.json`, add it to the source data
-   and regenerate, or add it by hand with the same fields.
+1. If the model is missing, add a persona file (see above), on the AP to try
+   it or in `internal/persona/data/personas` for everyone (regenerate with
+   `gen-models.py` or write it by hand with the same keys).
 2. If you have the model's real capability words (from an inform of a real
-   device), add a `Profile` next to `inform.U7PG2` and return it from
-   `models.Profile` for that code, the way U7PG2 is handled.
-3. Run `go test ./internal/models/ ./internal/inform/` and check
+   device), add a caps set in `internal/persona/data/caps` and name it in the
+   persona's `caps`, the way `base-ac-pro` is set for U7PG2.
+3. Run `go test ./internal/persona/ ./internal/inform/` and check
    `uow -ap local -suggest` on the AP.
 4. Adopt it and check that the controller lists the right number of radios
    **before** changing anything: The controller never forgets a radio row

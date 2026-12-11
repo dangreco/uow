@@ -71,13 +71,16 @@ type radioCapsFile struct {
 	NSS        int   `yaml:"nss"`
 }
 
+// Applied is an override file that took effect, and the persona code it set.
+type Applied struct{ File, Code string }
+
 // LoadCatalog reads the personas from builtin's data/personas and the caps
 // sets from its data/caps. overrides, which may be nil, holds persona files
 // only, *.yaml at its root; they may name the built-in caps sets. A persona
 // from an override file replaces the one with the same code entirely, files
-// later in name order replacing earlier ones. It returns the names of the
-// override files applied, in order.
-func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
+// later in name order replacing earlier ones. It returns the override files
+// applied, in order, each with the code it set.
+func LoadCatalog(builtin, overrides fs.FS) (Catalog, []Applied, error) {
 	sets, err := loadCapsSets(builtin)
 	if err != nil {
 		return Catalog{}, nil, err
@@ -102,7 +105,7 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
 		}
 		byCode[p.Code], origin[p.Code] = p, file
 	}
-	var applied []string
+	var applied []Applied
 	if overrides != nil {
 		names, err := yamlFiles(overrides, ".")
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
@@ -114,7 +117,7 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
 				return Catalog{}, nil, err
 			}
 			byCode[p.Code] = p
-			applied = append(applied, name)
+			applied = append(applied, Applied{File: name, Code: p.Code})
 		}
 	}
 	return newCatalog(byCode), applied, nil

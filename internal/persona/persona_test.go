@@ -13,7 +13,6 @@ import (
 
 	"github.com/dangreco/uow/internal/domain/radio"
 	"github.com/dangreco/uow/internal/golden"
-	"github.com/dangreco/uow/internal/models"
 )
 
 const baseCaps = `measured_on: BASE
@@ -70,29 +69,6 @@ func builtinCatalog(t *testing.T) Catalog {
 	return c
 }
 
-func TestBuiltinMatchesModels(t *testing.T) {
-	c := builtinCatalog(t)
-	if n := len(c.All()); n != 68 {
-		t.Fatalf("%d personas, want 68", n)
-	}
-	for _, m := range models.All() {
-		p, ok := c.Lookup(m.Code)
-		if !ok {
-			t.Errorf("%s: missing", m.Code)
-			continue
-		}
-		if got, want := p.Profile(), models.Profile(m); !reflect.DeepEqual(got, want) {
-			t.Errorf("%s: profile\n got %+v\nwant %+v", m.Code, got, want)
-		}
-		if got := NamingName(p.Naming) == "mediatek"; got != m.MediaTek() {
-			t.Errorf("%s: mediatek = %v, want %v", m.Code, got, m.MediaTek())
-		}
-		if p.RearUplinkPort != m.RearUplinkPort() {
-			t.Errorf("%s: rear uplink %d, want %d", m.Code, p.RearUplinkPort, m.RearUplinkPort())
-		}
-	}
-}
-
 func suggestAPs() []AP {
 	return []AP{
 		{Bands: []radio.Band{radio.Band2G, radio.Band5G}, NSS: 2, Gen: 5},
@@ -110,27 +86,7 @@ func apLabel(ap AP) string {
 	return fmt.Sprintf("%s nss=%d gen=%d", strings.Join(b, "+"), ap.NSS, ap.Gen)
 }
 
-func TestSuggestMatchesModels(t *testing.T) {
-	c := builtinCatalog(t)
-	for _, ap := range suggestAPs() {
-		var old []string
-		for _, b := range ap.Bands {
-			old = append(old, b.UniFi())
-		}
-		var want, got []string
-		for _, m := range models.Suggest(models.AP{Bands: old, NSS: ap.NSS, Gen: ap.Gen}) {
-			want = append(want, m.Code)
-		}
-		for _, p := range c.Suggest(ap) {
-			got = append(got, p.Code)
-		}
-		if !slices.Equal(got, want) {
-			t.Errorf("%s:\n got %v\nwant %v", apLabel(ap), got, want)
-		}
-	}
-}
-
-// Pins today's ranking once the models package is gone.
+// Pins the ranking.
 func TestGoldenSuggest(t *testing.T) {
 	c := builtinCatalog(t)
 	var b strings.Builder
@@ -154,7 +110,7 @@ func TestOverrideReplaces(t *testing.T) {
 	if !ok || p.Display != "Mine" || len(p.Radios) != 1 || NamingName(p.Naming) != "qualcomm" {
 		t.Fatalf("UAL6 = %+v, %v", p, ok)
 	}
-	if !slices.Equal(applied, []string{"x.yaml"}) {
+	if !slices.Equal(applied, []Applied{{"x.yaml", "UAL6"}}) {
 		t.Errorf("applied %v", applied)
 	}
 	if n := len(c.All()); n != 68 {
@@ -173,7 +129,7 @@ func TestOverrideSameCodeLaterWins(t *testing.T) {
 	if p, _ := c.Lookup("UAL6"); p.Display != "B" {
 		t.Errorf("display %q, want B", p.Display)
 	}
-	if !slices.Equal(applied, []string{"a.yaml", "b.yaml"}) {
+	if !slices.Equal(applied, []Applied{{"a.yaml", "UAL6"}, {"b.yaml", "UAL6"}}) {
 		t.Errorf("applied %v", applied)
 	}
 }

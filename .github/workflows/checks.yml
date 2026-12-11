@@ -53,7 +53,7 @@ jobs:
             translate
             inform
             device
-            models
+            persona
             uow
             packaging
             feed

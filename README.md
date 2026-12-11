@@ -90,7 +90,10 @@ device.
    `install.sh` again.
 3. **Pick a model.** `uow -models` lists all of them; `uow -ap local
    -suggest` ranks them for this AP (same bands, then Wi-Fi generation, then
-   streams). `U7PG2` is the only one with measured capability data.
+   streams). `U7PG2` is the only one with measured capability data. To add a
+   model or change one, put a persona file in
+   `/etc/unifi-openwrt/personas.d/` (see
+   [docs/internals.md](docs/internals.md#overriding-or-adding-a-persona-on-the-ap)).
 4. **Configure** `/etc/config/unifi-openwrt`:
 
    ```sh
@@ -369,7 +372,7 @@ This project builds on the work of others:
   controller replies and the system_cfg keys, and its recorded UAP-AC-Pro
   capability words are the `U7PG2` profile.
 - [unifi-emu](https://github.com/jamesbraid/unifi-emu) by James Braid (MIT):
-  The UniFi model catalogue (`internal/models/catalog.json`) is generated from
+  The UniFi model personas (`internal/persona/data/personas`) are generated from
   its model profiles, and its protocol notes informed the inform payload.
 - [unifi-inform-protocol](https://github.com/jk-5/unifi-inform-protocol) and
   [ubntmfi's inform protocol notes](https://github.com/mcrute/ubntmfi/blob/master/inform_protocol.md):

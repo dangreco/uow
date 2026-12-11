@@ -2,7 +2,11 @@
 
 package openwrt
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/dangreco/uow/internal/persona"
+)
 
 func TestMeshUplinkFields(t *testing.T) {
 	s := &Snapshot{
@@ -16,7 +20,7 @@ func TestMeshUplinkFields(t *testing.T) {
 				Stations: []Station{{MAC: "5e:11:22:33:44:04", Signal: -57, Noise: -95, TxRate: 866700, RxRate: 780000}}},
 		}}},
 	}
-	f := s.Fields(nil, CfgInfo{DevName: map[string]string{"vwire-x|wifi0": "vwireap4"}}, nil)
+	f := s.Fields(nil, CfgInfo{DevName: map[string]string{"vwire-x|wifi0": "vwireap4"}}, nil, persona.Persona{})
 	if f["uplink"] != "ath1" {
 		t.Fatalf("uplink = %v, want ath1", f["uplink"])
 	}

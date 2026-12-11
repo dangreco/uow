@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/dangreco/uow/internal/persona"
 )
 
 // network.wireless status gives every radio its band and wifi-device: a
@@ -34,11 +36,11 @@ func TestRadiosFromWirelessStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := s.RadioNames(); !reflect.DeepEqual(got, map[string]string{"wifi0": "2g", "wifi1": "5g", "wifi2": "5g"}) {
+	if got := s.RadioNames(persona.QualcommNaming{}); !reflect.DeepEqual(got, map[string]string{"wifi0": "2g", "wifi1": "5g", "wifi2": "5g"}) {
 		t.Errorf("radios = %v, want one 2.4 GHz and two 5 GHz (radio3 is disabled)", got)
 	}
 	want := map[string]string{"wifi0": "radio1", "wifi1": "radio0", "wifi2": "radio2"}
-	if got := s.RadioSections(); !reflect.DeepEqual(got, want) {
+	if got := s.RadioSections(persona.QualcommNaming{}); !reflect.DeepEqual(got, want) {
 		t.Errorf("sections = %v, want %v", got, want)
 	}
 	if r := s.Radios[1]; r.Phy != "" || len(r.VAPs) != 0 || r.Width != 80 || r.Channel != 0 {
@@ -56,10 +58,10 @@ func TestRadiosFromWirelessStatus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := s2.RadioSections(); !reflect.DeepEqual(got, want) {
+	if got := s2.RadioSections(persona.QualcommNaming{}); !reflect.DeepEqual(got, want) {
 		t.Errorf("after radio0 came up: sections = %v, want %v (wifi1/wifi2 swapped)", got, want)
 	}
-	rt := s.Fields(nil, CfgInfo{}, nil)["radio_table"].([]map[string]any)
+	rt := s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any)
 	if len(rt) != 3 || rt[2]["radio"] != "na" {
 		t.Errorf("radio_table = %v", rt)
 	}
@@ -100,7 +102,7 @@ func TestRadiosMultiRadioWiphy(t *testing.T) {
 		t.Fatalf("got %d radios, want 3: %+v", len(s.Radios), s.Radios)
 	}
 	want := map[string]string{"wifi0": "radio2", "wifi1": "radio1", "wifi2": "radio0"}
-	if got := s.RadioSections(); !reflect.DeepEqual(got, want) {
+	if got := s.RadioSections(persona.QualcommNaming{}); !reflect.DeepEqual(got, want) {
 		t.Errorf("sections = %v, want %v", got, want)
 	}
 	for _, r := range s.Radios {
@@ -137,7 +139,7 @@ func TestHT160(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := map[any]any{}
-	for _, r := range s.Fields(nil, CfgInfo{}, nil)["radio_table"].([]map[string]any) {
+	for _, r := range s.Fields(nil, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any) {
 		got[r["radio"]] = r["has_ht160"]
 	}
 	if got["na"] != true || got["ng"] != nil {
@@ -156,7 +158,7 @@ func TestChannelUseMultiRadioWiphy(t *testing.T) {
 		}}
 	}
 	prev, cur := snap(1000, 100, 50000, 40000), snap(2000, 200, 51000, 40500)
-	rt := cur.Fields(prev, CfgInfo{}, nil)["radio_table"].([]map[string]any)
+	rt := cur.Fields(prev, CfgInfo{}, nil, persona.Persona{})["radio_table"].([]map[string]any)
 	if len(rt) != 2 {
 		t.Fatalf("radio_table = %v", rt)
 	}
@@ -227,10 +229,10 @@ radio1 phy1
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := s.RadioNames(), map[string]string{"wifi0": "2g", "wifi1": "5g"}; !reflect.DeepEqual(got, want) {
+	if got, want := s.RadioNames(persona.QualcommNaming{}), map[string]string{"wifi0": "2g", "wifi1": "5g"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("radios = %v, want %v", got, want)
 	}
-	if got, want := s.RadioSections(), map[string]string{"wifi0": "radio0", "wifi1": "radio1"}; !reflect.DeepEqual(got, want) {
+	if got, want := s.RadioSections(persona.QualcommNaming{}), map[string]string{"wifi0": "radio0", "wifi1": "radio1"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("sections = %v, want %v", got, want)
 	}
 
@@ -276,8 +278,7 @@ func TestRadioNamesMediaTek(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.MediaTek = true
-	if got, want := s.RadioNames(), map[string]string{"ra0": "2g", "rai0": "5g"}; !reflect.DeepEqual(got, want) {
+	if got, want := s.RadioNames(persona.MediaTekNaming{}), map[string]string{"ra0": "2g", "rai0": "5g"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("radios = %v, want %v", got, want)
 	}
 	// system_cfg as the controller's MediaTek builder writes it
@@ -295,10 +296,10 @@ wireless.4.parent=rai0
 wireless.4.devname=rai1
 `)
 	want := map[string]string{"ra0": "phy0-ap0", "ra1": "phy0-ap1", "rai0": "phy1-ap0", "rai1": "phy1-ap1"}
-	if got := s.IfnamesByDevname(info); !reflect.DeepEqual(got, want) {
+	if got := s.IfnamesByDevname(info, persona.MediaTekNaming{}); !reflect.DeepEqual(got, want) {
 		t.Errorf("ifnames = %v, want %v", got, want)
 	}
-	f := s.Fields(nil, info, nil)
+	f := s.Fields(nil, info, nil, persona.Persona{Naming: persona.MediaTekNaming{}})
 	var radios, vaps []string
 	for _, r := range f["radio_table"].([]map[string]any) {
 		radios = append(radios, r["name"].(string))
@@ -316,13 +317,12 @@ wireless.4.devname=rai1
 	// a radio the model does not have (a second 5 GHz): a name of its own
 	// whose VAP devnames (wifi20, wifi21, ...) collide with no other radio's
 	s.Radios = append(s.Radios, Radio{Band: "na"})
-	if got, want := s.RadioNames(), map[string]string{"ra0": "2g", "rai0": "5g", "wifi20": "5g"}; !reflect.DeepEqual(got, want) {
+	if got, want := s.RadioNames(persona.MediaTekNaming{}), map[string]string{"ra0": "2g", "rai0": "5g", "wifi20": "5g"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("three radios = %v, want %v", got, want)
 	}
 
 	// a Qualcomm model keeps wifiN: its VAPs are wifiNapM
-	s.MediaTek = false
-	if got, want := s.RadioNames(), map[string]string{"wifi0": "2g", "wifi1": "5g", "wifi2": "5g"}; !reflect.DeepEqual(got, want) {
+	if got, want := s.RadioNames(persona.QualcommNaming{}), map[string]string{"wifi0": "2g", "wifi1": "5g", "wifi2": "5g"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("Qualcomm radios = %v, want %v", got, want)
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/dangreco/uow/internal/persona"
 	"github.com/dangreco/uow/internal/translate"
 )
 
@@ -514,7 +515,7 @@ tr '\0' '\n' < "$b" | grep -qx bss_transition && echo 11v
 true`
 
 // Features reports what the AP's hostapd supports, plus its radios.
-func (cl *Client) Features() translate.Features {
+func (cl *Client) Features(n persona.Naming) translate.Features {
 	out, _ := cl.Run(featureScript)
 	has := map[string]bool{}
 	for _, l := range strings.Fields(string(out)) {
@@ -522,7 +523,7 @@ func (cl *Client) Features() translate.Features {
 	}
 	f := translate.Features{K: has["11k"], V: has["11v"], R: has["11r"]}
 	if snap, err := cl.Collect(); err == nil {
-		f.Phys, f.Sections, f.TxPower = snap.RadioNames(), snap.RadioSections(), snap.RadioTxPower()
+		f.Phys, f.Sections, f.TxPower = snap.RadioNames(n), snap.RadioSections(n), snap.RadioTxPower(n)
 	}
 	return f
 }

@@ -10,14 +10,15 @@ import (
 	"strings"
 	"time"
 
+	"github.com/dangreco/uow/internal/persona"
 	"github.com/dangreco/uow/internal/translate"
 )
 
 // IfnamesByDevname maps the controller's VAP devnames (wifi0ap5, ra1) to the
 // AP's interfaces (phy0-ap2), through system_cfg's ssid|radio -> devname.
-func (s *Snapshot) IfnamesByDevname(info CfgInfo) map[string]string {
+func (s *Snapshot) IfnamesByDevname(info CfgInfo, n persona.Naming) map[string]string {
 	m := map[string]string{}
-	names := s.radioNames()
+	names := s.radioNames(n)
 	for i, r := range s.Radios {
 		radio := names[i]
 		for _, v := range r.VAPs {

@@ -220,7 +220,5 @@
 	"FDB": null,
 	"LLDP": null,
 	"OffRadios": null,
-	"UplinkName": "",
-	"RearUplink": 0,
-	"MediaTek": false
+	"UplinkName": ""
 }
