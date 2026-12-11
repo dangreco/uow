@@ -44,7 +44,7 @@ define Package/unifi-openwrt
   CATEGORY:=Network
   SUBMENU:=Wireless
   TITLE:=Adopt this access point into a UniFi controller
-  URL:=https://example.invalid/unifi-openwrt
+  URL:=https://github.com/dangreco/uow
   # Runtime needs (besides base: uci, ubus, jsonfilter, iw, nftables):
   #  hostapd-utils   hostapd_cli for the runtime client deny list
   #  kmod-nft-bridge per-client rate limits (nftables on the bridge)

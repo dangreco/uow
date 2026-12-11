@@ -11,11 +11,14 @@ STATE=/etc/unifi-openwrt/state
 UOW_UPDATE=/usr/libexec/uow-update
 
 # The apk feed line for the release channel and the daily auto-update cron
-# line. Runs on every start and reload (a config change reloads, which
+# line, only where the package was installed by apk (it ships its own
+# /lib/apk/packages/unifi-openwrt.list); otherwise (install.sh, opkg) both are
+# removed. Runs on every start and reload (a config change reloads, which
 # restarts), also while the daemon is disabled. Paths are under ${ROOT:-} so
 # the test can run it off-device.
 feed_setup() {
-	local root=${ROOT:-} channel auto_update arch mac last prev h m cron old new list
+	local root=${ROOT:-} channel auto_update arch mac last prev h m cron old new list apk_pkg=0
+	[ -f "$root/lib/apk/packages/unifi-openwrt.list" ] && apk_pkg=1
 	config_load unifi-openwrt
 	config_get channel main channel stable
 	case "$channel" in
@@ -24,10 +27,12 @@ feed_setup() {
 	esac
 	config_get_bool auto_update main auto_update 1
 
+	list=$root/etc/apk/repositories.d/uow.list
 	arch=
 	[ -r "$root/etc/apk/arch" ] && read -r arch < "$root/etc/apk/arch"
-	if [ -n "$arch" ]; then
-		list=$root/etc/apk/repositories.d/uow.list
+	if [ "$apk_pkg" = 0 ]; then
+		rm -f "$list"
+	elif [ -n "$arch" ]; then
 		mkdir -p "${list%/*}"
 		echo "https://dangreco.github.io/uow/$channel/$arch/packages.adb" > "$list"
 	else
@@ -47,7 +52,7 @@ feed_setup() {
 	cron=$root/etc/crontabs/root
 	old=$(cat "$cron" 2>/dev/null)
 	new=$(printf '%s\n' "$old" | grep -vF "$UOW_UPDATE")
-	[ "$auto_update" = 1 ] && command -v apk >/dev/null && new="$new${new:+
+	[ "$auto_update" = 1 ] && [ "$apk_pkg" = 1 ] && new="$new${new:+
 }$m $h * * * $UOW_UPDATE"
 	[ "$new" = "$old" ] && return 0
 	mkdir -p "${cron%/*}"

@@ -17,8 +17,6 @@ config_load() { :; }
 config_get() { eval "$1=\${CFG_$3:-\$4}"; }
 config_get_bool() { eval "$1=\${CFG_$3:-\$4}"; }
 logger() { echo "$*" >> "$tmp/log"; }
-# a stand-in apk: the cron line is only written where apk exists
-apk() { :; }
 cat > "$tmp/cron-init" <<'EOF'
 #!/bin/sh
 echo "$1" >> "${0%/*}/restarts"
@@ -42,7 +40,8 @@ setup() {
 	ROOT=$tmp/root; export ROOT
 	rm -rf "$ROOT"
 	: > "$tmp/log"; : > "$tmp/restarts"
-	mkdir -p "$ROOT/etc/apk" "$ROOT/etc/crontabs" "$ROOT/sys/class/net/br-lan"
+	mkdir -p "$ROOT/etc/apk" "$ROOT/etc/crontabs" "$ROOT/sys/class/net/br-lan" "$ROOT/lib/apk/packages"
+	: > "$ROOT/lib/apk/packages/unifi-openwrt.list"
 	echo aarch64_cortex-a53 > "$ROOT/etc/apk/arch"
 	echo "$mac" > "$ROOT/sys/class/net/br-lan/address"
 	[ "$1" = - ] || printf '%s' "$1" > "$ROOT/etc/crontabs/root"
@@ -114,22 +113,23 @@ expect "no feed line without arch" "$(list)" ""
 expect "missing arch logged once" "$(logs)" 1
 expect "cron line without arch" "$(cron)" "$(want_cron "$mac")"
 
-# no apk (opkg): the uow cron line is removed, others kept, never added
+# not installed by apk (install.sh, opkg): the feed line and the uow cron line
+# are removed, other cron lines kept, nothing is added
 setup '0 1 * * * /usr/bin/backup
 7 7 * * * /usr/libexec/uow-update
 '
+rm "$ROOT/lib/apk/packages/unifi-openwrt.list"
+mkdir -p "$ROOT/etc/apk/repositories.d"
+echo stale > "$ROOT/etc/apk/repositories.d/uow.list"
 CFG_auto_update=1
-mkdir "$tmp/nobin"
-for t in grep cat mkdir; do ln -s "$(command -v $t)" "$tmp/nobin/$t"; done
-save_path=$PATH
-unset -f apk
-# shellcheck disable=SC2123 # a PATH without apk is the point
-PATH=$tmp/nobin
 feed_setup
-PATH=$save_path
-apk() { :; }
-expect "no cron line without apk, others kept" "$(cron)" "0 1 * * * /usr/bin/backup"
+expect "no feed line without the apk package" "$(list)" ""
+[ ! -e "$ROOT/etc/apk/repositories.d/uow.list" ] || bad "uow.list not removed"
+expect "no cron line without the apk package, others kept" "$(cron)" "0 1 * * * /usr/bin/backup"
 expect "crond restarted after removing" "$(restarts)" 1
+feed_setup
+expect "nothing added on rerun" "$(cron)" "0 1 * * * /usr/bin/backup"
+expect "no further restart" "$(restarts)" 1
 
 [ "$fail" = 0 ] && echo "feed_setup: ok"
 exit "$fail"

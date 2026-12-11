@@ -160,6 +160,7 @@ for arch; do
 		--info "description:$desc" \
 		--info "arch:$arch" \
 		--info "license:$(mkvar PKG_LICENSE)" \
+		--info "url:https://github.com/dangreco/uow" \
 		--info "origin:$pkg" \
 		--info "depends:hostapd-utils kmod-nft-bridge kmod-veth iw nftables" \
 		--script "post-install:$work/post-install" \
