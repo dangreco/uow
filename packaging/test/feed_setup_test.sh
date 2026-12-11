@@ -17,9 +17,11 @@ config_load() { :; }
 config_get() { eval "$1=\${CFG_$3:-\$4}"; }
 config_get_bool() { eval "$1=\${CFG_$3:-\$4}"; }
 logger() { echo "$*" >> "$tmp/log"; }
+# a stand-in apk: the cron line is only written where apk exists
+apk() { :; }
 cat > "$tmp/cron-init" <<'EOF'
 #!/bin/sh
-echo "$1" >> "$(dirname "$0")/restarts"
+echo "$1" >> "${0%/*}/restarts"
 EOF
 chmod +x "$tmp/cron-init"
 # shellcheck source=/dev/null
@@ -111,6 +113,23 @@ feed_setup
 expect "no feed line without arch" "$(list)" ""
 expect "missing arch logged once" "$(logs)" 1
 expect "cron line without arch" "$(cron)" "$(want_cron "$mac")"
+
+# no apk (opkg): the uow cron line is removed, others kept, never added
+setup '0 1 * * * /usr/bin/backup
+7 7 * * * /usr/libexec/uow-update
+'
+CFG_auto_update=1
+mkdir "$tmp/nobin"
+for t in grep cat mkdir; do ln -s "$(command -v $t)" "$tmp/nobin/$t"; done
+save_path=$PATH
+unset -f apk
+# shellcheck disable=SC2123 # a PATH without apk is the point
+PATH=$tmp/nobin
+feed_setup
+PATH=$save_path
+apk() { :; }
+expect "no cron line without apk, others kept" "$(cron)" "0 1 * * * /usr/bin/backup"
+expect "crond restarted after removing" "$(restarts)" 1
 
 [ "$fail" = 0 ] && echo "feed_setup: ok"
 exit "$fail"

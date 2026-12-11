@@ -177,7 +177,7 @@ also while the daemon is disabled:
 - `/etc/apk/repositories.d/uow.list` holds the feed line for `option channel`
   (`stable`, `beta` or `nightly`; anything else is logged and treated as `stable`)
   and the AP's arch. Removing the package removes the file.
-- With `option auto_update '1'` (the default) root's crontab has the line
+- With `option auto_update '1'` (the default) and apk installed, root's crontab has the line
   `<minute> <hour> * * * /usr/libexec/uow-update`. The hour is 3 or 4 (the last
   byte of the `br-lan` MAC is even or odd), the minute is the second-to-last byte
   modulo 60, in the AP's time zone. With `'0'` the line is removed. Removing the
@@ -214,8 +214,8 @@ the rollback itself fails, the script logs it and exits with an error; the versi
 left installed is the one `apk info unifi-openwrt` shows.
 
 The script only upgrades: Switching the channel to a slower one does not downgrade
-the AP. It needs `apk`; on opkg systems (installer bundle) set
-`auto_update '0'`.
+the AP. It needs `apk`: On opkg systems (installer bundle) the init script writes
+no cron line, so there are no automatic updates.
 
 ### Downgrade by hand
 

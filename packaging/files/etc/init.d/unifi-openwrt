@@ -47,7 +47,7 @@ feed_setup() {
 	cron=$root/etc/crontabs/root
 	old=$(cat "$cron" 2>/dev/null)
 	new=$(printf '%s\n' "$old" | grep -vF "$UOW_UPDATE")
-	[ "$auto_update" = 1 ] && new="$new${new:+
+	[ "$auto_update" = 1 ] && command -v apk >/dev/null && new="$new${new:+
 }$m $h * * * $UOW_UPDATE"
 	[ "$new" = "$old" ] && return 0
 	mkdir -p "${cron%/*}"

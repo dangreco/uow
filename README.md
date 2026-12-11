@@ -84,10 +84,9 @@ device.
    one from the package feed (and restores it on failure), adds the packages
    listed under [Requirements](#requirements), installs `/usr/bin/uow`,
    `/etc/init.d/unifi-openwrt` and `/etc/config/unifi-openwrt` (an existing
-   config is kept), and prints the closest UniFi models. Automatic updates
-   work through apk only: With opkg run
-   `uci set unifi-openwrt.main.auto_update='0'; uci commit unifi-openwrt`,
-   and update by unpacking a newer bundle and running `install.sh` again.
+   config is kept), and prints the closest UniFi models. There are no
+   automatic updates without apk: To update, unpack a newer bundle and run
+   `install.sh` again.
 3. **Pick a model.** `uow -models` lists all of them; `uow -ap local
    -suggest` ranks them for this AP (same bands, then Wi-Fi generation, then
    streams). `U7PG2` is the only one with measured capability data.
