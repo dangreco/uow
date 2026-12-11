@@ -9,5 +9,6 @@ dist/
 
 # Nix and local tooling
 .pre-commit-config.yaml
-result*
+/result
+/result-*
 .direnv/
