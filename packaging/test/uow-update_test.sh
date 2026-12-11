@@ -88,19 +88,26 @@ version)
 	if [ "$ra" -lt "$rb" ]; then echo "<"; elif [ "$ra" -gt "$rb" ]; then echo ">"; else echo "="; fi
 	exit 0 ;;
 add)
-	if [ "$2" = -u ]; then
-		[ -f "$W/on_add" ] && sh "$W/on_add"
-		[ -f "$W/add_fail" ] && exit 1
-		best=; br=0
-		for v in $(cat "$W/feed"); do
-			r=$(rank "$v")
-			[ "$r" -gt "$br" ] && { best=$v; br=$r; }
-		done
-		echo "$best" > "$W/installed"
-		[ -f "$W/add_partial" ] && exit 1
-	else
-		echo "${2#unifi-openwrt=}" > "$W/installed"
-	fi
+	# add NAME drops a pinned version from the world; add NAME=V installs and pins V
+	case $2 in
+	unifi-openwrt) : > "$W/pin" ;;
+	unifi-openwrt=*) echo "${2#unifi-openwrt=}" > "$W/installed"; echo "${2#unifi-openwrt=}" > "$W/pin" ;;
+	*) exit 1 ;;
+	esac
+	exit 0 ;;
+upgrade)
+	[ "$2" = unifi-openwrt ] || exit 1
+	[ -f "$W/on_add" ] && sh "$W/on_add"
+	[ -f "$W/add_fail" ] && exit 1
+	# like apk: a pinned version is kept, and that is not an error
+	[ -s "$W/pin" ] || [ -f "$W/upgrade_noop" ] && exit 0
+	best=; br=0
+	for v in $(cat "$W/feed"); do
+		r=$(rank "$v")
+		[ "$r" -gt "$br" ] && { best=$v; br=$r; }
+	done
+	echo "$best" > "$W/installed"
+	[ -f "$W/add_partial" ] && exit 1
 	exit 0 ;;
 esac
 exit 1
@@ -114,7 +121,7 @@ setup() {
 	rm -rf "$W"
 	mkdir -p "$ROOT/var/run/uow" "$ROOT/etc/unifi-openwrt"
 	echo 10000 > "$W/now"; echo 0 > "$W/nsleep"
-	: > "$W/sleeps"; : > "$W/log"; : > "$W/apk.log"
+	: > "$W/sleeps"; : > "$W/log"; : > "$W/apk.log"; : > "$W/pin"
 	echo 0.3.1-r1 > "$W/installed"
 	printf '%s\n' 0.3.1-r1 0.4.0-r1 > "$W/feed"
 	echo 100 > "$W/pid"
@@ -128,14 +135,15 @@ run() { ${UOW_TEST_SH:-sh} "$update"; }
 on_sleep() { printf '%s\n' "$2" > "$W/on_sleep_$1"; }
 inform='cat "$W/now" > "$ROOT/var/run/uow/last-inform"'
 # the apk commands that change things
-apk_cmds() { grep -E "^(update|add)" "$W/apk.log"; }
+apk_cmds() { grep -E "^(update|add|upgrade)" "$W/apk.log"; }
 last_log() { tail -n 1 "$W/log"; }
 failed() { cat "$ROOT/etc/unifi-openwrt/update-failed" 2>/dev/null; }
 installed() { cat "$W/installed"; }
 sleeps() { tr '\n' ' ' < "$W/sleeps"; }
 
 upgrade_cmds="update
-add -u unifi-openwrt"
+add unifi-openwrt
+upgrade unifi-openwrt"
 rollback_cmds="$upgrade_cmds
 add unifi-openwrt=0.3.1-r1"
 
@@ -213,10 +221,11 @@ no_inform_before() {
 }
 
 candidate_in_failed_list() {
-	# 0.4.0-r1 was rolled back to 0.3.1-r1; the feed keeps recent versions,
-	# so it still lists the installed one
+	# 0.4.0-r1 was rolled back to 0.3.1-r1, which left 0.3.1-r1 pinned in the
+	# world; the feed keeps recent versions, so it still lists the installed one
 	setup
 	echo 0.4.0-r1 > "$ROOT/etc/unifi-openwrt/update-failed"
+	echo 0.3.1-r1 > "$W/pin"
 	run; rc=$?
 	expect rc "$rc" 0
 	check "failed candidate" "update" "0.4.0-r1" "up to date: installed 0.3.1-r1, feed offers 0.4.0-r1"
@@ -228,6 +237,7 @@ candidate_in_failed_list() {
 	run
 	check "newer than failed" "$upgrade_cmds" "0.4.0-r1" "upgraded 0.3.1-r1 -> 0.5.0-r1"
 	expect "installed, newer" "$(installed)" 0.5.0-r1
+	expect "pin dropped" "$(cat "$W/pin")" ""
 }
 
 installed_newer_than_feed() {
@@ -276,8 +286,19 @@ upgrade_fails() {
 	: > "$W/add_fail"
 	run; rc=$?
 	expect rc "$rc" 1
-	check "add fails" "$upgrade_cmds" "" "apk add -u unifi-openwrt failed (0.3.1-r1 -> 0.4.0-r1)"
+	check "upgrade fails" "$upgrade_cmds" "" "apk upgrade unifi-openwrt failed (0.3.1-r1 -> 0.4.0-r1)"
 	expect installed "$(installed)" 0.3.1-r1
+}
+
+# apk upgrade succeeds but changes nothing: the run must not pass for an upgrade
+upgrade_changes_nothing() {
+	setup
+	: > "$W/upgrade_noop"
+	run; rc=$?
+	expect rc "$rc" 1
+	check "upgrade no-op" "$upgrade_cmds" "" "apk upgrade unifi-openwrt left 0.3.1-r1 installed (feed offers 0.4.0-r1)"
+	expect installed "$(installed)" 0.3.1-r1
+	expect "no watching" "$(sleeps)" ""
 }
 
 # apk exits non-zero after installing the new version (a dependency error)
@@ -336,7 +357,7 @@ for t in newer_available_healthy daemon_respawned daemon_down_after_settle \
 	informed_before_not_after old_daemon_informs_during_install \
 	no_inform_before candidate_in_failed_list \
 	installed_newer_than_feed auto_update_off lock_busy installed_not_in_feed \
-	upgrade_fails upgrade_fails_after_install_healthy \
+	upgrade_fails upgrade_changes_nothing upgrade_fails_after_install_healthy \
 	upgrade_fails_after_install_unhealthy daemon_disabled daemon_down_before \
 	timing_overrides; do
 	"$t"

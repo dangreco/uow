@@ -200,8 +200,12 @@ under the tag `uow-update` (`logread -e uow-update`):
    It also stops if the offered version failed its health check before (see
    below), or if the installed version is no longer in the feed, because the
    rollback needs it (then run `apk add -u unifi-openwrt` once by hand).
-3. Upgrades with `apk add -u unifi-openwrt`. The package's upgrade script restarts
-   a running daemon.
+3. Upgrades with `apk upgrade unifi-openwrt`, which leaves the AP's other
+   packages alone unless the new version needs a newer one. Before that,
+   `apk add unifi-openwrt` drops a version pinned in `/etc/apk/world` (a
+   rollback or `apk add unifi-openwrt=<version>` leaves one). If the installed
+   version is unchanged afterwards, it logs that and exits with an error. The
+   package's upgrade script restarts a running daemon.
 4. Watches the new daemon, when it is enabled and was running before the upgrade
    (otherwise a successful install is enough). It is healthy when its process is
    still the same 60 seconds after the upgrade and 10 minutes after it (it did not
