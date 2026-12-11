@@ -23,7 +23,7 @@ stamp_time() {
 }
 
 auto=$(uci -q get unifi-openwrt.main.auto_update) || auto=1
-case $auto in 0|no|off|false|disabled) exit 0 ;; esac
+case $auto in 0|no|off|false|disabled) log "auto_update is off, nothing to do"; exit 0 ;; esac
 enabled=$(uci -q get unifi-openwrt.main.enabled) || enabled=0
 case $enabled in 1|yes|on|true|enabled) enabled=1 ;; *) enabled=0 ;; esac
 
@@ -32,24 +32,27 @@ exec 9> "$lock"
 flock -n 9 || { log "another update run is in progress"; exit 0; }
 
 apk update || { log "apk update failed"; exit 1; }
-policy=$(apk policy unifi-openwrt) || { log "apk policy unifi-openwrt failed"; exit 1; }
 
-# installed version: the one listed from lib/apk/db/installed; candidate: the
-# highest one listed from any other repository line
-inst=; cand=; ver=
-while IFS= read -r line; do
-	case $line in
-	"    "*)
-		if [ "${line#    }" = lib/apk/db/installed ]; then
-			inst=$ver
-		elif [ -z "$cand" ] || [ "$(apk version -t "$ver" "$cand" < /dev/null)" = ">" ]; then
-			cand=$ver
-		fi ;;
-	"  "*:) ver=${line#  }; ver=${ver%:} ;;
-	esac
-done <<EOF
+# sets inst (the version listed from lib/apk/db/installed) and cand (the
+# highest one listed from any other repository line)
+read_policy() {
+	policy=$(apk policy unifi-openwrt) || { log "apk policy unifi-openwrt failed"; return 1; }
+	inst=; cand=; ver=
+	while IFS= read -r line; do
+		case $line in
+		"    "*)
+			if [ "${line#    }" = lib/apk/db/installed ]; then
+				inst=$ver
+			elif [ -z "$cand" ] || [ "$(apk version -t "$ver" "$cand" < /dev/null)" = ">" ]; then
+				cand=$ver
+			fi ;;
+		"  "*:) ver=${line#  }; ver=${ver%:} ;;
+		esac
+	done <<EOF
 $policy
 EOF
+}
+read_policy || exit 1
 [ -n "$inst" ] || { log "unifi-openwrt is not installed"; exit 1; }
 
 if [ -z "$cand" ] || [ "$(apk version -t "$cand" "$inst")" != ">" ]; then
@@ -78,17 +81,34 @@ start=$(date +%s)
 last=$(stamp_time)
 before=0
 if [ -n "$last" ] && [ $((start - last)) -le 600 ]; then before=1; fi
+pid0=
+[ "$enabled" = 1 ] && pid0=$(pidof /usr/bin/uow)
 
 log "upgrading $inst -> $cand"
-apk add -u unifi-openwrt || { log "apk add -u unifi-openwrt failed ($inst -> $cand)"; exit 1; }
+if ! apk add -u unifi-openwrt; then
+	# apk can fail on a dependency after unifi-openwrt itself was upgraded
+	old=$inst; new=$cand
+	if read_policy && [ -n "$inst" ] && [ "$inst" != "$old" ]; then
+		log "apk add -u unifi-openwrt failed, but $inst is installed: checking it"
+		inst=$old; cand=$new
+	else
+		log "apk add -u unifi-openwrt failed ($old -> $new)"
+		exit 1
+	fi
+fi
 
 # healthy: the daemon is the same process 'settle' seconds after the upgrade
-# and when the watch ends (no respawn), and it informed after the upgrade if it
-# had before. A disabled daemon only needs the install to succeed.
+# and when the watch ends (no respawn), and it informed after that settle
+# point if it had before the upgrade (the old daemon informs while apk runs, so
+# only the time after the settle counts). A disabled daemon, or one that was
+# not running before the upgrade, only needs the install to succeed.
 reason=
-if [ "$enabled" = 1 ]; then
+if [ "$enabled" = 1 ] && [ -z "$pid0" ]; then
+	log "the daemon was not running before the update, judging it by the install only"
+elif [ "$enabled" = 1 ]; then
 	sleep "$settle"
 	pid=$(pidof /usr/bin/uow)
+	since=$(date +%s)
 	[ "$watch" -gt "$settle" ] && sleep $((watch - settle))
 	pid_end=$(pidof /usr/bin/uow)
 	if [ -z "$pid" ]; then
@@ -97,8 +117,8 @@ if [ "$enabled" = 1 ]; then
 		reason="the daemon restarted (pid $pid, then ${pid_end:-none})"
 	elif [ "$before" = 1 ]; then
 		last=$(stamp_time)
-		if [ -z "$last" ] || [ "$last" -le "$start" ]; then
-			reason="no inform since the upgrade, but there was one before it"
+		if [ -z "$last" ] || [ "$last" -le "$since" ]; then
+			reason="no inform after the upgrade settled, but there was one before it"
 		fi
 	fi
 fi

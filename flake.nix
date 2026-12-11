@@ -88,7 +88,7 @@
           cp -r ${./.} src
           chmod -R u+w src
           cd src
-          sh packaging/test/uow-update_test.sh
+          ${pkgs.busybox}/bin/busybox sh packaging/test/uow-update_test.sh
           touch $out
         '';
       });
