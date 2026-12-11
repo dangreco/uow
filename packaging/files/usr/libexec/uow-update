@@ -85,17 +85,25 @@ pid0=
 [ "$enabled" = 1 ] && pid0=$(pidof /usr/bin/uow)
 
 log "upgrading $inst -> $cand"
-if ! apk add -u unifi-openwrt; then
-	# apk can fail on a dependency after unifi-openwrt itself was upgraded
-	old=$inst; new=$cand
-	if read_policy && [ -n "$inst" ] && [ "$inst" != "$old" ]; then
-		log "apk add -u unifi-openwrt failed, but $inst is installed: checking it"
-		inst=$old; cand=$new
+old=$inst; new=$cand
+# Only unifi-openwrt is upgraded, with the dependencies its new version needs
+# (apk add -u would upgrade all of them). apk upgrade keeps a version pinned in
+# /etc/apk/world, as a rollback or a downgrade by hand leaves it, and still
+# succeeds; apk add without a version drops the pin and changes no package.
+apk add unifi-openwrt || { log "apk add unifi-openwrt failed"; exit 1; }
+apk upgrade unifi-openwrt; rc=$?
+# apk can fail on a dependency after unifi-openwrt itself was upgraded
+read_policy || exit 1
+if [ "$inst" = "$old" ]; then
+	if [ "$rc" = 0 ]; then
+		log "apk upgrade unifi-openwrt left $old installed (feed offers $new)"
 	else
-		log "apk add -u unifi-openwrt failed ($old -> $new)"
-		exit 1
+		log "apk upgrade unifi-openwrt failed ($old -> $new)"
 	fi
+	exit 1
 fi
+[ "$rc" = 0 ] || log "apk upgrade unifi-openwrt failed, but $inst is installed: checking it"
+inst=$old; cand=$new
 
 # healthy: the daemon is the same process 'settle' seconds after the upgrade
 # and when the watch ends (no respawn), and it informed after that settle
