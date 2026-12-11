@@ -119,8 +119,6 @@ jobs:
             echo '```'
           } > "$notes"
 
-          # The tag follows the newest build. The release itself is kept (not
-          # deleted): it still holds the files of the older builds.
           rid_of() { gh api "repos/$GITHUB_REPOSITORY/releases/tags/nightly" --jq .id; }
           # Delete every asset of this build's stamp (ids from the asset list).
           drop_stamp() {
@@ -162,7 +160,7 @@ jobs:
             --jq '.[] | .name' > "$RUNNER_TEMP/names"
           stale=$(grep -oE '_p[0-9]{12}' "$RUNNER_TEMP/names" | sort -ru | tail -n +6)
           # shellcheck disable=SC2086 # stamps hold no spaces
-          [ -z "$stale" ] || drop_stamp $stale
+          [ -z "$stale" ] || drop_stamp $stale || echo "::warning::pruning old nightly builds failed"
 
   feed:
     needs: nightly

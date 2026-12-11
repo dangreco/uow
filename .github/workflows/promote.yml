@@ -83,9 +83,13 @@ jobs:
           else
             cutoff=1970-01-01T00:00:00Z
           fi
-          # Commits already carried by the last sync commit (its message lists
-          # the commits it brought in) are left out.
-          sync=$(git log -1 --format=%H -E --grep='^chore: sync main v[0-9.]+ into dev$' "$tag")
+          # The sync commit of the stable that set the cutoff carries the
+          # commits of its window in its message; those are left out here.
+          # Only a stable promoted from a beta has such a sync commit.
+          sync=
+          if [ -n "$stable" ] && git describe --tags --abbrev=0 --match "$stable-beta.*" "$stable" >/dev/null 2>&1; then
+            sync=$(git log -1 --format=%H -F --grep="chore: sync main $stable into dev" "$tag")
+          fi
           exclude=
           [ -z "$sync" ] || exclude=^$sync
           commits=$(for c in $(git rev-list "origin/main..$tag" ${exclude:+"$exclude"}); do

@@ -30,6 +30,8 @@ type OverrideInput struct {
 	NestedOnly bool `json:"nested_only"`
 }
 
+var nestedBlock = regexp.MustCompile(`(?s)BEGIN_NESTED_COMMIT.*?END_NESTED_COMMIT\n?`)
+
 // conventionalHeader matches the first line of a conventional commit.
 var conventionalHeader = regexp.MustCompile(`^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)\n]*\))?!?: `)
 
@@ -57,7 +59,9 @@ func Override(in OverrideInput) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("commit %d date: %w", i, err)
 		}
-		msg := strings.TrimRight(c.Message, "\r\n\t ")
+		// A carrier commit (a sync commit) holds nested blocks of its own;
+		// nesting them again would break the outer block.
+		msg := strings.TrimRight(nestedBlock.ReplaceAllString(c.Message, ""), "\r\n\t ")
 		if t.Before(cutoff) && conventionalHeader.MatchString(msg) {
 			older = append(older, dated{msg, t})
 		}

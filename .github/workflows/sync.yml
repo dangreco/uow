@@ -71,6 +71,10 @@ jobs:
             gh pr merge "$existing" --repo "$REPO" --auto --merge
             exit 0
           fi
+          if git merge-base --is-ancestor "refs/tags/$tag" origin/dev; then
+            echo "dev already contains $tag"
+            exit 0
+          fi
           if gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
             die "branch $branch exists without an open PR; delete it and run again"
           fi

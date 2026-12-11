@@ -28,7 +28,7 @@ jobs:
     if: >-
       github.event_name == 'pull_request'
       && !startsWith(github.head_ref, 'release-please--')
-      && !startsWith(github.head_ref, 'release/')
+      && !startsWith(github.head_ref, 'release/v')
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read

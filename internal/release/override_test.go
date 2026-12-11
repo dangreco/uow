@@ -168,3 +168,25 @@ func TestOverrideNestedOnly(t *testing.T) {
 		t.Errorf("Override with nothing older = %q, %v; want nothing", got, err)
 	}
 }
+
+// A carrier commit's own nested blocks are dropped; its header is nested.
+func TestOverrideStripsNestedBlocks(t *testing.T) {
+	carrier := "chore: sync main v0.5.0 into dev\n\n" + nested("fix(a): inner") + nested("feat(b): inner two")
+	for _, only := range []bool{false, true} {
+		got, err := Override(OverrideInput{
+			Cutoff:     at(12),
+			Commits:    []OverrideCommit{{Message: carrier, Date: at(1)}},
+			NestedOnly: only,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := nested("chore: sync main v0.5.0 into dev")
+		if !only {
+			want = "BEGIN_COMMIT_OVERRIDE\n" + want + "END_COMMIT_OVERRIDE\n"
+		}
+		if got != want {
+			t.Errorf("nestedOnly=%v: Override =\n%q\nwant\n%q", only, got, want)
+		}
+	}
+}
