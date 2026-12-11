@@ -68,7 +68,7 @@ find_apk() {
 		"$a" mkpkg 2>&1 | grep -q "not an apk command" && continue
 		echo "$a"; return
 	done
-	die "no apk-tools v3 with mkpkg found; use `nix develop`, run tools/mkapk.sh --get-apk, or set APK="
+	die "no apk-tools v3 with mkpkg found; use nix develop, run tools/mkapk.sh --get-apk, or set APK="
 }
 
 # OpenWrt arch -> Go binary from tools/build.sh (empty: not supported)

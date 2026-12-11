@@ -9,6 +9,8 @@ agent tends to get wrong.
 
 - Work in `nix develop` (Go, apk-tools 3, commitizen, shellcheck and the git hooks;
   `nix flake check` runs the CI checks). Without Nix, run the checks by hand.
+  The git hooks are shared by all worktrees; run `nix develop` (or `direnv allow`)
+  once in each worktree to activate them there.
 - Run `gofmt -l .`, `go vet ./...` and `go test ./...`. All three must be clean.
   Shell scripts you touch must pass `shellcheck`.
 - Keep the change to the one topic you were asked for. No drive-by refactors,

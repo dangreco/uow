@@ -81,7 +81,16 @@
 
       devShells = forAllSystems (system: pkgs: {
         default = pkgs.mkShell {
-          inherit (hooksFor { } system pkgs) shellHook;
+          # The hooks live in the git dir shared by all worktrees, but the config
+          # symlink is per worktree: reinstall the shims so a worktree that has not
+          # entered the shell skips the hooks instead of failing.
+          shellHook = let hooks = hooksFor { } system pkgs; in ''
+            ${hooks.shellHook}
+            for stage in pre-commit commit-msg pre-push; do
+              ${pkgs.lib.getExe hooks.config.package} install --force --allow-missing-config \
+                -c .pre-commit-config.yaml -t "$stage" >/dev/null
+            done
+          '';
           packages = (hooksFor { } system pkgs).enabledPackages ++ (with pkgs; [
             go
             gopls

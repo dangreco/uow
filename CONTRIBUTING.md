@@ -13,6 +13,10 @@ check before a push. With direnv, `.envrc` does it for you. `nix flake check` ru
 the same checks as CI. Without Nix, install Go and shellcheck yourself and follow
 the same rules by hand.
 
+The hooks are shared by all worktrees of the repository; run `nix develop` (or
+`direnv allow`) once in each worktree to activate them there. A worktree that has not
+done so skips the hooks.
+
 ## Branches
 
 ```
