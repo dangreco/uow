@@ -88,6 +88,9 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
 	if err != nil {
 		return Catalog{}, nil, err
 	}
+	if len(names) == 0 {
+		return Catalog{}, nil, fmt.Errorf("no personas in %s", personasDir)
+	}
 	for _, name := range names {
 		file := path.Join(personasDir, name)
 		p, err := loadPersona(builtin, file, sets)
@@ -102,7 +105,7 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
 	var applied []string
 	if overrides != nil {
 		names, err := yamlFiles(overrides, ".")
-		if err != nil {
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return Catalog{}, nil, err
 		}
 		for _, name := range names {
@@ -117,19 +120,16 @@ func LoadCatalog(builtin, overrides fs.FS) (Catalog, []string, error) {
 	return newCatalog(byCode), applied, nil
 }
 
-// yamlFiles lists the *.yaml files directly in dir, sorted by name. A
-// missing dir has none.
+// yamlFiles lists the *.yaml files directly in dir, sorted by name, leaving
+// out directories and hidden files (editor and package-manager leftovers).
 func yamlFiles(fsys fs.FS, dir string) ([]string, error) {
 	entries, err := fs.ReadDir(fsys, dir)
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil, nil
-		}
 		return nil, err
 	}
 	var names []string
 	for _, e := range entries {
-		if !e.IsDir() && path.Ext(e.Name()) == ".yaml" {
+		if !e.IsDir() && !strings.HasPrefix(e.Name(), ".") && path.Ext(e.Name()) == ".yaml" {
 			names = append(names, e.Name())
 		}
 	}
@@ -263,7 +263,8 @@ func buildCaps(name string, cf capsFile) (Caps, error) {
 	return c, nil
 }
 
-// decodeFile reads one YAML document into T, rejecting unknown keys.
+// decodeFile reads the one YAML document of a file into T, rejecting unknown
+// keys and further documents (an empty trailing one is fine).
 func decodeFile[T any](fsys fs.FS, file string) (T, error) {
 	var v T
 	f, err := fsys.Open(file)
@@ -278,6 +279,14 @@ func decodeFile[T any](fsys fs.FS, file string) (T, error) {
 			err = &lineError{1, "empty file"}
 		}
 		return v, fileError(file, err)
+	}
+	var extra yaml.Node
+	switch err := dec.Decode(&extra); {
+	case errors.Is(err, io.EOF):
+	case err != nil:
+		return v, fileError(file, err)
+	case len(extra.Content) != 1 || extra.Content[0].Tag != "!!null":
+		return v, fileError(file, &lineError{extra.Line, "one persona per file"})
 	}
 	return v, nil
 }

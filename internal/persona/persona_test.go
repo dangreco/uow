@@ -4,6 +4,7 @@ package persona
 
 import (
 	"fmt"
+	"io/fs"
 	"reflect"
 	"slices"
 	"strings"
@@ -92,14 +93,16 @@ func TestBuiltinMatchesModels(t *testing.T) {
 	}
 }
 
-var suggestAPs = []AP{
-	{Bands: []radio.Band{radio.Band2G, radio.Band5G}, NSS: 2, Gen: 5},
-	{Bands: []radio.Band{radio.Band2G, radio.Band5G}, NSS: 4, Gen: 6},
-	{Bands: []radio.Band{radio.Band2G, radio.Band5G, radio.Band6G}, NSS: 2, Gen: 6},
-	{Bands: []radio.Band{radio.Band2G}, NSS: 1, Gen: 4},
+func suggestAPs() []AP {
+	return []AP{
+		{Bands: []radio.Band{radio.Band2G, radio.Band5G}, NSS: 2, Gen: 5},
+		{Bands: []radio.Band{radio.Band2G, radio.Band5G}, NSS: 4, Gen: 6},
+		{Bands: []radio.Band{radio.Band2G, radio.Band5G, radio.Band6G}, NSS: 2, Gen: 6},
+		{Bands: []radio.Band{radio.Band2G}, NSS: 1, Gen: 4},
+	}
 }
 
-func (ap AP) String() string {
+func apLabel(ap AP) string {
 	var b []string
 	for _, x := range ap.Bands {
 		b = append(b, x.String())
@@ -109,7 +112,7 @@ func (ap AP) String() string {
 
 func TestSuggestMatchesModels(t *testing.T) {
 	c := builtinCatalog(t)
-	for _, ap := range suggestAPs {
+	for _, ap := range suggestAPs() {
 		var old []string
 		for _, b := range ap.Bands {
 			old = append(old, b.UniFi())
@@ -122,7 +125,7 @@ func TestSuggestMatchesModels(t *testing.T) {
 			got = append(got, p.Code)
 		}
 		if !slices.Equal(got, want) {
-			t.Errorf("%v:\n got %v\nwant %v", ap, got, want)
+			t.Errorf("%s:\n got %v\nwant %v", apLabel(ap), got, want)
 		}
 	}
 }
@@ -131,8 +134,8 @@ func TestSuggestMatchesModels(t *testing.T) {
 func TestGoldenSuggest(t *testing.T) {
 	c := builtinCatalog(t)
 	var b strings.Builder
-	for _, ap := range suggestAPs {
-		b.WriteString("# " + ap.String() + "\n")
+	for _, ap := range suggestAPs() {
+		b.WriteString("# " + apLabel(ap) + "\n")
 		for _, p := range c.Suggest(ap) {
 			b.WriteString(p.Code + "\n")
 		}
@@ -191,7 +194,7 @@ func TestLoadErrors(t *testing.T) {
 		"missing code":   {"display: X\nfirmware: 1.0\nnaming: qualcomm\ncaps: base\nradios:\n  - {band: 2g}\n", "x.yaml:1: missing code"},
 		"empty radios":   {head + "naming: qualcomm\ncaps: base\nradios: []\n", "x.yaml:6"},
 		"bad band":       {head + "naming: qualcomm\ncaps: base\nradios:\n  - {band: 11a}\n", `x.yaml:7`},
-		"invalid yaml":   {head + "naming: [qualcomm\n", "x.yaml:"},
+		"invalid yaml":   {head + "naming: [qualcomm\n", "x.yaml:3:"},
 		"inline caps":    {head + "naming: qualcomm\ncaps:\n  fw_caps: 1\n  colour: red\nradios:\n  - {band: 2g}\n", "x.yaml:7"},
 		"radio key":      {head + "naming: qualcomm\ncaps: base\nradios:\n  - {band: 2g, colour: 1}\n", "x.yaml:7"},
 	} {
@@ -230,7 +233,7 @@ func TestInlineCaps(t *testing.T) {
 func TestOverridesIgnoreOtherFiles(t *testing.T) {
 	want := builtinCatalog(t).All()
 	for name, overrides := range map[string]fstest.MapFS{
-		"other files": overrideFS(map[string]string{"README": "x", "ual6.yaml.apk-new": "junk: [", "sub/x.yaml": "junk: ["}),
+		"other files": overrideFS(map[string]string{"README": "x", "ual6.yaml.apk-new": "junk: [", ".#ual6.yaml": "junk: [", "sub/x.yaml": "junk: ["}),
 		"empty":       {},
 	} {
 		c, applied, err := LoadCatalog(Builtin, overrides)
@@ -245,3 +248,35 @@ func TestLookupCaseInsensitive(t *testing.T) {
 		t.Fatalf("Lookup(u7pg2) = %+v, %v", p, ok)
 	}
 }
+
+func TestMultipleDocuments(t *testing.T) {
+	two := personaYAML("X1", "A") + "---\n" + personaYAML("X2", "B")
+	_, _, err := LoadCatalog(Builtin, overrideFS(map[string]string{"x.yaml": strings.ReplaceAll(two, "caps: base", "caps: base-ac-pro")}))
+	if err == nil || !strings.Contains(err.Error(), "x.yaml:8: one persona per file") {
+		t.Fatalf("err = %v", err)
+	}
+	// a trailing empty document is fine
+	if _, _, err := LoadCatalog(mapFS(map[string]string{"x.yaml": personaYAML("X1", "A") + "---\n"}), nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBuiltinNeedsData(t *testing.T) {
+	noCaps := mapFS(map[string]string{"x.yaml": personaYAML("X1", "A")})
+	delete(noCaps, "data/caps/base.yaml")
+	for name, fsys := range map[string]fstest.MapFS{"no caps dir": noCaps, "no personas dir": mapFS(nil), "empty": {}} {
+		if _, _, err := LoadCatalog(fsys, nil); err == nil {
+			t.Errorf("%s: loaded", name)
+		}
+	}
+}
+
+func TestMissingOverridesDirIsFine(t *testing.T) {
+	if _, applied, err := LoadCatalog(Builtin, missingFS{}); err != nil || len(applied) != 0 {
+		t.Fatalf("applied %v, err %v", applied, err)
+	}
+}
+
+type missingFS struct{}
+
+func (missingFS) Open(string) (fs.File, error) { return nil, fs.ErrNotExist }

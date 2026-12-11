@@ -55,9 +55,15 @@ def render(m):
 
 def write_personas(models, out=OUT):
     os.makedirs(out, exist_ok=True)
+    written = set()
     for m in models:
-        with open(os.path.join(out, m["model"].lower() + ".yaml"), "w") as f:
+        name = m["model"].lower() + ".yaml"
+        with open(os.path.join(out, name), "w") as f:
             f.write(render(m))
+        written.add(name)
+    for name in os.listdir(out):  # models upstream dropped
+        if name.endswith(".yaml") and name not in written:
+            os.remove(os.path.join(out, name))
 
 
 def main(src):
