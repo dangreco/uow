@@ -1,0 +1,10 @@
+code: UAPA698
+display: UAPA698
+firmware: 8.6.11.18870
+gen: 0
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 22}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 29}
+  - {band: 6g, nss: 2, min_tx: 5, max_tx: 29}

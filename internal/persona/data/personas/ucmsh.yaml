@@ -1,0 +1,9 @@
+code: UCMSH
+display: UniFi AP-MeshXG
+firmware: 8.6.11.18870
+gen: 5
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 25}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}

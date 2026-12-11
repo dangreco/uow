@@ -1,0 +1,9 @@
+code: UDMB
+display: UDM Beacon
+firmware: 6.7.54.15663
+gen: 7
+naming: mediatek
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 20}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}

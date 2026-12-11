@@ -1,0 +1,8 @@
+measured_on: U7PG2
+fw_caps: 3892247871
+fw2_caps: 1208549376
+wifi_caps: 559857373
+wifi_caps2: 48
+radios:
+  2g: {ieee_modes: 10, radio_caps: 16420, radio_caps2: 27, is_11ac: false, has_dfs: false, has_fcc_dfs: false, min_tx: 6, max_tx: 22, nss: 3}
+  5g: {ieee_modes: 21, radio_caps: 50479140, radio_caps2: 27, is_11ac: true, has_dfs: true, has_fcc_dfs: true, min_tx: 6, max_tx: 22, nss: 3}

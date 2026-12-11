@@ -1,0 +1,8 @@
+code: U2L48
+display: U2L48
+firmware: 8.6.11.18870
+gen: 4
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 29}

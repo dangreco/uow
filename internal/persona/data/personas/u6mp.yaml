@@ -1,0 +1,9 @@
+code: U6MP
+display: U6-Mesh-Pro
+firmware: 7.0.103.16014
+gen: 6
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 22}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 26}

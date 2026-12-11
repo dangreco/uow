@@ -14,7 +14,8 @@ agent tends to get wrong.
 - Run `gofmt -l .`, `go vet ./...` and `go test ./...`. All three must be clean.
   Shell scripts you touch must pass `shellcheck`.
 - Keep the change to the one topic you were asked for. No drive-by refactors,
-  no reformatting of lines you did not change, no new dependencies.
+  no reformatting of lines you did not change, no new dependencies (except
+  `go.yaml.in/yaml/v3` for data files).
 - Branch from `dev` (from `main` only for a `hotfix/*`) and rebase on it. Do not
   merge `dev` or `main` into the branch.
 - Name the branch `<type>/<description>`, lowercase with hyphens, for example

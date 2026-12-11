@@ -1,0 +1,8 @@
+code: BZ2
+display: UniFi AP
+firmware: 4.3.28.11361
+gen: 4
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 23}

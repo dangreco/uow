@@ -1,0 +1,8 @@
+code: UXBSDM
+display: UniFi AP-BlackBaseStationXG
+firmware: 6.8.2.15592
+gen: 5
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}

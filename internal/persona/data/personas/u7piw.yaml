@@ -1,0 +1,10 @@
+code: U7PIW
+display: U7-Pro-Wall
+firmware: 8.6.11.18870
+gen: 7
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 22}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 26}
+  - {band: 6g, nss: 2, min_tx: 5, max_tx: 26}

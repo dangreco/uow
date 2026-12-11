@@ -51,7 +51,7 @@
           pname = "uow";
           version = "dev";
           src = ./.;
-          vendorHash = "sha256-QRkNiaX+C0MKkhJxxfEhkmTSRvw2qn0IqBTDFwKdeo8=";
+          vendorHash = "sha256-TyR54WBCgwIJ/Iqb56NOWeCyr6b1K8CsJl3xXtIc+qM=";
           env.CGO_ENABLED = "0";
           subPackages = [ "cmd/uow" ];
           ldflags = [ "-s" "-w" "-X main.version=dev" ];

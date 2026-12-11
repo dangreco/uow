@@ -1,0 +1,9 @@
+code: UALRPL6
+display: U6 LR+
+firmware: 6.7.54.15663
+gen: 6
+naming: mediatek
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 20}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 25}

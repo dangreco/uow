@@ -1,0 +1,10 @@
+code: UAPA6BC
+display: UAPA6BC
+firmware: 8.6.11.18870
+gen: 0
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 30}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 23}
+  - {band: 6g, nss: 2, min_tx: 5, max_tx: 30}

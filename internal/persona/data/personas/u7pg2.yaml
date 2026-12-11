@@ -1,0 +1,9 @@
+code: U7PG2
+display: UniFi AP-AC-Pro
+firmware: 6.8.2.15592
+gen: 5
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 3, min_tx: 5, max_tx: 22}
+  - {band: 5g, nss: 3, min_tx: 5, max_tx: 23}

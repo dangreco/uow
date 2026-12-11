@@ -1,0 +1,8 @@
+code: U5O
+display: UniFi AP-Outdoor 5G
+firmware: 4.3.28.11361
+gen: 4
+naming: qualcomm
+caps: base-ac-pro
+radios:
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 27}

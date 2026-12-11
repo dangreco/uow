@@ -1,0 +1,11 @@
+code: U6ENTIW
+display: U6-Enterprise-IW
+firmware: 6.8.2.15592
+gen: 6
+naming: qualcomm
+rear_uplink_port: 5
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 22}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 26}
+  - {band: 6g, nss: 2, min_tx: 5, max_tx: 26}

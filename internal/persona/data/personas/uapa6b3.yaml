@@ -1,0 +1,9 @@
+code: UAPA6B3
+display: UAPA6B3
+firmware: 8.0.74.16817
+gen: 0
+naming: mediatek
+caps: base-ac-pro
+radios:
+  - {band: 2g, nss: 2, min_tx: 5, max_tx: 29}
+  - {band: 5g, nss: 2, min_tx: 5, max_tx: 23}
