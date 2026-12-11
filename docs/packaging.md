@@ -123,11 +123,15 @@ wget -O /etc/apk/keys/uow.pem https://dangreco.github.io/uow/keys/uow.pem
 mkdir -p /etc/apk/repositories.d
 echo "https://dangreco.github.io/uow/beta/$(cat /etc/apk/arch)/packages.adb" > /etc/apk/repositories.d/uow.list
 apk update && apk add unifi-openwrt
+uci set unifi-openwrt.main.channel='beta'   # the package would otherwise rewrite the line to stable
+uci commit unifi-openwrt && /etc/init.d/unifi-openwrt restart
 ```
 
 Each channel keeps the last 5 versions, so an AP can still reinstall the version it
 had after newer ones appeared. A release that has no `unifi-openwrt` apk attached
-is left out of the feed with a warning.
+is left out of the feed with a warning. A channel without a release (`stable`, until
+the first stable release) still has a signed, empty index for every arch, so
+`apk update` works on it; it just offers nothing. Until then an AP follows `beta`.
 
 #### Signing
 
@@ -172,12 +176,14 @@ Apk versions are the release version with `-beta.N` written `_betaN`, a revision
 
 The package's init script (`/etc/init.d/unifi-openwrt`) keeps two things in line
 with `/etc/config/unifi-openwrt` every time the service starts or is reloaded,
-also while the daemon is disabled:
+also while the daemon is disabled, and only when the package was installed by apk
+(the package ships `/lib/apk/packages/unifi-openwrt.list`; an install by
+`install.sh` has none, and the init script then removes both items below):
 
 - `/etc/apk/repositories.d/uow.list` holds the feed line for `option channel`
   (`stable`, `beta` or `nightly`; anything else is logged and treated as `stable`)
   and the AP's arch. Removing the package removes the file.
-- With `option auto_update '1'` (the default) and apk installed, root's crontab has the line
+- With `option auto_update '1'` (the default), root's crontab has the line
   `<minute> <hour> * * * /usr/libexec/uow-update`. The hour is 3 or 4 (the last
   byte of the `br-lan` MAC is even or odd), the minute is the second-to-last byte
   modulo 60, in the AP's time zone. With `'0'` the line is removed. Removing the
@@ -223,8 +229,14 @@ Reinstall any version the channel still lists (`apk policy unifi-openwrt` shows
 them):
 
 ```sh
+apk update
 apk add unifi-openwrt=<version>     # for example 0.4.0_beta1-r1
 ```
+
+This is also the way back after switching `channel` to a slower one: Automatic
+updates wait until the installed version is one the channel lists (the rollback
+needs it), so install a version the new channel offers once (or
+`apk add -u unifi-openwrt` if it offers a newer one).
 
 The next daily update upgrades it again as soon as the channel offers something
 newer, so set `uci set unifi-openwrt.main.auto_update='0'` (then `uci commit

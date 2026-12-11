@@ -57,10 +57,11 @@ device.
    apk update && apk add unifi-openwrt
    ```
 
-   The package keeps the feed line for the channel set in
-   `/etc/config/unifi-openwrt` and updates itself daily; both are described
-   below. Then go to step 3. The package does not swap a basic `wpad` for the
-   full one: It prints the command if you have the basic one.
+   The package then keeps the feed line itself, for the channel set in
+   `/etc/config/unifi-openwrt` (step 4 sets `beta`, the same as the line
+   above), and updates itself daily; both are described below. Then go to
+   step 3. The package does not swap a basic `wpad` for the full one: It
+   prints the command if you have the basic one.
 
    **Or** download `unifi-openwrt_<version>_<arch>.apk` (`cat /etc/apk/arch`
    names your arch) from the [releases](https://github.com/dangreco/uow/releases),
@@ -96,6 +97,7 @@ device.
    uci set unifi-openwrt.main.model='U7PG2'
    uci set unifi-openwrt.main.inform_url='http://<controller IP>:8080/inform'
    uci set unifi-openwrt.main.apply='0'     # log-only at first (see Safety)
+   uci set unifi-openwrt.main.channel='beta'  # stable has no release yet (see Channels)
    uci set unifi-openwrt.main.enabled='1'
    uci commit unifi-openwrt
    /etc/init.d/unifi-openwrt enable
@@ -155,10 +157,15 @@ uci commit unifi-openwrt
 apk update && apk add -u unifi-openwrt       # update now, by hand
 ```
 
-An update restarts the daemon; the AP stays adopted. Switching to a slower
-channel does not downgrade: The AP keeps its version until that channel
-passes it. To go back to an older version, see
-[docs/packaging.md](docs/packaging.md#downgrade-by-hand).
+An update restarts the daemon; the AP stays adopted. After the first stable
+release, `channel` can go back to `stable`. Switching to a slower channel
+does not downgrade by itself, and automatic updates then wait until the
+installed version is one the new channel lists: Run
+`apk update && apk add -u unifi-openwrt` once if the channel offers a newer
+version, or `apk add unifi-openwrt=<version>` for one it offers
+(`apk policy unifi-openwrt` lists them, see
+[docs/packaging.md](docs/packaging.md#downgrade-by-hand)). Automatic updates
+resume after that.
 
 ## Tested devices
 
@@ -318,10 +325,10 @@ part of this repository.
 
 ## Building from source
 
-Go 1.26 or later. To build just the daemon for an AP without cloning, for example an ARMv7 one:
+Go 1.26 or later. To build just the daemon for an AP without cloning, for example an ARMv7 one (`@dev` until the first stable release, then `@latest`):
 
 ```sh
-GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go install github.com/dangreco/uow/cmd/uow@latest
+GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 go install github.com/dangreco/uow/cmd/uow@dev
 # the binary lands in $(go env GOPATH)/bin/linux_arm/uow
 ```
 
