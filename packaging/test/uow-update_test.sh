@@ -76,21 +76,16 @@ update)
 	exit 0 ;;
 policy)
 	echo "unifi-openwrt policy:"
+	# like apk 3: one block per source, the installed one lists lib/apk/db/installed
+	echo "  $inst:"; echo "    lib/apk/db/installed"
 	for v in $(cat "$W/feed"); do
 		echo "  $v:"
 		echo "    https://example.org/uow/beta/aarch64_cortex-a53/packages.adb"
-		[ "$v" = "$inst" ] && echo "    lib/apk/db/installed"
 	done
-	grep -qx "$inst" "$W/feed" || { echo "  $inst:"; echo "    lib/apk/db/installed"; }
 	exit 0 ;;
 version)
 	ra=$(rank "$3"); rb=$(rank "$4")
 	if [ "$ra" -lt "$rb" ]; then echo "<"; elif [ "$ra" -gt "$rb" ]; then echo ">"; else echo "="; fi
-	exit 0 ;;
-fetch)
-	v=${4#unifi-openwrt=}
-	grep -qx "$v" "$W/feed" || exit 1
-	: > "$3/unifi-openwrt-$v.apk"
 	exit 0 ;;
 add)
 	if [ "$2" = -u ]; then
@@ -104,8 +99,7 @@ add)
 		echo "$best" > "$W/installed"
 		[ -f "$W/add_partial" ] && exit 1
 	else
-		f=${3##*/unifi-openwrt-}
-		echo "${f%.apk}" > "$W/installed"
+		echo "${2#unifi-openwrt=}" > "$W/installed"
 	fi
 	exit 0 ;;
 esac
@@ -133,23 +127,22 @@ run() { ${UOW_TEST_SH:-sh} "$update"; }
 # on_sleep N CMDS: run CMDS (sh) right after the Nth sleep returns
 on_sleep() { printf '%s\n' "$2" > "$W/on_sleep_$1"; }
 inform='cat "$W/now" > "$ROOT/var/run/uow/last-inform"'
-# the apk commands that change or fetch things, with the temp dir masked
-apk_cmds() { grep -E '^(update|fetch|add)' "$W/apk.log" | sed "s#$ROOT/tmp/uow-update\.[A-Za-z0-9]*#TMP#g"; }
+# the apk commands that change things
+apk_cmds() { grep -E "^(update|add)" "$W/apk.log"; }
 last_log() { tail -n 1 "$W/log"; }
 failed() { cat "$ROOT/etc/unifi-openwrt/update-failed" 2>/dev/null; }
 installed() { cat "$W/installed"; }
 sleeps() { tr '\n' ' ' < "$W/sleeps"; }
-tmp_left() { find "$ROOT/tmp" -mindepth 1 2>/dev/null | tr '\n' ' '; }
 
 upgrade_cmds="update
-fetch -o TMP unifi-openwrt=0.3.1-r1
 add -u unifi-openwrt"
 rollback_cmds="$upgrade_cmds
-add --allow-untrusted TMP/unifi-openwrt-0.3.1-r1.apk"
+add unifi-openwrt=0.3.1-r1"
 
 # check LABEL APK-COMMANDS FAILED-LIST OUTCOME: the three things every scenario asserts
 check() {
 	expect "$1: apk commands" "$(apk_cmds)" "$2"
+	expect "$1: apk fetch calls" "$(grep -c "^fetch" "$W/apk.log")" 0
 	expect "$1: failed list" "$(failed)" "$3"
 	expect "$1: outcome" "$(last_log)" "-t uow-update $4"
 }
@@ -166,7 +159,6 @@ newer_available_healthy() {
 	check healthy "$upgrade_cmds" "" "$up_ok"
 	expect installed "$(installed)" 0.4.0-r1
 	expect "watch time" "$(sleeps)" "60 540 "
-	expect "temp dir removed" "$(tmp_left)" ""
 }
 
 daemon_respawned() {
@@ -177,7 +169,6 @@ $inform"
 	expect rc "$rc" 0
 	check respawned "$rollback_cmds" "0.4.0-r1" "$rolled"
 	expect installed "$(installed)" 0.3.1-r1
-	expect "temp dir removed" "$(tmp_left)" ""
 }
 
 daemon_down_after_settle() {
@@ -276,10 +267,8 @@ installed_not_in_feed() {
 	echo 0.4.0-r1 > "$W/feed"
 	run; rc=$?
 	expect rc "$rc" 0
-	check "not in feed" "update
-fetch -o TMP unifi-openwrt=0.3.0-r1" "" "installed version 0.3.0-r1 is not in the feed: upgrade by hand once (apk add -u unifi-openwrt)"
+	check "not in feed" "update" "" "installed version 0.3.0-r1 is not in the feed: upgrade by hand once (apk add -u unifi-openwrt)"
 	expect installed "$(installed)" 0.3.0-r1
-	expect "temp dir removed" "$(tmp_left)" ""
 }
 
 upgrade_fails() {
@@ -289,7 +278,6 @@ upgrade_fails() {
 	expect rc "$rc" 1
 	check "add fails" "$upgrade_cmds" "" "apk add -u unifi-openwrt failed (0.3.1-r1 -> 0.4.0-r1)"
 	expect installed "$(installed)" 0.3.1-r1
-	expect "temp dir removed" "$(tmp_left)" ""
 }
 
 # apk exits non-zero after installing the new version (a dependency error)

@@ -10,7 +10,6 @@ failed=$root/etc/unifi-openwrt/update-failed
 lock=$root/var/lock/uow-update
 settle=${UOW_UPDATE_SETTLE:-60}
 watch=${UOW_UPDATE_WAIT:-600}
-tmpdir=
 
 log() { logger -t uow-update "$*"; }
 
@@ -33,18 +32,22 @@ flock -n 9 || { log "another update run is in progress"; exit 0; }
 
 apk update || { log "apk update failed"; exit 1; }
 
-# sets inst (the version listed from lib/apk/db/installed) and cand (the
-# highest one listed from any other repository line)
+# sets inst (the version listed from lib/apk/db/installed), cand (the highest
+# one listed from any other repository line) and feed (every version a
+# repository line lists, space separated). apk prints a version once per source.
 read_policy() {
 	policy=$(apk policy unifi-openwrt) || { log "apk policy unifi-openwrt failed"; return 1; }
-	inst=; cand=; ver=
+	inst=; cand=; feed=" "; ver=
 	while IFS= read -r line; do
 		case $line in
 		"    "*)
 			if [ "${line#    }" = lib/apk/db/installed ]; then
 				inst=$ver
-			elif [ -z "$cand" ] || [ "$(apk version -t "$ver" "$cand" < /dev/null)" = ">" ]; then
-				cand=$ver
+			else
+				feed="$feed$ver "
+				if [ -z "$cand" ] || [ "$(apk version -t "$ver" "$cand" < /dev/null)" = ">" ]; then
+					cand=$ver
+				fi
 			fi ;;
 		"  "*:) ver=${line#  }; ver=${ver%:} ;;
 		esac
@@ -65,17 +68,14 @@ if grep -qxF "$cand" "$failed" 2>/dev/null; then
 	exit 0
 fi
 
-# the file to roll back to; fetching it also proves the installed version is in
-# the (signed) feed
-mkdir -p "$root/tmp"
-tmpdir=$(mktemp -d "$root/tmp/uow-update.XXXXXX") || { log "cannot create a temp dir"; exit 1; }
-trap 'rm -rf "$tmpdir"' EXIT
-trap 'exit 1' HUP INT TERM
-prev=$tmpdir/unifi-openwrt-$inst.apk
-if ! apk fetch -o "$tmpdir" "unifi-openwrt=$inst" || [ ! -f "$prev" ]; then
+# the rollback installs the installed version from the (signed) feed, so the
+# feed must still carry it
+case "$feed" in
+*" $inst "*) ;;
+*)
 	log "installed version $inst is not in the feed: upgrade by hand once (apk add -u unifi-openwrt)"
-	exit 0
-fi
+	exit 0 ;;
+esac
 
 start=$(date +%s)
 last=$(stamp_time)
@@ -131,9 +131,9 @@ fi
 log "$cand is unhealthy: $reason"
 mkdir -p "${failed%/*}"
 echo "$cand" >> "$failed"
-if apk add --allow-untrusted "$prev"; then
+if apk add "unifi-openwrt=$inst"; then
 	log "rolled back $cand -> $inst"
 	exit 0
 fi
-log "rollback to $inst failed (apk add $prev)"
+log "rollback to $inst failed (apk add unifi-openwrt=$inst)"
 exit 1
