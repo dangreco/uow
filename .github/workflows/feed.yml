@@ -1,0 +1,11 @@
+name: feed
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "feed is not implemented yet"

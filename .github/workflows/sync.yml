@@ -1,0 +1,11 @@
+name: sync
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "sync is not implemented yet"

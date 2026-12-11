@@ -1,0 +1,77 @@
+name: Build release assets
+description: >-
+  Build the uow binaries, the OpenWrt apk packages and the installer bundle for
+  one release version inside the Nix dev shell, and write SHA256SUMS. The caller
+  checks out the commit to build first. Everything lands in dist/release/.
+inputs:
+  semver:
+    description: Release version as SemVer, without a leading v (0.4.0-beta.1, 0.5.0).
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: DeterminateSystems/nix-installer-action@v23
+
+    - uses: nix-community/cache-nix-action@v7
+      with:
+        primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+        restore-prefixes-first-match: nix-${{ runner.os }}-
+        gc-max-store-size-linux: 4G
+
+    - name: Go cache locations
+      shell: bash
+      run: |
+        {
+          echo "GOCACHE=$HOME/.cache/go-build"
+          echo "GOMODCACHE=$HOME/go/pkg/mod"
+        } >> "$GITHUB_ENV"
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ${{ env.GOCACHE }}
+          ${{ env.GOMODCACHE }}
+        key: go-${{ runner.os }}-${{ hashFiles('go.sum') }}
+        restore-keys: go-${{ runner.os }}-
+
+    - name: Build binaries
+      shell: bash
+      env:
+        SEMVER: ${{ inputs.semver }}
+        GOTOOLCHAIN: local
+        CGO_ENABLED: "0"
+      run: |
+        set -eu
+        # VERSION is the SemVer stamped into the binary; mkapk.sh takes SEMVER
+        # and converts it to an apk version itself.
+        nix develop -c env VERSION="$SEMVER" tools/build.sh
+
+    - name: Build apk packages
+      shell: bash
+      env:
+        SEMVER: ${{ inputs.semver }}
+        GOTOOLCHAIN: local
+        CGO_ENABLED: "0"
+      run: |
+        set -eu
+        SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+        export SOURCE_DATE_EPOCH
+        nix develop -c env SEMVER="$SEMVER" SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" tools/mkapk.sh
+
+    - name: Collect release files
+      shell: bash
+      env:
+        SEMVER: ${{ inputs.semver }}
+      run: |
+        set -eu
+        SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+        out=dist/release
+        rm -rf "$out"
+        mkdir -p "$out"
+        cp dist/openwrt/bin/uow-* dist/apk/*.apk "$out"/
+        name=uow-openwrt-installer-$SEMVER
+        tar --sort=name --owner=0 --group=0 --numeric-owner \
+          --mtime="@$SOURCE_DATE_EPOCH" \
+          --transform "s,^\./,$name/," -C dist/openwrt -cf - . | gzip -n > "$out/$name.tar.gz"
+        (cd "$out" && sha256sum -- * > SHA256SUMS)
+        cat "$out/SHA256SUMS"
