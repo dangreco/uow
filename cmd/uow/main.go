@@ -23,10 +23,12 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"github.com/dangreco/uow/internal/models"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -1644,11 +1646,29 @@ func roamAssist(ap *openwrt.Client, s *openwrt.Snapshot) {
 }
 
 // writeStamp records t as decimal Unix seconds + newline in path, atomically
-// (temp file in the same directory, then rename). Empty path = off.
+// (temp file in the same directory, then rename). Empty path = off. Errors
+// name the target and the bare cause, never the random temp file, so a
+// persistent failure has one stable text.
 func writeStamp(path string, t time.Time) error {
 	if path == "" {
 		return nil
 	}
+	err := writeStampFile(path, t)
+	if err == nil {
+		return nil
+	}
+	var le *os.LinkError
+	var pe *fs.PathError
+	switch {
+	case errors.As(err, &le):
+		err = le.Err
+	case errors.As(err, &pe):
+		err = pe.Err
+	}
+	return fmt.Errorf("writing %s: %w", path, err)
+}
+
+func writeStampFile(path string, t time.Time) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err

@@ -112,11 +112,32 @@ func TestWriteStamp(t *testing.T) {
 	if ents, _ := os.ReadDir(filepath.Dir(path)); len(ents) != 1 {
 		t.Fatalf("temp file left behind: %v", ents)
 	}
-	off := filepath.Join(dir, "off", "last-inform")
+	empty := t.TempDir()
+	t.Chdir(empty)
 	if err := writeStamp("", time.Unix(1, 0)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Dir(off)); err == nil {
-		t.Fatal("empty path created files")
+	if ents, _ := os.ReadDir(empty); len(ents) != 0 {
+		t.Fatalf("empty path created files: %v", ents)
+	}
+}
+
+// A persistent failure must give the same error text every time (the daemon
+// logs a distinct error once), so it must not carry the random temp name.
+func TestWriteStampErrorStable(t *testing.T) {
+	target := filepath.Join(t.TempDir(), "last-inform")
+	if err := os.Mkdir(target, 0o755); err != nil { // rename onto a directory fails
+		t.Fatal(err)
+	}
+	e1 := writeStamp(target, time.Unix(1, 0))
+	e2 := writeStamp(target, time.Unix(2, 0))
+	if e1 == nil || e2 == nil {
+		t.Fatalf("expected errors, got %v, %v", e1, e2)
+	}
+	if e1.Error() != e2.Error() {
+		t.Fatalf("error text differs:\n%v\n%v", e1, e2)
+	}
+	if strings.Contains(e1.Error(), ".last-inform-") {
+		t.Fatalf("error names the temp file: %v", e1)
 	}
 }
