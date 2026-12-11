@@ -4,6 +4,7 @@
 //
 //	relver apk <semver>                          apk version of a release
 //	relver nightly <base> <RFC3339 time> <sha>   "semver apk" of a nightly build
+//	relver feed-plan                             "channel tag" lines from `gh release list --json tagName,name,isPrerelease,publishedAt` on stdin
 package main
 
 import (
@@ -14,7 +15,7 @@ import (
 	"github.com/dangreco/uow/internal/release"
 )
 
-const usage = "usage: relver apk <semver> | relver nightly <base> <RFC3339 time> <sha>"
+const usage = "usage: relver apk <semver> | relver nightly <base> <RFC3339 time> <sha> | relver feed-plan < releases.json"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -44,6 +45,23 @@ func main() {
 			fail(err)
 		}
 		fmt.Println(semver, apk)
+	case "feed-plan":
+		if len(args) != 0 {
+			usageExit()
+		}
+		rs, err := release.ParseGHList(os.Stdin)
+		if err != nil {
+			fail(err)
+		}
+		// Releases with an unusable version are left out of the feed; say so
+		// and carry on, one odd tag must not stop the others from shipping.
+		lines, err := release.FeedPlan(rs)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "relver: warning:", err)
+		}
+		for _, l := range lines {
+			fmt.Println(l)
+		}
 	default:
 		usageExit()
 	}

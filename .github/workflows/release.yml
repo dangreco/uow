@@ -65,6 +65,11 @@ jobs:
 
   feed:
     needs: build
+    # feed.yml deploys to Pages; a called workflow cannot exceed these.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     uses: ./.github/workflows/feed.yml
     secrets: inherit
 
