@@ -5,5 +5,7 @@ linters:
     - gochecksumtype
     - exhaustive
   settings:
+    gochecksumtype:
+      default-signifies-exhaustive: false
     exhaustive:
       default-signifies-exhaustive: false
