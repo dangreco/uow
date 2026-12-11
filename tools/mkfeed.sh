@@ -77,15 +77,28 @@ while read -r channel tag; do
 	done
 done <"$tmp/plan"
 
+# A channel without a release (stable, before the first stable release) still
+# gets a signed, empty index for every arch the feed has, so `apk update` on an
+# AP that follows it succeeds instead of failing on a 404.
+for channel in stable beta nightly; do
+	for dir in "$out"/*/*/; do
+		arch=${dir%/}; arch=${arch##*/}
+		mkdir -p "$out/$channel/$arch"
+	done
+done
+
 key=$(cd "$(dirname "$APK_SIGNING_KEY_FILE")" && pwd)/$(basename "$APK_SIGNING_KEY_FILE")
 for dir in "$out"/*/*/; do
 	(
 		cd "$dir"
 		# The release apks are unsigned: the signed index is what a device
 		# trusts. The files are named unifi-openwrt_<version>_<arch>.apk, not
-		# apk's default ${name}-${version}.apk, so the index must say so.
+		# apk's default ${name}-${version}.apk, so the index must say so. With
+		# no apk the index is empty (apk-tools 3 accepts that).
+		set -- ./*.apk
+		[ -e "$1" ] || set --
 		apk mkndx --allow-untrusted --pkgname-spec '${name}_${version}_${arch}.apk' \
-			--output packages.adb --sign-key "$key" ./*.apk
+			--output packages.adb --sign-key "$key" "$@"
 	)
 done
 
@@ -104,13 +117,23 @@ cat >"$out/index.html" <<EOF
 <li><code>beta</code>: beta and stable releases</li>
 <li><code>nightly</code>: nightly builds, betas and stable releases</li>
 </ul>
-<p>A channel works once it has a release (stable has none until the first
-stable release). Run this on the AP, replacing <code>stable</code> to follow
-another channel:</p>
+<p>Run this on the AP. It follows the <code>beta</code> channel, because
+<code>stable</code> has no release yet (its index is empty); once there is a
+stable release, use <code>stable</code> instead. Setting the channel in the
+package's config keeps the feed line in step with it:</p>
 <pre>
 wget -O /etc/apk/keys/uow.pem $url/keys/uow.pem
 mkdir -p /etc/apk/repositories.d
-echo "$url/stable/\$(cat /etc/apk/arch)/packages.adb" &gt; /etc/apk/repositories.d/uow.list
+echo "$url/beta/\$(cat /etc/apk/arch)/packages.adb" &gt; /etc/apk/repositories.d/uow.list
 apk update &amp;&amp; apk add unifi-openwrt
+uci set unifi-openwrt.main.channel='beta'
+uci commit unifi-openwrt
+/etc/init.d/unifi-openwrt restart
 </pre>
 EOF
+
+# GitHub Pages sites are limited to 1 GB; stop before the deploy fails.
+du -sh "$out"
+size=$(du -sm "$out" | cut -f1)
+max=${FEED_MAX_MB:-900}
+[ "$size" -le "$max" ] || die "the feed is $size MB, over the $max MB limit (GitHub Pages allows 1 GB); keep fewer versions (FeedKeep in internal/release/feed.go)"

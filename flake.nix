@@ -91,6 +91,15 @@
           UOW_TEST_SH="${pkgs.busybox}/bin/busybox sh" ${pkgs.busybox}/bin/busybox sh packaging/test/uow-update_test.sh
           touch $out
         '';
+        mkfeed = pkgs.runCommand "mkfeed-test"
+          { nativeBuildInputs = with pkgs; [ apk-tools openssl jq go ]; } ''
+          cp -r ${./.} src
+          chmod -R u+w src
+          cd src
+          export HOME=$TMPDIR GOTOOLCHAIN=local GOPROXY=off CGO_ENABLED=0
+          sh tools/mkfeed_test.sh
+          touch $out
+        '';
       });
 
       devShells = forAllSystems (system: pkgs: {
@@ -104,6 +113,11 @@
               ${pkgs.lib.getExe hooks.config.package} install --force --allow-missing-config \
                 -c .pre-commit-config.yaml -t "$stage" >/dev/null
             done
+            # git-hooks.nix writes a relative core.hooksPath (.git/hooks), which
+            # does not exist in a linked worktree (.git is a file there): point
+            # it at the hooks directory shared by all worktrees.
+            git rev-parse --git-dir >/dev/null 2>&1 && \
+              git config --local core.hooksPath "$(git rev-parse --path-format=absolute --git-common-dir)/hooks"
           '';
           packages = (hooksFor { } system pkgs).enabledPackages ++ (with pkgs; [
             go

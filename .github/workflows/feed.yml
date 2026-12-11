@@ -24,7 +24,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      # The builder tools (mkfeed.sh, relver) come from dev whichever branch
+      # published the release; the data comes from the GitHub Releases.
       - uses: actions/checkout@v7
+        with:
+          ref: dev
 
       - uses: DeterminateSystems/nix-installer-action@v23
 
