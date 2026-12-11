@@ -1,11 +1,121 @@
 name: sync
 
+# After a stable release: open a PR that brings main back into dev and set it
+# to merge itself. The PR carries one extra commit that sets the beta manifest
+# to the stable version, so the next beta is numbered after it. Called by
+# release.yml after a stable release; runnable by hand.
 on:
   workflow_call:
+    inputs:
+      version:
+        description: Stable version that was released, X.Y.Z.
+        required: true
+        type: string
   workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version that was released, X.Y.Z.
+        required: true
+        type: string
+
+concurrency:
+  group: sync-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "sync is not implemented yet"
+      # Full history and tags: the PR body is computed from them.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # A GitHub App token, so the PR triggers CI and the commit is the App's.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Open the sync PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          GOTOOLCHAIN: local
+          CGO_ENABLED: "0"
+        run: |
+          set -eu
+          die() { echo "::error::$*"; exit 1; }
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$VERSION' is not X.Y.Z"
+          tag=v$VERSION
+          branch=chore/sync-main-$tag
+          title="chore: sync main $tag into dev"
+          git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null || die "tag $tag does not exist"
+
+          # A rerun finds the PR already open: make sure it will merge itself.
+          existing=$(gh pr list --repo "$REPO" --head "$branch" --base dev --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            echo "PR #$existing is already open"
+            gh pr merge "$existing" --repo "$REPO" --auto --merge
+            exit 0
+          fi
+          if gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+            die "branch $branch exists without an open PR; delete it and run again"
+          fi
+
+          main_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+          gh api "repos/$REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$main_sha" >/dev/null
+
+          # One commit on the branch (made through the API, so the App is the
+          # author): the beta manifest becomes the stable version. sed keeps
+          # the file's formatting.
+          file=.release-please-manifest.beta.json
+          cur=$(gh api "repos/$REPO/contents/$file?ref=$branch")
+          old=$(jq -r .content <<<"$cur" | base64 -d)
+          new=$(printf '%s\n' "$old" | sed -E 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/')
+          jq -e --arg v "$VERSION" '.["."] == $v' <<<"$new" >/dev/null || die "cannot set the version in $file"
+          if [ "$new" != "$old" ]; then
+            gh api -X PUT "repos/$REPO/contents/$file" \
+              -f message="$title" \
+              -f content="$(printf '%s\n' "$new" | base64 -w0)" \
+              -f sha="$(jq -r .sha <<<"$cur")" \
+              -f branch="$branch" >/dev/null
+          fi
+
+          # release-please walks history in commit-date order and stops at the
+          # last release commit, so commits that arrive through this merge but
+          # are dated before the stable release would not count. Listing them
+          # in the PR body makes release-please count them. Only needed when
+          # there is at least one such commit.
+          body=$RUNNER_TEMP/body.md
+          {
+            echo "Brings main back into dev after $tag, and sets the beta manifest to $VERSION so the next beta is numbered after it."
+            echo
+            echo "Merge it with a merge commit (auto-merge is set); do not squash."
+          } > "$body"
+          beta=$(git tag --list "$tag-beta.*" --sort=-version:refname | sed -n 1p)
+          if [ -n "$beta" ]; then
+            commits=$(for sha in $(git rev-list "$beta..origin/dev"); do
+              jq -n --arg m "$(git log -1 --format=%B "$sha")" --arg d "$(git log -1 --format=%cI "$sha")" '{message: $m, date: $d}'
+            done | jq -s .)
+            input=$(jq -n --arg c "$(git log -1 --format=%cI "$tag^{commit}")" --argjson k "$commits" '{cutoff: $c, commits: $k, trailer: ""}')
+            if [ -n "$(go run ./cmd/relver override <<<"$input")" ]; then
+              echo >> "$body"
+              jq --arg t "$title" '.trailer = $t' <<<"$input" | go run ./cmd/relver override >> "$body"
+            fi
+          fi
+
+          url=$(gh pr create --repo "$REPO" --base dev --head "$branch" --title "$title" --body-file "$body")
+          echo "$url"
+          gh pr merge "$url" --repo "$REPO" --auto --merge

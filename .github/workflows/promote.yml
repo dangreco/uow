@@ -1,0 +1,98 @@
+name: promote
+
+# Promote a beta to stable: create release/vX.Y.Z at the beta tag and open a PR
+# into main. Merging it (with a merge commit) lets release-please open the
+# stable release PR, which is pinned to X.Y.Z by a Release-As footer.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Beta tag to promote, vX.Y.Z-beta.N (default is the newest beta).
+        required: false
+        type: string
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      # Full history and tags: the PR body is computed from them.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # A GitHub App token, so the PR triggers CI.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Open the promotion PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          REPO: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+          GOTOOLCHAIN: local
+          CGO_ENABLED: "0"
+        run: |
+          set -eu
+          die() { echo "::error::$*"; exit 1; }
+
+          tag=$INPUT_TAG
+          if [ -z "$tag" ]; then
+            tag=$(git tag --list 'v*-beta.*' --sort=-version:refname | sed -n 1p)
+            [ -n "$tag" ] || die "there is no beta tag to promote"
+          fi
+          [[ $tag =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-beta\.[0-9]+$ ]] || die "'$tag' is not a beta tag (vX.Y.Z-beta.N)"
+          version=${BASH_REMATCH[1]}
+          sha=$(git rev-parse -q --verify "refs/tags/$tag^{commit}") || die "tag $tag does not exist"
+          branch=release/v$version
+          title="chore(release): promote $tag to stable"
+
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            die "v$version is already released"
+          fi
+          if gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+            die "branch $branch already exists"
+          fi
+
+          # release-please walks history in commit-date order and stops at the
+          # last release commit, so beta commits dated before the last stable
+          # release would not count in the stable changelog. The override block
+          # lists them (oldest first), then pins the version.
+          stable=$(git tag --list 'v[0-9]*' --sort=-version:refname | grep -v -- '-' | sed -n 1p)
+          if [ -n "$stable" ]; then
+            cutoff=$(git log -1 --format=%cI "$stable^{commit}")
+          else
+            cutoff=1970-01-01T00:00:00Z
+          fi
+          commits=$(for c in $(git rev-list "origin/main..$tag"); do
+            jq -n --arg m "$(git log -1 --format=%B "$c")" --arg d "$(git log -1 --format=%cI "$c")" '{message: $m, date: $d}'
+          done | jq -s .)
+          trailer=$(printf 'chore(release): promote %s to stable\n\nRelease-As: %s' "$tag" "$version")
+          body=$RUNNER_TEMP/body.md
+          {
+            echo "Promotes $tag to stable $version."
+            echo
+            echo "Merge it with a merge commit (not squash), so the beta's conventional commits stay in main's history. Then release-please opens the stable release PR for $version."
+            echo
+            jq -n --arg c "$cutoff" --argjson k "$commits" --arg t "$trailer" '{cutoff: $c, commits: $k, trailer: $t}' \
+              | go run ./cmd/relver override
+          } > "$body"
+
+          gh api "repos/$REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" >/dev/null
+          gh label create promotion --repo "$REPO" --color 5319e7 --description "Promotes a beta to stable" --force
+          gh pr create --repo "$REPO" --base main --head "$branch" --title "$title" --body-file "$body" --label promotion

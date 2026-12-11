@@ -1,0 +1,139 @@
+name: checks
+
+# PR checks for dev and main, and the same on push. `ci-ok` is the one check
+# branch protection requires: it passes when every job passed or was skipped
+# (the build is skipped when nothing it depends on changed).
+on:
+  pull_request:
+    branches: [dev, main]
+    # edited: a changed title must be checked again.
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pr-title:
+    # dev is squash-merged, so the PR title is the commit that counts.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            revert
+          scopes: |
+            openwrt
+            translate
+            inform
+            device
+            models
+            uow
+            packaging
+            feed
+            ci
+            docs
+            readme
+          requireScope: false
+
+  branch-name:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the branch name
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: tools/check-branch.sh "$HEAD_REF"
+
+  nix-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - uses: nix-community/cache-nix-action@v7
+        with:
+          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-${{ runner.os }}-
+          gc-max-store-size-linux: 4G
+
+      - run: nix flake check -L
+
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            code:
+              - '**/*.go'
+              - 'go.mod'
+              - 'go.sum'
+              - 'cmd/**'
+              - 'internal/**'
+              - 'packaging/**'
+              - 'tools/**'
+              - 'flake.*'
+              - '.github/actions/**'
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Builds everything and uploads nothing.
+      - uses: ./.github/actions/build
+        with:
+          semver: 0.0.0-beta.0
+
+  ci-ok:
+    if: always()
+    needs: [pr-title, branch-name, nix-check, changes, build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: All checks passed or were skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -eu
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case $r in
+              failure | cancelled)
+                echo "::error::a required check ended with $r"
+                exit 1
+                ;;
+            esac
+          done

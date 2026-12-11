@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+package release
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"time"
+)
+
+// OverrideCommit is a commit message and its commit date (RFC 3339).
+type OverrideCommit struct {
+	Message string `json:"message"`
+	Date    string `json:"date"`
+}
+
+// OverrideInput is the input of Override (JSON on stdin of `relver override`).
+type OverrideInput struct {
+	// Cutoff is the date of a release commit; commits dated before it are
+	// skipped by release-please even when they arrive after it through a merge.
+	Cutoff  string           `json:"cutoff"`
+	Commits []OverrideCommit `json:"commits"`
+	// Trailer is the last entry of the block (may be empty).
+	Trailer string `json:"trailer"`
+}
+
+// conventionalHeader matches the first line of a conventional commit.
+var conventionalHeader = regexp.MustCompile(`^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)\n]*\))?!?: `)
+
+// Override returns the BEGIN_COMMIT_OVERRIDE block for a pull request body, or
+// "" when there is nothing to say. release-please walks history in commit-date
+// order and stops at the last release commit, so commits that reach a branch
+// through a merge but are dated before that release are never counted. The
+// block lists their full messages, oldest first, then the trailer, so
+// release-please counts them (release-please splits the block on a blank line
+// followed by a conventional header; footers stay with the entry they follow).
+// Messages that are not conventional commits would not count anyway and are
+// left out.
+func Override(in OverrideInput) (string, error) {
+	cutoff, err := time.Parse(time.RFC3339, in.Cutoff)
+	if err != nil {
+		return "", fmt.Errorf("cutoff: %w", err)
+	}
+	type dated struct {
+		msg string
+		t   time.Time
+	}
+	var older []dated
+	for i, c := range in.Commits {
+		t, err := time.Parse(time.RFC3339, c.Date)
+		if err != nil {
+			return "", fmt.Errorf("commit %d date: %w", i, err)
+		}
+		msg := strings.TrimRight(c.Message, "\r\n\t ")
+		if t.Before(cutoff) && conventionalHeader.MatchString(msg) {
+			older = append(older, dated{msg, t})
+		}
+	}
+	trailer := strings.TrimRight(in.Trailer, "\r\n\t ")
+	if len(older) == 0 && trailer == "" {
+		return "", nil
+	}
+	slices.SortStableFunc(older, func(a, b dated) int { return a.t.Compare(b.t) })
+	entries := make([]string, 0, len(older)+1)
+	for _, d := range older {
+		entries = append(entries, d.msg)
+	}
+	if trailer != "" {
+		entries = append(entries, trailer)
+	}
+	return "BEGIN_COMMIT_OVERRIDE\n" + strings.Join(entries, "\n\n") + "\nEND_COMMIT_OVERRIDE\n", nil
+}
