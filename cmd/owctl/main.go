@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/openwrt"
+	"github.com/dangreco/uow/internal/openwrt"
 )
 
 func main() {

@@ -61,6 +61,9 @@ fi
 say "installing /usr/bin/uow ($arch)"
 cp "bin/uow-$arch" /usr/bin/uow.new && chmod 755 /usr/bin/uow.new && mv /usr/bin/uow.new /usr/bin/uow
 cp files/etc/init.d/unifi-openwrt /etc/init.d/unifi-openwrt && chmod 755 /etc/init.d/unifi-openwrt
+mkdir -p /usr/libexec /etc/apk/keys
+cp files/usr/libexec/uow-update /usr/libexec/uow-update && chmod 755 /usr/libexec/uow-update
+cp files/etc/apk/keys/uow.pem /etc/apk/keys/uow.pem && chmod 644 /etc/apk/keys/uow.pem
 if [ -f /etc/config/unifi-openwrt ]; then
 	say "keeping the existing /etc/config/unifi-openwrt"
 else

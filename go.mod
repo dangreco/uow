@@ -1,4 +1,4 @@
-module github.com/antoniocosta/unifi-openwrt
+module github.com/dangreco/uow
 
 go 1.26.0
 

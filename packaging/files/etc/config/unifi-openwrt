@@ -42,3 +42,9 @@ config unifi 'main'
 	option ft_relay '1'
 	# 1 = log every relayed 802.11r frame and roam announcement
 	#option ft_verbose '0'
+	# release channel the apk feed follows: 'stable', 'beta' or 'nightly'
+	# (anything else is treated as 'stable')
+	option channel 'stable'
+	# 1 = update unifi-openwrt by itself once a day (cron, at a time derived
+	# from the MAC); 0 = only when you run apk
+	option auto_update '1'

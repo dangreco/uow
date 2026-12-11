@@ -1,0 +1,143 @@
+name: sync
+
+# After a stable release: open a PR that brings main back into dev and set it
+# to merge itself. The PR carries one extra commit that sets the beta manifest
+# to the stable version, so the next beta is numbered after it. Called by
+# release.yml after a stable release; runnable by hand.
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: Stable version that was released, X.Y.Z.
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version that was released, X.Y.Z.
+        required: true
+        type: string
+
+concurrency:
+  group: sync-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      # Full history and tags: the PR body is computed from them.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # A GitHub App token, so the PR triggers CI and the commit is the App's.
+      - uses: actions/create-github-app-token@v3
+        id: app
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Open the sync PR
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+          GOTOOLCHAIN: local
+          CGO_ENABLED: "0"
+        run: |
+          set -eu
+          die() { echo "::error::$*"; exit 1; }
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version '$VERSION' is not X.Y.Z"
+          tag=v$VERSION
+          branch=chore/sync-main-$tag
+          title="chore: sync main $tag into dev"
+          git rev-parse -q --verify "refs/tags/$tag^{commit}" >/dev/null || die "tag $tag does not exist"
+
+          # A rerun finds the PR already open: make sure it will merge itself.
+          existing=$(gh pr list --repo "$REPO" --head "$branch" --base dev --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            echo "PR #$existing is already open"
+            gh pr merge "$existing" --repo "$REPO" --auto --merge
+            exit 0
+          fi
+          if git merge-base --is-ancestor "refs/tags/$tag" origin/dev; then
+            echo "dev already contains $tag"
+            exit 0
+          fi
+          if gh api "repos/$REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+            die "branch $branch exists without an open PR; delete it and run again"
+          fi
+
+          # release-please walks history in commit-date order and stops at the
+          # last release commit, so commits that arrive through this merge but
+          # are dated before the stable release would not count. They are
+          # listed as nested commits in the message of the branch's own commit
+          # below (a PR body would be applied to every commit of the PR). The
+          # promoted beta is the beta tag reachable from the stable tag. The
+          # tool is built first: the checkouts below change the tree.
+          relver=$RUNNER_TEMP/relver
+          go build -o "$relver" ./cmd/relver
+          nested=
+          if beta=$(git describe --tags --abbrev=0 --match "$tag-beta.*" "$tag" 2>/dev/null); then
+            commits=$(for sha in $(git rev-list "$beta..origin/dev"); do
+              jq -n --arg m "$(git log -1 --format=%B "$sha")" --arg d "$(git log -1 --format=%cI "$sha")" '{message: $m, date: $d}'
+            done | jq -s .)
+            nested=$(jq -n --arg c "$(git log -1 --format=%cI "$tag^{commit}")" --argjson k "$commits" '{cutoff: $c, commits: $k}' | "$relver" override -nested-only)
+          else
+            echo "no beta tag is reachable from $tag (a hotfix release); no commit window to carry"
+          fi
+
+          # The branch starts from main and merges dev in (main's side of the
+          # beta manifest is unchanged since the promoted beta, so a newer
+          # value on dev merges cleanly), then one commit sets the beta
+          # manifest to the stable version if that is newer than what dev has.
+          # Authored by the App.
+          slug="${APP_SLUG}[bot]"
+          git config user.name "$slug"
+          git config user.email "$(gh api "users/$slug" --jq .id)+$slug@users.noreply.github.com"
+          git checkout -q -B "$branch" origin/main
+          if ! git merge --no-ff origin/dev -m "chore: merge dev into sync branch"; then
+            files=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+            die "merging dev into main conflicts in: $files; resolve by hand"
+          fi
+          file=.release-please-manifest.beta.json
+          cur=$(jq -r '.["."]' "$file")
+          order=$("$relver" compare "$VERSION" "$cur") || die "cannot compare $VERSION with '$cur' from $file"
+          msg=$title
+          [ -z "$nested" ] || msg=$title$'\n\n'$nested
+          manifest_note="The beta manifest is set to $VERSION, so the next beta is numbered after it."
+          if [ "$order" = ">" ]; then
+            sed -E -i 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/' "$file"
+            jq -e --arg v "$VERSION" '.["."] == $v' "$file" >/dev/null || die "cannot set the version in $file"
+          else
+            manifest_note="The beta manifest stays at $cur: it is not older than $VERSION."
+          fi
+          if ! git diff --quiet -- "$file"; then
+            git commit -q -m "$msg" -- "$file"
+          elif [ -n "$nested" ]; then
+            git commit -q --allow-empty -m "$msg"
+          fi
+          git push "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/heads/$branch"
+
+          body=$RUNNER_TEMP/body.md
+          {
+            echo "Brings main back into dev after $tag."
+            echo
+            echo "$manifest_note"
+            echo
+            echo "Merge it with a merge commit (auto-merge is set); do not squash."
+          } > "$body"
+          url=$(gh pr create --repo "$REPO" --base dev --head "$branch" --title "$title" --body-file "$body")
+          echo "$url"
+          gh pr merge "$url" --repo "$REPO" --auto --merge

@@ -13,7 +13,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/inform"
+	"github.com/dangreco/uow/internal/inform"
 )
 
 //go:embed catalog.json

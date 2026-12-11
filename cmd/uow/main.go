@@ -23,10 +23,12 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
-	"github.com/antoniocosta/unifi-openwrt/internal/models"
+	"github.com/dangreco/uow/internal/models"
 	"io"
+	"io/fs"
 	"log"
 	"net"
 	"net/http"
@@ -44,12 +46,15 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/device"
-	"github.com/antoniocosta/unifi-openwrt/internal/inform"
-	"github.com/antoniocosta/unifi-openwrt/internal/openwrt"
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
-	"github.com/antoniocosta/unifi-openwrt/internal/unifiapi"
+	"github.com/dangreco/uow/internal/device"
+	"github.com/dangreco/uow/internal/inform"
+	"github.com/dangreco/uow/internal/openwrt"
+	"github.com/dangreco/uow/internal/translate"
+	"github.com/dangreco/uow/internal/unifiapi"
 )
+
+// version is the release version, set at build time (tools/build.sh -X main.version).
+var version = "dev"
 
 func main() {
 	informURL := flag.String("url", "http://192.168.1.1:8080/inform", "controller inform URL (IP literal host)")
@@ -70,6 +75,7 @@ func main() {
 	informEvery := flag.Duration("inform-every", 0, "inform at least this often (0 = the controller's interval, 10 s); 2s makes the panel's live bars move")
 	modelCode := flag.String("model", "U7PG2", "UniFi model to be adopted as (see -models / -suggest)")
 	listModels := flag.Bool("models", false, "list the UniFi AP models and exit")
+	showVersion := flag.Bool("version", false, "print the version and exit")
 	suggest := flag.Bool("suggest", false, "suggest the closest UniFi model for the AP (-ap) and exit")
 	profileCaps := flag.Bool("profile-caps", false, "report the real U7PG2's capability words (wifi/fw/radio caps); the translator clamps what the AP can't do")
 	apply := flag.Bool("apply", false, "apply the controller's wireless settings to the AP (with automatic rollback); default log-only")
@@ -82,12 +88,17 @@ func main() {
 	ftOn := flag.Bool("ft-relay", true, "relay 802.11r key exchange and roam announcements between this AP and UniFi APs (daemon on the AP, kernel veth driver)")
 	ftVerbose := flag.Bool("ft-verbose", false, "log every relayed 802.11r frame and roam announcement")
 	maxErrors := flag.Int("max-errors", 0, "stop after this many bad answers in a row (0 = never: keep trying, up to a minute apart)")
+	informStamp := flag.String("inform-stamp", "", "file that gets the Unix time of the last successful inform while adopted (the AP's update script reads it); empty = off")
 	flag.Parse()
 	if h, _, err := net.SplitHostPort(*apAddr); err == nil {
 		apHost = h
 	}
 	uplinkPort = *uplinkName
 	log.SetFlags(log.Ldate | log.Ltime)
+	if *showVersion {
+		fmt.Println("uow", version)
+		return
+	}
 	if *listModels {
 		for _, m := range models.All() {
 			fmt.Println(m)
@@ -365,10 +376,20 @@ func main() {
 	var clockChecked time.Time
 	acsChecked := time.Now()
 	lastFT := time.Now()
+	lastStampErr := ""
 	for {
 		cfgBefore := x.S.CfgVersion
 		liveInformURL.Store(x.S.InformURL)
 		next, ok := informOnce(x, client, statePath)
+		if ok && x.S.Adopted {
+			// Only an adopted, answered inform counts: a 404 while pending is ok too.
+			if err := writeStamp(*informStamp, time.Now()); err == nil {
+				lastStampErr = ""
+			} else if msg := err.Error(); msg != lastStampErr {
+				lastStampErr = msg
+				log.Printf("inform stamp: %v", err)
+			}
+		}
 		if ap != nil && time.Since(lastFT) >= 15*time.Second {
 			lastFT = time.Now()
 			if updateFTPeers(scans.siblingFT()) {
@@ -1622,4 +1643,52 @@ func roamAssist(ap *openwrt.Client, s *openwrt.Snapshot) {
 			log.Printf("roaming assistant: %v", err)
 		}
 	}
+}
+
+// writeStamp records t as decimal Unix seconds + newline in path, atomically
+// (temp file in the same directory, then rename). Empty path = off. Errors
+// name the target and the bare cause, never the random temp file, so a
+// persistent failure has one stable text.
+func writeStamp(path string, t time.Time) error {
+	if path == "" {
+		return nil
+	}
+	err := writeStampFile(path, t)
+	if err == nil {
+		return nil
+	}
+	var le *os.LinkError
+	var pe *fs.PathError
+	switch {
+	case errors.As(err, &le):
+		err = le.Err
+	case errors.As(err, &pe):
+		err = pe.Err
+	}
+	return fmt.Errorf("writing %s: %w", path, err)
+}
+
+func writeStampFile(path string, t time.Time) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(dir, ".last-inform-*")
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteString(strconv.FormatInt(t.Unix(), 10) + "\n")
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(f.Name(), 0o644)
+	}
+	if err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		os.Remove(f.Name())
+	}
+	return err
 }

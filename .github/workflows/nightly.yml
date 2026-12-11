@@ -1,0 +1,174 @@
+name: nightly
+
+# A nightly build of dev, published as the rolling `nightly` pre-release.
+# 07:00 UTC is 02:00 in Toronto in winter, before the APs' 03:00-04:59 update
+# window. Skipped when dev has not changed since the last nightly.
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      built: ${{ steps.check.outputs.skip != 'true' }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GOTOOLCHAIN: local
+      CGO_ENABLED: "0"
+    steps:
+      # Full history and tags: the base version comes from `git describe`.
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      - name: Skip when dev is unchanged
+        id: check
+        run: |
+          set -eu
+          sha=$(git rev-parse HEAD)
+          # The release body starts with "Commit: <sha>" of the newest build.
+          last=$(gh release view nightly --json body --jq .body 2>/dev/null | sed -n 's/^Commit: *//p' | sed -n 1p)
+          if [ "$last" = "$sha" ]; then
+            echo "dev is still at $sha, the last nightly build; nothing to do"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - if: steps.check.outputs.skip != 'true'
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Versions
+        id: ver
+        if: steps.check.outputs.skip != 'true'
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          set -eu
+          base=$(git describe --tags --abbrev=0 --match 'v[0-9]*')
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          out=$(go run ./cmd/relver nightly "${base#v}" "$now" "$SHA")
+          semver=${out% *}
+          apk=${out#* }
+          # The build stamp, _p<YYYYMMDDHHMM>, tells the builds apart.
+          stamp=${apk#*_p}
+          stamp=${stamp%%-*}
+          {
+            echo "base=$base"
+            echo "semver=$semver"
+            echo "apk=$apk"
+            echo "stamp=$stamp"
+          } >> "$GITHUB_OUTPUT"
+          echo "nightly $semver (apk $apk) on $base"
+
+      - if: steps.check.outputs.skip != 'true'
+        uses: ./.github/actions/build
+        with:
+          semver: ${{ steps.ver.outputs.semver }}
+          # The SemVer carries build metadata, which `relver apk` rejects.
+          apk-version: ${{ steps.ver.outputs.apk }}
+
+      # The release keeps the files of its last 5 builds, so every file is
+      # named per build (the stamp) and old builds can be pruned by stamp.
+      - name: Publish the release
+        if: steps.check.outputs.skip != 'true'
+        env:
+          SHA: ${{ steps.check.outputs.sha }}
+          BASE: ${{ steps.ver.outputs.base }}
+          SEMVER: ${{ steps.ver.outputs.semver }}
+          STAMP: ${{ steps.ver.outputs.stamp }}
+        run: |
+          set -eu
+          cd dist/release
+          for f in uow-*; do
+            case $f in
+              uow-openwrt-installer-*.tar.gz) mv "$f" "uow-openwrt-installer_p$STAMP.tar.gz" ;;
+              *) mv "$f" "${f}_p$STAMP" ;;
+            esac
+          done
+          rm SHA256SUMS
+          sha256sum -- * > ../sums
+          mv ../sums "SHA256SUMS_p$STAMP"
+          cd ../..
+
+          notes=$RUNNER_TEMP/notes.md
+          {
+            echo "Commit: $SHA"
+            echo "Base: $BASE"
+            echo
+            echo "Nightly build of dev. Changes since $BASE:"
+            echo
+            echo '```'
+            git log --oneline "$BASE..$SHA"
+            echo '```'
+          } > "$notes"
+
+          rid_of() { gh api "repos/$GITHUB_REPOSITORY/releases/tags/nightly" --jq .id; }
+          # Delete every asset of this build's stamp (ids from the asset list).
+          drop_stamp() {
+            failed=0
+            rid=$(rid_of)
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
+              --jq '.[] | "\(.id) \(.name)"' > "$RUNNER_TEMP/assets"
+            for s in "$@"; do
+              grep -F -- "$s" "$RUNNER_TEMP/assets" > "$RUNNER_TEMP/doomed" || true
+              while read -r id name; do
+                echo "deleting $name"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id" >/dev/null || { echo "::error::could not delete $name"; failed=1; }
+              done < "$RUNNER_TEMP/doomed"
+            done
+            return "$failed"
+          }
+
+          # The tag follows the newest build. The release itself is kept (not
+          # deleted): it still holds the files of the older builds.
+          git tag -f nightly "$SHA"
+          if gh release view nightly >/dev/null 2>&1; then
+            # A half-uploaded build must not stay: it would count as one of
+            # the 5 and have apks missing.
+            if ! gh release upload nightly dist/release/* --clobber; then
+              echo "::error::upload failed; removing what was uploaded of this build"
+              drop_stamp "_p$STAMP" || true
+              exit 1
+            fi
+            git push -f origin refs/tags/nightly
+            gh release edit nightly --title "$SEMVER" --notes-file "$notes" --prerelease --latest=false
+          else
+            git push -f origin refs/tags/nightly
+            gh release create nightly dist/release/* --verify-tag --title "$SEMVER" --notes-file "$notes" --prerelease --latest=false
+          fi
+
+          # Keep the files of the 5 newest builds, delete the rest.
+          rid=$(rid_of)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
+            --jq '.[] | .name' > "$RUNNER_TEMP/names"
+          stale=$(grep -oE '_p[0-9]{12}' "$RUNNER_TEMP/names" | sort -ru | tail -n +6)
+          # shellcheck disable=SC2086 # stamps hold no spaces
+          [ -z "$stale" ] || drop_stamp $stale || echo "::warning::pruning old nightly builds failed"
+
+  feed:
+    needs: nightly
+    if: needs.nightly.outputs.built == 'true'
+    # feed.yml deploys to Pages; a called workflow cannot exceed these.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/feed.yml
+    secrets: inherit

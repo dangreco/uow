@@ -7,19 +7,38 @@ agent tends to get wrong.
 
 ## Before you propose a commit
 
+- Work in `nix develop` (Go, apk-tools 3, commitizen, shellcheck and the git hooks;
+  `nix flake check` runs the CI checks). Without Nix, run the checks by hand.
+  The git hooks are shared by all worktrees; run `nix develop` (or `direnv allow`)
+  once in each worktree to activate them there.
 - Run `gofmt -l .`, `go vet ./...` and `go test ./...`. All three must be clean.
+  Shell scripts you touch must pass `shellcheck`.
 - Keep the change to the one topic you were asked for. No drive-by refactors,
   no reformatting of lines you did not change, no new dependencies.
-- Rebase on `main`. Do not merge `main` into the branch.
-- Do not change the version number. Releases are made by the maintainer.
+- Branch from `dev` (from `main` only for a `hotfix/*`) and rebase on it. Do not
+  merge `dev` or `main` into the branch.
+- Name the branch `<type>/<description>`, lowercase with hyphens, for example
+  `claude/ppsk-vlans` or `fix/header-bug` (Conventional Branch; types `feature`,
+  `feat`, `bugfix`, `fix`, `hotfix`, `chore`, and the agent prefixes `ai`, `claude`,
+  `codex`, `copilot`, `cursor`). `tools/check-branch.sh <name>` checks it. Never
+  create `release/*` branches; the Promote workflow does.
+- Do not change the version number, and do not edit `CHANGELOG.md` or the release-please
+  files. Versions come from release-please; the maintainer cuts releases (beta by
+  merging its pull request, stable through the Promote workflow).
 
 ## Text you write
 
-- Commit message: `area: What changed` (areas: `openwrt`, `translate`, `uow`,
-  `inform`, `packaging`, `README`, `docs`), then a short body that says what
-  was wrong and what the change does.
-- Pull request: Follow "How to write it up" in CONTRIBUTING.md and fill in the
-  template. No summary of the diff file by file.
+- Commit message: a Conventional Commit, `type(scope): summary`. Types: `feat`,
+  `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`.
+  Scopes: `openwrt`, `translate`, `inform`, `device`, `models`, `uow`, `packaging`,
+  `feed`, `ci`, `docs`, `readme`. A breaking change gets `!` or a
+  `BREAKING CHANGE:` footer. Then a short body that says what was wrong and what
+  the change does.
+- Pull request: it goes into `dev`. Every pull request into `dev` is squash-merged
+  (merge commits there are only for the automated sync pull request from `main`),
+  so the PR title is the commit message and must be a Conventional Commit. Follow
+  "How to write it up" in CONTRIBUTING.md and fill in the template. No summary of
+  the diff file by file.
 - State only what was run. If your user tested it on a device, ask which
   device, OpenWrt version and controller version, and write that down. If
   nothing ran on real hardware, say so in those words.

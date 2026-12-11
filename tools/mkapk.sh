@@ -4,7 +4,9 @@
 # binaries in dist/openwrt/bin (tools/build.sh), without the OpenWrt SDK.
 #
 #   tools/mkapk.sh [OPENWRT_ARCH...]     default: a set of common arches
-#   tools/mkapk.sh --get-apk             fetch a static apk-tools v3 (Alpine)
+#
+# Run it in `nix develop`, which provides apk-tools 3. Without Nix,
+# `tools/mkapk.sh --get-apk` fetches a static apk-tools v3 (Alpine, x86_64 hosts).
 #
 # apk only installs a package whose arch is listed in the device's
 # /etc/apk/arch, so there is one package per OpenWrt arch (cat /etc/apk/arch
@@ -12,8 +14,10 @@
 # in go_bin() picks it. A single "noarch" package with every binary would be
 # ~40 MB, too big for most flash.
 #
-# Environment: APK (apk-tools v3 binary with mkpkg), VERSION (default from
-# packaging/openwrt/unifi-openwrt/Makefile), OUT (default dist/apk),
+# Environment: APK (apk-tools v3 binary with mkpkg), SEMVER (a release version:
+# the package version becomes `relver apk $SEMVER`), VERSION (the package version;
+# default from SEMVER, else from packaging/openwrt/unifi-openwrt/Makefile),
+# OUT (default dist/apk),
 # SOURCE_DATE_EPOCH (file mtimes, for reproducible packages).
 # Output: $OUT/unifi-openwrt_<version>_<arch>.apk, unsigned: install with
 #   apk add --allow-untrusted ./unifi-openwrt_<version>_<arch>.apk
@@ -64,7 +68,7 @@ find_apk() {
 		"$a" mkpkg 2>&1 | grep -q "not an apk command" && continue
 		echo "$a"; return
 	done
-	die "no apk-tools v3 with mkpkg found; run tools/mkapk.sh --get-apk, or set APK="
+	die "no apk-tools v3 with mkpkg found; use nix develop, run tools/mkapk.sh --get-apk, or set APK="
 }
 
 # OpenWrt arch -> Go binary from tools/build.sh (empty: not supported)
@@ -84,7 +88,11 @@ APK=$(find_apk)
 
 [ -f "$mk" ] || die "missing $mk"
 mkvar() { sed -n "s/^$1:=//p" "$mk"; }
-VERSION=${VERSION:-$(mkvar PKG_VERSION)-r$(mkvar PKG_RELEASE)}
+if [ -n "$SEMVER" ]; then
+	VERSION=${VERSION:-$(go run ./cmd/relver apk "$SEMVER")}
+else
+	VERSION=${VERSION:-$(mkvar PKG_VERSION)-r$(mkvar PKG_RELEASE)}
+fi
 OUT=${OUT:-dist/apk}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 
@@ -118,9 +126,11 @@ for s in post-install post-upgrade pre-deinstall post-deinstall; do sh -n "$work
 
 # the data tree shared by every arch (the binary is added per arch)
 r=$work/root
-mkdir -p "$r/usr/bin" "$r/etc/init.d" "$r/etc/config" "$r/lib/upgrade/keep.d" "$r/lib/apk/packages"
+mkdir -p "$r/usr/bin" "$r/usr/libexec" "$r/etc/init.d" "$r/etc/config" "$r/etc/apk/keys" "$r/lib/upgrade/keep.d" "$r/lib/apk/packages"
 install -m 755 packaging/files/etc/init.d/unifi-openwrt "$r/etc/init.d/unifi-openwrt"
 install -m 644 packaging/files/etc/config/unifi-openwrt "$r/etc/config/unifi-openwrt"
+install -m 755 packaging/files/usr/libexec/uow-update "$r/usr/libexec/uow-update"
+install -m 644 packaging/files/etc/apk/keys/uow.pem "$r/etc/apk/keys/uow.pem"
 # conffiles the package does not ship go to sysupgrade's keep list
 echo /etc/unifi-openwrt/ > "$r/lib/upgrade/keep.d/$pkg"
 echo /etc/config/unifi-openwrt > "$work/conffiles"
@@ -150,6 +160,7 @@ for arch; do
 		--info "description:$desc" \
 		--info "arch:$arch" \
 		--info "license:$(mkvar PKG_LICENSE)" \
+		--info "url:https://github.com/dangreco/uow" \
 		--info "origin:$pkg" \
 		--info "depends:hostapd-utils kmod-nft-bridge kmod-veth iw nftables" \
 		--script "post-install:$work/post-install" \

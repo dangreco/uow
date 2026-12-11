@@ -19,11 +19,11 @@ PKG_VERSION:=0.3.1
 PKG_RELEASE:=1
 
 # PKG_SOURCE_PROTO:=git
-# PKG_SOURCE_URL:=https://example.invalid/unifi-openwrt.git
+# PKG_SOURCE_URL:=https://github.com/dangreco/uow.git
 # PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 # PKG_MIRROR_HASH:=skip
 
-PKG_MAINTAINER:=
+PKG_MAINTAINER:=Dan Greco <dangreco@users.noreply.github.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
@@ -31,8 +31,8 @@ PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-GO_PKG:=github.com/antoniocosta/unifi-openwrt
-GO_PKG_BUILD_PKG:=github.com/antoniocosta/unifi-openwrt/cmd/uow
+GO_PKG:=github.com/dangreco/uow
+GO_PKG_BUILD_PKG:=github.com/dangreco/uow/cmd/uow
 
 UOW_SRC_DIR?=$(realpath $(CURDIR)/../../..)
 
@@ -44,7 +44,7 @@ define Package/unifi-openwrt
   CATEGORY:=Network
   SUBMENU:=Wireless
   TITLE:=Adopt this access point into a UniFi controller
-  URL:=https://example.invalid/unifi-openwrt
+  URL:=https://github.com/dangreco/uow
   # Runtime needs (besides base: uci, ubus, jsonfilter, iw, nftables):
   #  hostapd-utils   hostapd_cli for the runtime client deny list
   #  kmod-nft-bridge per-client rate limits (nftables on the bridge)
@@ -86,10 +86,12 @@ endef
 endif
 
 define Package/unifi-openwrt/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/libexec $(1)/etc/init.d $(1)/etc/config $(1)/etc/apk/keys
 	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/uow $(1)/usr/bin/uow
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/packaging/files/etc/init.d/unifi-openwrt $(1)/etc/init.d/
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/packaging/files/etc/config/unifi-openwrt $(1)/etc/config/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/packaging/files/usr/libexec/uow-update $(1)/usr/libexec/
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/packaging/files/etc/apk/keys/uow.pem $(1)/etc/apk/keys/
 endef
 
 # Runs after OpenWrt's default_postinst (which enables the init script at
@@ -122,7 +124,13 @@ endef
 
 define Package/unifi-openwrt/postrm
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || [ ! -d /etc/unifi-openwrt ] || \
+[ -z "$${IPKG_INSTROOT}" ] || exit 0
+rm -f /etc/apk/repositories.d/uow.list
+if grep -qF /usr/libexec/uow-update /etc/crontabs/root 2>/dev/null; then
+	sed -i '\|/usr/libexec/uow-update|d' /etc/crontabs/root
+	/etc/init.d/cron restart
+fi
+[ ! -d /etc/unifi-openwrt ] || \
 	echo "unifi-openwrt: kept /etc/unifi-openwrt (adoption state); rm -rf /etc/unifi-openwrt to forget it"
 exit 0
 endef

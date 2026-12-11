@@ -11,8 +11,8 @@ import (
 	"net"
 	"os"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/openwrt"
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/openwrt"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 func main() {
