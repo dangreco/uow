@@ -70,6 +70,17 @@
       checks = forAllSystems (system: pkgs: {
         hooks = hooksFor { sandbox = true; } system pkgs;
         uow = self.packages.${system}.uow;
+        lint = pkgs.runCommand "lint"
+          { nativeBuildInputs = with pkgs; [ go golangci-lint ]; } ''
+          cp -r ${./.} src
+          chmod -R u+w src
+          cd src
+          cp -r ${self.packages.${system}.uow.goModules} vendor
+          export HOME=$TMPDIR GOTOOLCHAIN=local GOFLAGS=-mod=vendor CGO_ENABLED=0
+          export GOCACHE=$TMPDIR/go-cache GOLANGCI_LINT_CACHE=$TMPDIR/lint-cache
+          golangci-lint run ./...
+          touch $out
+        '';
         check-branch = pkgs.runCommand "check-branch-test" { } ''
           cp -r ${./.} src
           chmod -R u+w src
@@ -127,6 +138,7 @@
             gh
             shellcheck
             jq
+            golangci-lint
             actionlint
             nodejs
           ]);

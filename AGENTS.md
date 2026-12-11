@@ -31,8 +31,8 @@ agent tends to get wrong.
 
 - Commit message: a Conventional Commit, `type(scope): summary`. Types: `feat`,
   `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `revert`.
-  Scopes: `openwrt`, `translate`, `inform`, `device`, `persona`, `uow`, `packaging`,
-  `feed`, `ci`, `docs`, `readme`. A breaking change gets `!` or a
+  Scopes: `openwrt`, `translate`, `inform`, `device`, `persona`, `platform`, `domain`, `uow`,
+  `packaging`, `feed`, `ci`, `docs`, `readme`. A breaking change gets `!` or a
   `BREAKING CHANGE:` footer. Then a short body that says what was wrong and what
   the change does.
 - Pull request: it goes into `dev`. Every pull request into `dev` is squash-merged

@@ -60,8 +60,8 @@ type(scope): summary in the imperative, no full stop
 
 - Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `build`, `ci`,
   `chore`, `revert`.
-- Scopes: `openwrt`, `translate`, `inform`, `device`, `persona`, `uow` (the
-  command), `packaging`, `feed`, `ci`, `docs`, `readme`.
+- Scopes: `openwrt`, `translate`, `inform`, `device`, `persona`, `platform`,
+  `domain`, `uow` (the command), `packaging`, `feed`, `ci`, `docs`, `readme`.
 - A breaking change gets `!` after the scope (`feat(translate)!: ...`) or a
   `BREAKING CHANGE:` footer.
 

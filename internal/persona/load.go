@@ -189,7 +189,7 @@ func buildPersona(pf personaFile, sets map[string]Caps) (Persona, error) {
 		if p.Caps, err = buildCaps("", cf); err != nil {
 			return Persona{}, err
 		}
-	default:
+	case yaml.DocumentNode, yaml.SequenceNode, yaml.AliasNode:
 		return Persona{}, datafile.At(&pf.Caps, "caps must be a set name or a mapping")
 	}
 
@@ -223,11 +223,10 @@ func buildCaps(name string, cf capsFile) (Caps, error) {
 	c := Caps{Name: name, MeasuredOn: strings.ToUpper(cf.MeasuredOn),
 		FWCaps: cf.FWCaps, FW2Caps: cf.FW2Caps, WifiCaps: cf.WifiCaps, WifiCaps2: cf.WifiCaps2,
 		Radios: map[radio.Band]inform.RadioProfile{}}
-	switch cf.Radios.Kind {
-	case 0:
+	if cf.Radios.Kind == 0 {
 		return c, nil
-	case yaml.MappingNode:
-	default:
+	}
+	if cf.Radios.Kind != yaml.MappingNode {
 		return Caps{}, datafile.At(&cf.Radios, "radios must map bands to radio capabilities")
 	}
 	for i := 0; i+1 < len(cf.Radios.Content); i += 2 {

@@ -41,6 +41,8 @@ func (b Band) UCI() string {
 		return "5g"
 	case Band6G:
 		return "6g"
+	case BandUnknown:
+		return ""
 	}
 	return ""
 }
@@ -54,6 +56,8 @@ func (b Band) UniFi() string {
 		return "na"
 	case Band6G:
 		return "6e"
+	case BandUnknown:
+		return ""
 	}
 	return ""
 }

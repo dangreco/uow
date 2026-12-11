@@ -35,6 +35,8 @@ func (l LEDIdle) String() string {
 		return "steady"
 	case LEDIdleRainbow:
 		return "rainbow"
+	case LEDIdleUnset:
+		return "unset"
 	}
 	return "unset"
 }

@@ -54,6 +54,8 @@ jobs:
             inform
             device
             persona
+            platform
+            domain
             uow
             packaging
             feed

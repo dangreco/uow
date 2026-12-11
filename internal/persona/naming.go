@@ -9,6 +9,8 @@ import (
 
 // Naming is how the controller names the VAPs of a persona's chip family.
 // It is sealed: the two implementations below are all there is.
+//
+//sumtype:decl
 type Naming interface{ naming() }
 
 // QualcommNaming is the builder for Qualcomm chips.
