@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 // usersScript keeps /etc/passwd and /etc/shadow in line with the controller's

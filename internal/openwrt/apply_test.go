@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 func TestUCIBatchQuoting(t *testing.T) {

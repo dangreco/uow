@@ -4,8 +4,8 @@ package openwrt
 
 import (
 	"fmt"
-	"github.com/antoniocosta/unifi-openwrt/internal/models"
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/models"
+	"github.com/dangreco/uow/internal/translate"
 	"net"
 	"sort"
 	"strings"

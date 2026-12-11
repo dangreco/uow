@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 // liveEnv runs liveBlock's shell against stand-ins for ubus, jsonfilter,

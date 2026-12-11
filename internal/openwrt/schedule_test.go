@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 func TestScheduleConf(t *testing.T) {

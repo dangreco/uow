@@ -19,11 +19,11 @@ PKG_VERSION:=0.3.1
 PKG_RELEASE:=1
 
 # PKG_SOURCE_PROTO:=git
-# PKG_SOURCE_URL:=https://example.invalid/unifi-openwrt.git
+# PKG_SOURCE_URL:=https://github.com/dangreco/uow.git
 # PKG_SOURCE_VERSION:=v$(PKG_VERSION)
 # PKG_MIRROR_HASH:=skip
 
-PKG_MAINTAINER:=
+PKG_MAINTAINER:=Dan Greco <dangreco@users.noreply.github.com>
 PKG_LICENSE:=GPL-2.0-or-later
 PKG_LICENSE_FILES:=LICENSE
 
@@ -31,8 +31,8 @@ PKG_BUILD_DEPENDS:=golang/host
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_FLAGS:=no-mips16
 
-GO_PKG:=github.com/antoniocosta/unifi-openwrt
-GO_PKG_BUILD_PKG:=github.com/antoniocosta/unifi-openwrt/cmd/uow
+GO_PKG:=github.com/dangreco/uow
+GO_PKG_BUILD_PKG:=github.com/dangreco/uow/cmd/uow
 
 UOW_SRC_DIR?=$(realpath $(CURDIR)/../../..)
 

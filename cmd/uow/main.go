@@ -25,7 +25,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"github.com/antoniocosta/unifi-openwrt/internal/models"
+	"github.com/dangreco/uow/internal/models"
 	"io"
 	"log"
 	"net"
@@ -44,11 +44,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/device"
-	"github.com/antoniocosta/unifi-openwrt/internal/inform"
-	"github.com/antoniocosta/unifi-openwrt/internal/openwrt"
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
-	"github.com/antoniocosta/unifi-openwrt/internal/unifiapi"
+	"github.com/dangreco/uow/internal/device"
+	"github.com/dangreco/uow/internal/inform"
+	"github.com/dangreco/uow/internal/openwrt"
+	"github.com/dangreco/uow/internal/translate"
+	"github.com/dangreco/uow/internal/unifiapi"
 )
 
 func main() {

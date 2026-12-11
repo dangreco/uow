@@ -8,8 +8,8 @@ import (
 	"os"
 	"time"
 
-	"github.com/antoniocosta/unifi-openwrt/internal/openwrt"
-	"github.com/antoniocosta/unifi-openwrt/internal/translate"
+	"github.com/dangreco/uow/internal/openwrt"
+	"github.com/dangreco/uow/internal/translate"
 )
 
 // A radio on "auto" that hostapd's channel selection leaves without a
