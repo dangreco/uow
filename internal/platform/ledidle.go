@@ -2,7 +2,10 @@
 
 package platform
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // LEDIdle is what the LED shows when nothing else is going on.
 type LEDIdle uint8
@@ -14,9 +17,9 @@ const (
 	LEDIdleRainbow
 )
 
-// ParseLEDIdle reads "off", "steady" or "rainbow".
+// ParseLEDIdle reads "off", "steady" or "rainbow", in any case.
 func ParseLEDIdle(s string) (LEDIdle, error) {
-	switch s {
+	switch strings.ToLower(s) {
 	case "off":
 		return LEDIdleOff, nil
 	case "steady":

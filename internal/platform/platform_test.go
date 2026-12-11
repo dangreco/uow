@@ -145,3 +145,14 @@ func TestBuiltinNeedsData(t *testing.T) {
 		t.Error("loaded without data/quirks")
 	}
 }
+
+func TestParseLEDIdle(t *testing.T) {
+	for in, want := range map[string]LEDIdle{"off": LEDIdleOff, "Steady": LEDIdleSteady, "RAINBOW": LEDIdleRainbow} {
+		if got, err := ParseLEDIdle(in); err != nil || got != want {
+			t.Errorf("ParseLEDIdle(%q) = %v, %v; want %v", in, got, err, want)
+		}
+	}
+	if _, err := ParseLEDIdle("blink"); err == nil {
+		t.Error("ParseLEDIdle(blink) succeeded")
+	}
+}
