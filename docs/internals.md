@@ -588,7 +588,7 @@ Two searches found no Ubiquiti page or community write-up with the formula. The 
 
 The daemon reports itself as one UniFi AP model (UCI `option model`, flag
 `-model`; default `U7PG2`, UniFi AP-AC-Pro). Code: `internal/persona`
-(personas, suggestion), `internal/inform/profile.go`.
+(personas, suggestion).
 
 ### Personas
 
@@ -737,8 +737,8 @@ U7PG2 WPA2 only and 40 MHz on 5 GHz. Changing capability words alone does not
 trigger a new provisioning; the next settings change does.
 
 The only full set of words is the UAP-AC-Pro one
-(`internal/inform/profile.go`, from a real U7PG2 on 6.8.2.15592 as recorded
-by open-unifi). `-profile-caps` (UCI `profile_caps`) claims it; the
+(`internal/persona/data/caps/base-ac-pro.yaml`, from a real U7PG2 on
+6.8.2.15592 as recorded by open-unifi). `-profile-caps` (UCI `profile_caps`) claims it; the
 translator then clamps what the hardware or the AP's hostapd cannot do. For
 any other model, `Persona.Profile` takes identity, firmware version and radios
 from the persona and the capability words from the caps set it names (the

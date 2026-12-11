@@ -28,9 +28,9 @@ Third-party material
    Copyright (c) 2026 Luca Becker.
    Its protocol documentation (docs/PROTOCOL*.md) informed the inform packet
    format, the controller replies and the system_cfg key names. The U7PG2
-   capability words in internal/inform/profile.go (fw_caps, fw2_caps,
-   wifi_caps, wifi_caps2, radio caps) are the values recorded in its test
-   harness for a real UAP-AC-Pro.
+   capability words in internal/persona/data/caps/base-ac-pro.yaml (fw_caps,
+   fw2_caps, wifi_caps, wifi_caps2, radio caps) are the values recorded in its
+   test harness for a real UAP-AC-Pro.
 
 No source code was copied from either project. Their source was read next
 to their documentation, and parts of this code follow it in structure and
