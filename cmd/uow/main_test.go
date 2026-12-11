@@ -4,6 +4,8 @@ package main
 
 import (
 	"net"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -88,4 +90,33 @@ func TestWaitWifiHealth(t *testing.T) {
 			t.Fatalf("got ok=%v why=%q calls=%d, want ok=false after 16 checks", ok, why, calls)
 		}
 	})
+}
+
+// The last-inform stamp is decimal Unix seconds + newline, written
+// atomically; the directory is created and an empty path turns it off.
+func TestWriteStamp(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "run", "uow", "last-inform")
+	if err := writeStamp(path, time.Unix(1797000000, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); string(b) != "1797000000\n" {
+		t.Fatalf("got %q", b)
+	}
+	if err := writeStamp(path, time.Unix(1797000010, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if b, _ := os.ReadFile(path); string(b) != "1797000010\n" {
+		t.Fatalf("second write: got %q", b)
+	}
+	if ents, _ := os.ReadDir(filepath.Dir(path)); len(ents) != 1 {
+		t.Fatalf("temp file left behind: %v", ents)
+	}
+	off := filepath.Join(dir, "off", "last-inform")
+	if err := writeStamp("", time.Unix(1, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Dir(off)); err == nil {
+		t.Fatal("empty path created files")
+	}
 }

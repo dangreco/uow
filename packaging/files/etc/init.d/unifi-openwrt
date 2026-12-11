@@ -38,7 +38,8 @@ start_service() {
 		-mac "$(cat /sys/class/net/br-lan/address)" \
 		-model "$model" -hostname "${hostname:-OpenWrt}" -url "$inform_url" -state "$STATE" \
 		-health-every 0 -ssh-listen ":$ssh_port" -stop-on-reset=false -portal-listen :8882 \
-		-locate-beep="$([ "$locate_beep" = 1 ] && echo true || echo false)"
+		-locate-beep="$([ "$locate_beep" = 1 ] && echo true || echo false)" \
+		-inform-stamp /var/run/uow/last-inform
 	[ "$apply" = 1 ] && procd_append_param command -apply
 	[ "$profile_caps" = 1 ] && procd_append_param command -profile-caps
 	[ "$mesh_uplink" = 1 ] && procd_append_param command -mesh-uplink

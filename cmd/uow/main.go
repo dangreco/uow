@@ -86,6 +86,7 @@ func main() {
 	ftOn := flag.Bool("ft-relay", true, "relay 802.11r key exchange and roam announcements between this AP and UniFi APs (daemon on the AP, kernel veth driver)")
 	ftVerbose := flag.Bool("ft-verbose", false, "log every relayed 802.11r frame and roam announcement")
 	maxErrors := flag.Int("max-errors", 0, "stop after this many bad answers in a row (0 = never: keep trying, up to a minute apart)")
+	informStamp := flag.String("inform-stamp", "", "file that gets the Unix time of the last successful inform while adopted (the AP's update script reads it); empty = off")
 	flag.Parse()
 	if h, _, err := net.SplitHostPort(*apAddr); err == nil {
 		apHost = h
@@ -373,10 +374,20 @@ func main() {
 	var clockChecked time.Time
 	acsChecked := time.Now()
 	lastFT := time.Now()
+	lastStampErr := ""
 	for {
 		cfgBefore := x.S.CfgVersion
 		liveInformURL.Store(x.S.InformURL)
 		next, ok := informOnce(x, client, statePath)
+		if ok && x.S.Adopted {
+			// Only an adopted, answered inform counts: a 404 while pending is ok too.
+			if err := writeStamp(*informStamp, time.Now()); err == nil {
+				lastStampErr = ""
+			} else if msg := err.Error(); msg != lastStampErr {
+				lastStampErr = msg
+				log.Printf("inform stamp: %v", err)
+			}
+		}
 		if ap != nil && time.Since(lastFT) >= 15*time.Second {
 			lastFT = time.Now()
 			if updateFTPeers(scans.siblingFT()) {
@@ -1630,4 +1641,34 @@ func roamAssist(ap *openwrt.Client, s *openwrt.Snapshot) {
 			log.Printf("roaming assistant: %v", err)
 		}
 	}
+}
+
+// writeStamp records t as decimal Unix seconds + newline in path, atomically
+// (temp file in the same directory, then rename). Empty path = off.
+func writeStamp(path string, t time.Time) error {
+	if path == "" {
+		return nil
+	}
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(dir, ".last-inform-*")
+	if err != nil {
+		return err
+	}
+	_, err = f.WriteString(strconv.FormatInt(t.Unix(), 10) + "\n")
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil {
+		err = os.Chmod(f.Name(), 0o644)
+	}
+	if err == nil {
+		err = os.Rename(f.Name(), path)
+	}
+	if err != nil {
+		os.Remove(f.Name())
+	}
+	return err
 }
