@@ -13,6 +13,13 @@ watch=${UOW_UPDATE_WAIT:-600}
 
 log() { logger -t uow-update "$*"; }
 
+# the inform check counts only informs after the settle point, so the watch
+# must last longer than the settle
+if ! [ "$watch" -gt "$settle" ] 2>/dev/null; then
+	log "UOW_UPDATE_WAIT ($watch) must be a number of seconds larger than UOW_UPDATE_SETTLE ($settle)"
+	exit 1
+fi
+
 # time of the last successful inform (decimal seconds), empty if unknown
 stamp_time() {
 	st=
@@ -117,7 +124,7 @@ elif [ "$enabled" = 1 ]; then
 	sleep "$settle"
 	pid=$(pidof /usr/bin/uow)
 	since=$(date +%s)
-	[ "$watch" -gt "$settle" ] && sleep $((watch - settle))
+	sleep $((watch - settle))
 	pid_end=$(pidof /usr/bin/uow)
 	if [ -z "$pid" ]; then
 		reason="the daemon is not running ${settle}s after the upgrade"

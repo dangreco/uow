@@ -219,7 +219,9 @@ under the tag `uow-update` (`logread -e uow-update`):
 
 The wait times can be changed for a manual run with the environment variables
 `UOW_UPDATE_SETTLE` (seconds, default 60) and `UOW_UPDATE_WAIT` (default 600), for
-example `UOW_UPDATE_WAIT=60 /usr/libexec/uow-update`. If `apk` fails to upgrade, or
+example `UOW_UPDATE_SETTLE=10 UOW_UPDATE_WAIT=90 /usr/libexec/uow-update`. The wait
+must be longer than the settle time, because only informs after the settle count;
+otherwise the script refuses to run. If `apk` fails to upgrade, or
 the rollback itself fails, the script logs it and exits with an error; the version
 left installed is the one `apk info unifi-openwrt` shows.
 
