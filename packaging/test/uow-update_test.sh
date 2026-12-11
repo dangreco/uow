@@ -353,13 +353,24 @@ timing_overrides() {
 	expect installed "$(installed)" 0.4.0-r1
 }
 
+# a wait no longer than the settle leaves no time for an inform: refused up front
+wait_not_longer_than_settle() {
+	setup
+	UOW_UPDATE_SETTLE=60; UOW_UPDATE_WAIT=60; export UOW_UPDATE_SETTLE UOW_UPDATE_WAIT
+	run; rc=$?
+	expect rc "$rc" 1
+	check "wait = settle" "" "" "UOW_UPDATE_WAIT (60) must be a number of seconds larger than UOW_UPDATE_SETTLE (60)"
+	expect "apk calls" "$(cat "$W/apk.log")" ""
+	expect installed "$(installed)" 0.3.1-r1
+}
+
 for t in newer_available_healthy daemon_respawned daemon_down_after_settle \
 	informed_before_not_after old_daemon_informs_during_install \
 	no_inform_before candidate_in_failed_list \
 	installed_newer_than_feed auto_update_off lock_busy installed_not_in_feed \
 	upgrade_fails upgrade_changes_nothing upgrade_fails_after_install_healthy \
 	upgrade_fails_after_install_unhealthy daemon_disabled daemon_down_before \
-	timing_overrides; do
+	timing_overrides wait_not_longer_than_settle; do
 	"$t"
 done
 t=
