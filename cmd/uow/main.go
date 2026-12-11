@@ -138,6 +138,7 @@ func main() {
 		}
 	} else {
 		ap = openwrt.NewClient(openwrt.Target{Addr: *apAddr, User: *apUser, KeyFile: *apKey, KnownHosts: *apKH})
+		ap.MediaTek = model.MediaTek()
 		defer ap.Close()
 		if snap, err = ap.Collect(); err != nil {
 			log.Fatalf("reading the AP: %v", err)

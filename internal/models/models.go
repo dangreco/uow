@@ -73,6 +73,16 @@ var rearUplink = map[string]int{"U6IW": 5, "UAIW6": 5, "U6ENTIW": 5, "UHDIW": 5,
 // is port 1, as on the AC Pro.
 func (m Model) RearUplinkPort() int { return rearUplink[m.Code] }
 
+// mediaTek: the models whose chip the controller's model table lists as
+// MediaTek (Network 10.6). It builds their config with its MediaTek
+// builder, which names each VAP after its radio (see
+// openwrt.Snapshot.MediaTek).
+var mediaTek = map[string]bool{"U7NHD": true, "UAE6": true, "UAIW6": true, "UAL6": true, "UALR6": true,
+	"UALRPL6": true, "UAM6": true, "UAPA6B3": true, "UAPL6": true, "UDMB": true, "UFLHD": true, "UHDIW": true}
+
+// MediaTek reports whether the controller configures m as a MediaTek AP.
+func (m Model) MediaTek() bool { return mediaTek[m.Code] }
+
 func (m Model) Bands() string {
 	var b []string
 	for _, r := range m.Radios {

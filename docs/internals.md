@@ -328,9 +328,10 @@ own scan interface `uowscan*` is skipped.
 ### Radios: `radio_table`
 
 One row per phy, named `wifi0`, `wifi1`, ... (`ng` = 2.4 GHz, `na` = 5 GHz,
-`6e` = 6 GHz). Fields: `name`, `radio`, `channel`, `ht`, `tx_power`,
-`min_txpower` / `max_txpower`, `nss`, `radio_caps`, `is_11ac`, `has_dfs`, ...
-from the model profile and the hardware.
+`6e` = 6 GHz), or `ra0` and `rai0` for a MediaTek model (see
+[Radios](#radios-radio_table-1) below). Fields: `name`, `radio`, `channel`,
+`ht`, `tx_power`, `min_txpower` / `max_txpower`, `nss`, `radio_caps`,
+`is_11ac`, `has_dfs`, ... from the model profile and the hardware.
 
 Channel use goes in **`radio_table[].athstats`** (`cu_total`, `cu_self_rx`,
 `cu_self_tx`, `cu_interf`, percent), not `radio_table_stats`: That is what the
@@ -346,7 +347,7 @@ and channel use never updates in the controller.
 ### VAPs and clients: `vap_table`
 
 One row per AP interface, named after the controller's devname for that
-WLAN and radio (`wireless.N.devname`, e.g. `wifi0ap0`), else `ath0`, `ath1`,
+WLAN and radio (`wireless.N.devname`, e.g. `wifi0ap0`, `ra1`), else `ath0`, `ath1`,
 ... across radios. Fields: `state: "RUN"` (anything else counts as not
 running), `essid`, `bssid`, `radio`, `radio_name`, `channel`, `up`, `usage`
 (`user`; `uplink` for the mesh uplink), `is_guest`, `id` (the WLAN id from
@@ -389,6 +390,18 @@ interface on no channel (frequency 0) takes the band of its `wifi-device`.
 The radios are named `wifiN` in band order (2.4, 5, 6 GHz) and, within a
 band, by `wifi-device` section, so the names do not move when an idle radio
 comes up.
+
+The controller names VAPs after their radio, and how depends on the chip
+its model table gives the model (Network 10.6). For a Qualcomm model, radio
+`wifiN` gets VAPs `wifiNap0`, `wifiNap1`, ... For a MediaTek model (U6+,
+U6 Lite, U6 LR, nanoHD, Flex HD and others; `models.Model.MediaTek`) a VAP
+is the radio name without its last character plus the VAP's index on that
+radio. `wifi0` and `wifi1` would both give `wifi0`, `wifi1`, ..., so one
+devname would name VAPs on both radios and a WLAN's VLAN bridge would take
+another WLAN's VAPs. A MediaTek model's radios are therefore named as on a
+MediaTek UAP: `ra0` (2.4 GHz) and `rai0` (5 GHz), with VAPs `ra0`, `ra1`,
+... and `rai0`, `rai1`, ... A radio the model has no name for (a second
+5 GHz, 6 GHz) is `wifiN0`, whose VAPs `wifiN0`, `wifiN1`, ... are its own.
 
 ### Ports: `if_table`, `port_table`
 

@@ -61,9 +61,10 @@ func (ra *RoamAssist) Step(thr map[string]int, s *Snapshot, now time.Time, info 
 		}
 	}
 	read := map[string]*BSSInfo{} // nil: hostapd did not answer
+	names := s.radioNames()
 	for i, r := range s.Radios {
 		for _, v := range r.VAPs {
-			t, ok := thr[v.SSID+"|"+fmt.Sprintf("wifi%d", i)]
+			t, ok := thr[v.SSID+"|"+names[i]]
 			if !ok || v.Mode != "Master" {
 				continue
 			}

@@ -38,3 +38,13 @@ func TestRearUplinkPort(t *testing.T) {
 		}
 	}
 }
+
+// The models the controller configures with its MediaTek builder.
+func TestMediaTek(t *testing.T) {
+	for code, want := range map[string]bool{"UAPL6": true, "UAL6": true, "UFLHD": true, "U7PG2": false, "U6ENT": false, "U7PRO": false} {
+		m, ok := Lookup(code)
+		if !ok || m.MediaTek() != want {
+			t.Errorf("%s: MediaTek = %v (found %v), want %v", code, m.MediaTek(), ok, want)
+		}
+	}
+}

@@ -30,7 +30,7 @@ type RadioCaps struct {
 // per SSID and the device name (athN) per SSID and radio.
 type CfgInfo struct {
 	IDs     map[string]string // ssid -> wlan id
-	DevName map[string]string // ssid + "|" + radio name (wifiN) -> athN
+	DevName map[string]string // ssid + "|" + radio name (radioNames) -> devname
 	// GuestVAP: devnames of guest VAPs (aaa.N.is_guest). Authorized: guest
 	// MACs the portal let in (filled by the daemon).
 	GuestVAP   map[string]bool
@@ -157,8 +157,9 @@ func (s *Snapshot) Fields(prev *Snapshot, info CfgInfo, caps map[string]RadioCap
 
 	var radios, rstats, vaps []map[string]any
 	var nsta, nextAth, allSat int
+	names := s.radioNames()
 	for i, r := range s.Radios {
-		name := fmt.Sprintf("wifi%d", i)
+		name := names[i]
 		ht := fmt.Sprintf("%d", r.Width)
 		radios = append(radios, map[string]any{
 			"name": name, "radio": r.Band, "channel": r.Channel, "ht": ht,
@@ -574,10 +575,36 @@ func WLANIDs(systemCfg string) map[string]string {
 	return out
 }
 
-// RadioNames maps the radio names we report (wifiN, by position) to the UCI
-// band of that radio ("2g"/"5g").
+// radioNames are the radio names we report, by position in s.Radios. The
+// controller names each VAP after its radio. On a Qualcomm model radio
+// wifiN gets wifiNap0, wifiNap1, ... On a MediaTek model a VAP is the radio
+// name without its last character plus the VAP's index on the radio, so
+// wifi0 and wifi1 would both give wifi0, wifi1, ... There the radios are
+// ra0 (2.4 GHz) and rai0 (5 GHz), as on a MediaTek UAP, and a radio the
+// model does not have (a second 5 GHz, 6 GHz) is wifiN0, whose VAPs
+// wifiN0, wifiN1, ... no other radio's VAP can be.
+func (s *Snapshot) radioNames() []string {
+	names := make([]string, len(s.Radios))
+	taken := map[string]bool{}
+	for i, r := range s.Radios {
+		names[i] = fmt.Sprintf("wifi%d", i)
+		if !s.MediaTek {
+			continue
+		}
+		n := map[string]string{"ng": "ra0", "na": "rai0"}[r.Band]
+		if n == "" || taken[n] {
+			n = fmt.Sprintf("wifi%d0", i)
+		}
+		names[i], taken[n] = n, true
+	}
+	return names
+}
+
+// RadioNames maps the radio names we report (radioNames) to the UCI band
+// of that radio ("2g"/"5g").
 func (s *Snapshot) RadioNames() map[string]string {
 	m := map[string]string{}
+	names := s.radioNames()
 	for i, r := range s.Radios {
 		b := "5g"
 		switch r.Band {
@@ -586,30 +613,32 @@ func (s *Snapshot) RadioNames() map[string]string {
 		case "6e":
 			b = "6g"
 		}
-		m[fmt.Sprintf("wifi%d", i)] = b
+		m[names[i]] = b
 	}
 	return m
 }
 
-// RadioSections maps the radio names we report (wifiN) to their UCI
+// RadioSections maps the radio names we report (radioNames) to their UCI
 // wifi-device, for radios whose device is known.
 func (s *Snapshot) RadioSections() map[string]string {
 	m := map[string]string{}
+	names := s.radioNames()
 	for i, r := range s.Radios {
 		if r.Section != "" {
-			m[fmt.Sprintf("wifi%d", i)] = r.Section
+			m[names[i]] = r.Section
 		}
 	}
 	return m
 }
 
-// RadioTxPower maps the radio names we report (wifiN) to the {min, max} dBm
-// the hardware offers, for radios where it is known.
+// RadioTxPower maps the radio names we report (radioNames) to the {min,
+// max} dBm the hardware offers, for radios where it is known.
 func (s *Snapshot) RadioTxPower() map[string][2]int {
 	m := map[string][2]int{}
+	names := s.radioNames()
 	for i, r := range s.Radios {
 		if r.TxMax > 0 {
-			m[fmt.Sprintf("wifi%d", i)] = [2]int{r.TxMin, r.TxMax}
+			m[names[i]] = [2]int{r.TxMin, r.TxMax}
 		}
 	}
 	return m

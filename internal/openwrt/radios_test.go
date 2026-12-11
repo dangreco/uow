@@ -245,3 +245,84 @@ radio1 phy1
 		t.Errorf("two wifi-devices on phy1: %d radios, want 3", len(s.Radios))
 	}
 }
+
+// Adopted as a MediaTek model (U6+), the controller names each VAP after
+// its radio: The radio name without its last character plus the VAP's
+// index on the radio. Radios named wifi0 and wifi1 gave both radios' VAPs
+// the devnames wifi0, wifi1, ..., so a devname named three interfaces and
+// a WLAN's VLAN bridge picked up another WLAN's VAPs. A MediaTek UAP names
+// its radios ra0 (2.4 GHz) and rai0 (5 GHz).
+func TestRadioNamesMediaTek(t *testing.T) {
+	out := `=== board
+{"hostname":"ap","model":"m","release":{"description":"OpenWrt"}}
+=== iface phy0-ap0 phy0
+{"ssid":"home","bssid":"02:00:00:00:00:00","mode":"Master","channel":1,"frequency":2412}
+=== assoc phy0-ap0
+{"results":[]}
+=== iface phy0-ap1 phy0
+{"ssid":"guest","bssid":"02:00:00:00:00:01","mode":"Master","channel":1,"frequency":2412}
+=== assoc phy0-ap1
+{"results":[]}
+=== iface phy1-ap0 phy1
+{"ssid":"home","bssid":"02:00:00:00:00:10","mode":"Master","channel":36,"frequency":5180}
+=== assoc phy1-ap0
+{"results":[]}
+=== iface phy1-ap1 phy1
+{"ssid":"guest","bssid":"02:00:00:00:00:11","mode":"Master","channel":36,"frequency":5180}
+=== assoc phy1-ap1
+{"results":[]}
+`
+	s, err := Parse([]byte(out), time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.MediaTek = true
+	if got, want := s.RadioNames(), map[string]string{"ra0": "2g", "rai0": "5g"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("radios = %v, want %v", got, want)
+	}
+	// system_cfg as the controller's MediaTek builder writes it
+	info := InfoFromCfg(`wireless.1.ssid=home
+wireless.1.parent=ra0
+wireless.1.devname=ra0
+wireless.2.ssid=guest
+wireless.2.parent=ra0
+wireless.2.devname=ra1
+wireless.3.ssid=home
+wireless.3.parent=rai0
+wireless.3.devname=rai0
+wireless.4.ssid=guest
+wireless.4.parent=rai0
+wireless.4.devname=rai1
+`)
+	want := map[string]string{"ra0": "phy0-ap0", "ra1": "phy0-ap1", "rai0": "phy1-ap0", "rai1": "phy1-ap1"}
+	if got := s.IfnamesByDevname(info); !reflect.DeepEqual(got, want) {
+		t.Errorf("ifnames = %v, want %v", got, want)
+	}
+	f := s.Fields(nil, info, nil)
+	var radios, vaps []string
+	for _, r := range f["radio_table"].([]map[string]any) {
+		radios = append(radios, r["name"].(string))
+	}
+	for _, v := range f["vap_table"].([]map[string]any) {
+		vaps = append(vaps, v["name"].(string)+"@"+v["radio_name"].(string))
+	}
+	if got := strings.Join(radios, " "); got != "ra0 rai0" {
+		t.Errorf("radio_table names = %s", got)
+	}
+	if got := strings.Join(vaps, " "); got != "ra0@ra0 ra1@ra0 rai0@rai0 rai1@rai0" {
+		t.Errorf("vap_table names = %s", got)
+	}
+
+	// a radio the model does not have (a second 5 GHz): a name of its own
+	// whose VAP devnames (wifi20, wifi21, ...) collide with no other radio's
+	s.Radios = append(s.Radios, Radio{Band: "na"})
+	if got, want := s.RadioNames(), map[string]string{"ra0": "2g", "rai0": "5g", "wifi20": "5g"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("three radios = %v, want %v", got, want)
+	}
+
+	// a Qualcomm model keeps wifiN: its VAPs are wifiNapM
+	s.MediaTek = false
+	if got, want := s.RadioNames(), map[string]string{"wifi0": "2g", "wifi1": "5g", "wifi2": "5g"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Qualcomm radios = %v, want %v", got, want)
+	}
+}

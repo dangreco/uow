@@ -13,12 +13,13 @@ import (
 	"github.com/antoniocosta/unifi-openwrt/internal/translate"
 )
 
-// IfnamesByDevname maps the controller's VAP devnames (wifi0ap5) to the AP's
-// interfaces (phy0-ap2), through system_cfg's ssid|radio -> devname.
+// IfnamesByDevname maps the controller's VAP devnames (wifi0ap5, ra1) to the
+// AP's interfaces (phy0-ap2), through system_cfg's ssid|radio -> devname.
 func (s *Snapshot) IfnamesByDevname(info CfgInfo) map[string]string {
 	m := map[string]string{}
+	names := s.radioNames()
 	for i, r := range s.Radios {
-		radio := fmt.Sprintf("wifi%d", i)
+		radio := names[i]
 		for _, v := range r.VAPs {
 			if d := info.DevName[v.SSID+"|"+radio]; d != "" {
 				m[d] = v.Iface
