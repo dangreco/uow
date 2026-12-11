@@ -57,6 +57,41 @@ func TestAdoptionViaMgmtCfg(t *testing.T) {
 	}
 }
 
+// Once adopted, the real AP's radio_table_stats and sys_stats go out, not
+// the U7PG2 defaults: The defaults named the radios wifi0 and wifi1 on every
+// model, and a MediaTek model's controller then kept radios that the AP
+// does not have.
+func TestAdoptedPayloadKeepsAPStats(t *testing.T) {
+	x := newSession(t)
+	x.S.Adopted = true
+	x.Extra = func() map[string]any {
+		return map[string]any{
+			"radio_table_stats": []map[string]any{{"name": "ra0"}, {"name": "rai0"}},
+			"sys_stats":         map[string]any{"mem_total": 1},
+		}
+	}
+	js, _ := x.Payload(time.Now())
+	var m struct {
+		Stats []struct{ Name string } `json:"radio_table_stats"`
+		Sys   map[string]any          `json:"sys_stats"`
+	}
+	json.Unmarshal(js, &m)
+	if len(m.Stats) != 2 || m.Stats[0].Name != "ra0" || m.Stats[1].Name != "rai0" {
+		t.Errorf("radio_table_stats = %+v, want the AP's ra0 and rai0", m.Stats)
+	}
+	if m.Sys["mem_total"] != 1.0 {
+		t.Errorf("sys_stats = %v, want the AP's", m.Sys)
+	}
+
+	// without an AP (emulation) the defaults stay
+	x.Extra = nil
+	js, _ = x.Payload(time.Now())
+	json.Unmarshal(js, &m)
+	if len(m.Stats) != 2 || m.Stats[0].Name != "wifi0" || m.Sys["mem_total"] == 1.0 {
+		t.Errorf("no AP: radio_table_stats = %+v, sys_stats = %v", m.Stats, m.Sys)
+	}
+}
+
 // A later mgmt_cfg must not replace an adopted key (stuck-adopt bug).
 func TestAuthkeyOnlyFromDefault(t *testing.T) {
 	x := newSession(t)
