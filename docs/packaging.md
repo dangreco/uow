@@ -99,6 +99,138 @@ takes over `/usr/bin/uow` and `/etc/init.d/unifi-openwrt`. apk protects files un
 `/etc`, so an existing `/etc/config/unifi-openwrt` that differs from the packaged one is
 kept, and the package's version is saved next to it as `.apk-new`.
 
+### The apk feed
+
+Every release is published as a signed apk repository on GitHub Pages,
+`https://dangreco.github.io/uow/`, rebuilt by `tools/mkfeed.sh` (the `feed`
+workflow) from the GitHub Releases after each stable, beta and nightly release:
+
+```
+<channel>/<arch>/unifi-openwrt_<version>_<arch>.apk
+<channel>/<arch>/packages.adb      the signed index
+keys/uow.pem                       the public key
+index.html                         the bootstrap commands
+```
+
+`<channel>` is `stable`, `beta` or `nightly`; `<arch>` is an OpenWrt arch as in
+`/etc/apk/arch` (the ten that `tools/mkapk.sh` builds, for example
+`aarch64_cortex-a53`). An AP's repository line is
+`https://dangreco.github.io/uow/<channel>/<arch>/packages.adb`. To add it by hand
+(the package writes this line itself once installed, see below):
+
+```sh
+wget -O /etc/apk/keys/uow.pem https://dangreco.github.io/uow/keys/uow.pem
+mkdir -p /etc/apk/repositories.d
+echo "https://dangreco.github.io/uow/beta/$(cat /etc/apk/arch)/packages.adb" > /etc/apk/repositories.d/uow.list
+apk update && apk add unifi-openwrt
+```
+
+Each channel keeps the last 5 versions, so an AP can still reinstall the version it
+had after newer ones appeared. A release that has no `unifi-openwrt` apk attached
+is left out of the feed with a warning.
+
+#### Signing
+
+The index (`packages.adb`) is signed with an ECDSA P-256 key, the same kind as
+OpenWrt 25.12's own package key. The apks in the releases are unsigned; a device
+trusts the signed index, which carries their checksums. The public half is
+`packaging/files/etc/apk/keys/uow.pem`: The package installs it as
+`/etc/apk/keys/uow.pem` (the installer bundle does too) and the feed serves it at
+`keys/uow.pem`. The private half is the repository secret `APK_SIGNING_KEY`, used
+only by the `feed` workflow, and is never in the repository.
+
+#### Channels
+
+| Channel | Holds | Reached by |
+|---|---|---|
+| `stable` | Stable releases | Promoting a beta to `main`, then the stable release |
+| `beta` | Betas and stable releases | Merging release-please's beta pull request on `dev` |
+| `nightly` | The nightly build, betas and stable releases | The nightly workflow, from `dev` |
+
+A channel lists the newest versions of everything below it, so an AP on a faster
+channel is never behind one on a slower channel.
+
+- **Beta**: release-please keeps a beta pull request open on `dev`. Merging it
+  creates the tag `vX.Y.Z-beta.N` and a GitHub pre-release; the release workflow
+  builds the binaries, one apk per arch and the installer bundle, attaches them with
+  `SHA256SUMS`, and the feed is rebuilt.
+- **Stable**: the Promote workflow opens a pull request from `release/vX.Y.Z`
+  (cut at a beta tag) into `main`. Merging it lets release-please open the stable
+  release pull request on `main`; merging that creates the tag `vX.Y.Z`, builds and
+  publishes the same way, and rebuilds the feed. A sync pull request then brings
+  `main` back into `dev`.
+- **Nightly**: every day at 07:00 UTC, when `dev` changed since the last build, the
+  rolling `nightly` pre-release is updated with a new build and the feed is rebuilt.
+  The release keeps the files of its last 5 builds. Its apk versions sort above the
+  release they are based on and below the next beta or stable release.
+
+Apk versions are the release version with `-beta.N` written `_betaN`, a revision
+`-r1`, and `_p<YYYYMMDDHHMM>` for a nightly: `0.4.0_beta1-r1`,
+`0.4.0_beta1_p202612110700-r1`. `apk policy unifi-openwrt` lists what the feed offers.
+
+### Update and rollback
+
+The package's init script (`/etc/init.d/unifi-openwrt`) keeps two things in line
+with `/etc/config/unifi-openwrt` every time the service starts or is reloaded,
+also while the daemon is disabled:
+
+- `/etc/apk/repositories.d/uow.list` holds the feed line for `option channel`
+  (`stable`, `beta` or `nightly`; anything else is logged and treated as `stable`)
+  and the AP's arch. Removing the package removes the file.
+- With `option auto_update '1'` (the default) root's crontab has the line
+  `<minute> <hour> * * * /usr/libexec/uow-update`. The hour is 3 or 4 (the last
+  byte of the `br-lan` MAC is even or odd), the minute is the second-to-last byte
+  modulo 60, in the AP's time zone. With `'0'` the line is removed. Removing the
+  package removes it too.
+
+After changing either option, run `/etc/init.d/unifi-openwrt restart`.
+
+`/usr/libexec/uow-update` does the following, and logs each step to the system log
+under the tag `uow-update` (`logread -e uow-update`):
+
+1. Exits when `auto_update` is off, or when another run holds its lock.
+2. Runs `apk update`, then reads `apk policy unifi-openwrt`. If no repository
+   offers a version newer than the installed one, it logs `up to date` and stops.
+   It also stops if the offered version failed its health check before (see
+   below), or if the installed version is no longer in the feed, because the
+   rollback needs it (then run `apk add -u unifi-openwrt` once by hand).
+3. Upgrades with `apk add -u unifi-openwrt`. The package's upgrade script restarts
+   a running daemon.
+4. Watches the new daemon, when it is enabled and was running before the upgrade
+   (otherwise a successful install is enough). It is healthy when its process is
+   still the same 60 seconds after the upgrade and 10 minutes after it (it did not
+   die or get respawned), and, if it had informed the controller within the 10
+   minutes before the upgrade, when it has informed again since (the daemon writes
+   the time of each successful inform to `/var/run/uow/last-inform`).
+5. If it is unhealthy, it appends the version to `/etc/unifi-openwrt/update-failed`,
+   reinstalls the previous version from the feed with
+   `apk add unifi-openwrt=<previous>` and logs `rolled back`. A version in that
+   file is not tried again; the next newer one is.
+
+The wait times can be changed for a manual run with the environment variables
+`UOW_UPDATE_SETTLE` (seconds, default 60) and `UOW_UPDATE_WAIT` (default 600), for
+example `UOW_UPDATE_WAIT=60 /usr/libexec/uow-update`. If `apk` fails to upgrade, or
+the rollback itself fails, the script logs it and exits with an error; the version
+left installed is the one `apk info unifi-openwrt` shows.
+
+The script only upgrades: Switching the channel to a slower one does not downgrade
+the AP. It needs `apk`; on opkg systems (installer bundle) set
+`auto_update '0'`.
+
+### Downgrade by hand
+
+Reinstall any version the channel still lists (`apk policy unifi-openwrt` shows
+them):
+
+```sh
+apk add unifi-openwrt=<version>     # for example 0.4.0_beta1-r1
+```
+
+The next daily update upgrades it again as soon as the channel offers something
+newer, so set `uci set unifi-openwrt.main.auto_update='0'` (then `uci commit
+unifi-openwrt` and `/etc/init.d/unifi-openwrt restart`) if the older version is
+meant to stay.
+
 ### OpenWrt SDK or feed
 
 `packaging/openwrt/unifi-openwrt/Makefile` is a standard OpenWrt package Makefile

@@ -44,27 +44,50 @@ device.
 
 ## Setup: Point it at your AP, pick a model, click Adopt
 
-1. **Install the package** (OpenWrt 25.12+): Build it with `tools/build.sh`
-   and `tools/mkapk.sh` (see [docs/packaging.md](docs/packaging.md)), copy
-   the `.apk` for your AP's architecture (`cat /etc/apk/arch`) to the AP and run
-   `apk add --allow-untrusted ./unifi-openwrt_*.apk`. Then go to step 3.
-   The package does not swap a basic `wpad` for the full one: It prints the
-   command if you have the basic one.
+1. **Install the package** (OpenWrt 25.12+, apk) from the signed apk feed at
+   `https://dangreco.github.io/uow/`. On the AP, once: Fetch the feed's public
+   key, add the feed line for your channel (see
+   [Channels and automatic updates](#channels-and-automatic-updates); `stable`
+   has no release yet, so use `beta` for now) and install:
 
-   **Or** run `tools/build.sh` and copy `dist/openwrt/` (with `bin/`, `files/` and `install.sh`) to the
-   AP, for example to `/tmp/uow`, and use the installer (older OpenWrt with
-   opkg works too).
+   ```sh
+   wget -O /etc/apk/keys/uow.pem https://dangreco.github.io/uow/keys/uow.pem
+   mkdir -p /etc/apk/repositories.d
+   echo "https://dangreco.github.io/uow/beta/$(cat /etc/apk/arch)/packages.adb" > /etc/apk/repositories.d/uow.list
+   apk update && apk add unifi-openwrt
+   ```
+
+   The package keeps the feed line for the channel set in
+   `/etc/config/unifi-openwrt` and updates itself daily; both are described
+   below. Then go to step 3. The package does not swap a basic `wpad` for the
+   full one: It prints the command if you have the basic one.
+
+   **Or** download `unifi-openwrt_<version>_<arch>.apk` (`cat /etc/apk/arch`
+   names your arch) from the [releases](https://github.com/dangreco/uow/releases),
+   copy it to the AP and run `apk add --allow-untrusted ./unifi-openwrt_*.apk`;
+   or build one yourself with `tools/build.sh` and `tools/mkapk.sh` (see
+   [docs/packaging.md](docs/packaging.md)). Then go to step 3.
+
+   **Or, for older OpenWrt (opkg) or an arch without a package,** use the
+   installer bundle: Download `uow-openwrt-installer-<version>.tar.gz` from
+   the releases (it holds `install.sh`, `bin/` with the daemon for armv7,
+   aarch64, mipsel, mips and x86_64, and `files/`), copy it to the AP and
+   unpack it, for example in `/tmp`. Or run `tools/build.sh` and copy
+   `dist/openwrt/` instead.
 2. **Install** with the installer (skip this with the package):
 
    ```sh
-   cd /tmp/uow && sh install.sh
+   cd /tmp/uow-openwrt-installer-<version> && sh install.sh
    ```
 
    The installer checks free flash, replaces a basic `wpad` with the full
    one from the package feed (and restores it on failure), adds the packages
    listed under [Requirements](#requirements), installs `/usr/bin/uow`,
    `/etc/init.d/unifi-openwrt` and `/etc/config/unifi-openwrt` (an existing
-   config is kept), and prints the closest UniFi models.
+   config is kept), and prints the closest UniFi models. Automatic updates
+   work through apk only: With opkg run
+   `uci set unifi-openwrt.main.auto_update='0'; uci commit unifi-openwrt`,
+   and update by unpacking a newer bundle and running `install.sh` again.
 3. **Pick a model.** `uow -models` lists all of them; `uow -ap local
    -suggest` ranks them for this AP (same bands, then Wi-Fi generation, then
    streams). `U7PG2` is the only one with measured capability data.
@@ -88,7 +111,8 @@ device.
    [What works](#what-works)), `uplink_port` (the port that is always the
    uplink, e.g. `wan`; VLANs are tagged on it too), `console` (one more address that may adopt over SSH;
    the controller in the inform URL always may), `ft_relay` (fast roaming
-   with UniFi APs, on by default) and `ft_verbose`.
+   with UniFi APs, on by default), `ft_verbose`, and `channel` and
+   `auto_update` (see below).
 5. **Adopt.** The AP shows up in the UniFi as pending adoption, with the
    chosen model's name. Click Adopt.
 6. **Watch the log:** `logread -e uow`. It shows the adoption, every plan of
@@ -98,6 +122,44 @@ device.
 To stop managing the AP: Remove it in the UniFi (the daemon goes back to
 pending; OpenWrt and its Wi-Fi are not reset), then
 `/etc/init.d/unifi-openwrt disable; /etc/init.d/unifi-openwrt stop`.
+
+### Channels and automatic updates
+
+The feed has three channels, set with `option channel` in
+`/etc/config/unifi-openwrt` (default `stable`):
+
+| Channel | What it follows |
+|---|---|
+| `stable` | Stable releases (`vX.Y.Z`), promoted from a beta. The channel is empty until the first stable release |
+| `beta` | Betas (`vX.Y.Z-beta.N`) from the `dev` branch, and stable releases: The newer of the two |
+| `nightly` | A build of `dev` every night, when it changed, and betas and stable releases: The newest of them. It is untested: Use it to try a fix |
+
+A channel is never behind a slower one. Each channel keeps its last 5 versions.
+
+The package writes the feed line for the channel to
+`/etc/apk/repositories.d/uow.list` (an unknown channel name is treated as
+`stable`) and, with `auto_update '1'` (the default), a cron line that runs
+`/usr/libexec/uow-update` once a day between 03:00 and 04:59 AP time, at a
+minute and hour taken from the AP's MAC address so the APs do not all update
+at once. The script updates `unifi-openwrt` when the channel offers a newer
+version, then watches the new daemon: If it is not running, restarted, or
+stopped informing the controller, the script reinstalls the previous version
+and does not try the failed one again. Details are in
+[docs/packaging.md](docs/packaging.md#update-and-rollback). Look at what it did
+with `logread -e uow-update`.
+
+```sh
+uci set unifi-openwrt.main.auto_update='0'   # no automatic updates (apk only)
+uci set unifi-openwrt.main.channel='beta'    # stable, beta or nightly
+uci commit unifi-openwrt
+/etc/init.d/unifi-openwrt restart            # rewrites the feed line and the cron line
+apk update && apk add -u unifi-openwrt       # update now, by hand
+```
+
+An update restarts the daemon; the AP stays adopted. Switching to a slower
+channel does not downgrade: The AP keeps its version until that channel
+passes it. To go back to an older version, see
+[docs/packaging.md](docs/packaging.md#downgrade-by-hand).
 
 ## Tested devices
 
