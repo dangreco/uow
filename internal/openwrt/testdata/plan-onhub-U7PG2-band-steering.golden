@@ -76,3 +76,17 @@ new wifi-iface unifi_radio1_4 for "iot" on radio1
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "prefer_5g",
+	"Devnames": [
+		"wifi0ap0",
+		"wifi1ap0"
+	]
+}
+# roam
+{
+	"home|wifi1": -75
+}
+# qos
+null

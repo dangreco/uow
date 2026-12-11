@@ -76,3 +76,23 @@ new wifi-iface unifi_radio1_4 for "iot" on radio1
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+[
+	{
+		"Devname": "wifi0ap1",
+		"DownKbps": 20000,
+		"UpKbps": 5000
+	},
+	{
+		"Devname": "wifi1ap1",
+		"DownKbps": 20000,
+		"UpKbps": 2000
+	}
+]

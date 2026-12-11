@@ -106,3 +106,12 @@ vlan 20: bridge br-uow20 over eth0.20, no address on the AP
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

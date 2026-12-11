@@ -26,7 +26,7 @@ func TestGoldenDeviceFields(t *testing.T) {
 			Hostname:     "OpenWrt",
 			InformURL:    "http://192.0.2.1:8080/inform",
 			Uptime:       100,
-			Time:         1794500000,
+			Time:         1796947200,
 			Radios:       inform.DefaultU7PG2Radios(),
 			Model:        p.Model,
 			ModelDisplay: p.Display,

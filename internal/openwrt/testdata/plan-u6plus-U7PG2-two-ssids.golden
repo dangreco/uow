@@ -75,7 +75,6 @@ unifi_radio1_5 ("ssid-3") is not in the controller's config: would be disabled
 unifi_radio1_6 ("ssid-4") is not in the controller's config: would be disabled
 unifi_radio1_7 ("ssid-5") is not in the controller's config: would be disabled
 # skipped
-mesh
 # schedules
 # acls
 {
@@ -98,3 +97,12 @@ mesh
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

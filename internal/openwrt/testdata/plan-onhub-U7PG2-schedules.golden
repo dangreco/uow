@@ -98,3 +98,12 @@ new wifi-iface unifi_radio1_4 for "iot" on radio1
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

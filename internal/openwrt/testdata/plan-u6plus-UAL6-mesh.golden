@@ -99,3 +99,12 @@ mesh
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

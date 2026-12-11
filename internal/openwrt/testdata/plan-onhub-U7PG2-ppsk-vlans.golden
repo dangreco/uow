@@ -74,3 +74,12 @@ vlan 30: bridge br-uow30 over lan1.30, no address on the AP
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

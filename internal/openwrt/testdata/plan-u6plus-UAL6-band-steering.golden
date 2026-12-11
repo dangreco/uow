@@ -97,3 +97,17 @@ unifi_radio1_7 ("ssid-5") is not in the controller's config: would be disabled
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "prefer_5g",
+	"Devnames": [
+		"ra0",
+		"rai0"
+	]
+}
+# roam
+{
+	"home|rai0": -75
+}
+# qos
+null

@@ -54,7 +54,6 @@ new wifi-iface unifi_radio0_3 for "iot" on radio0
 new wifi-iface unifi_radio1_2 for "home" on radio1
 new wifi-iface unifi_radio1_4 for "iot" on radio1
 # skipped
-mesh
 # schedules
 # acls
 {
@@ -77,3 +76,12 @@ mesh
 	"Policy": "",
 	"MACs": null
 }
+# steering
+{
+	"Mode": "",
+	"Devnames": null
+}
+# roam
+{}
+# qos
+null

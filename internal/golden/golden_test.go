@@ -4,6 +4,8 @@ package golden
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -19,7 +21,25 @@ func (r *recorder) Errorf(format string, args ...any) {
 	r.msgs = append(r.msgs, fmt.Sprintf(format, args...))
 }
 
+// isolated runs a test in a temp directory holding testdata/match.golden, with
+// -update off, so these tests neither depend on nor rewrite real golden files.
+func isolated(t *testing.T) {
+	t.Helper()
+	old := *update
+	*update = false
+	t.Cleanup(func() { *update = old })
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "testdata"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "testdata", "match.golden"), []byte("one\ntwo\nthree\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+}
+
 func TestAssertMatches(t *testing.T) {
+	isolated(t)
 	r := &recorder{TB: t}
 	Assert(r, "match", []byte("one\ntwo\nthree\n"))
 	if len(r.msgs) != 0 {
@@ -28,6 +48,7 @@ func TestAssertMatches(t *testing.T) {
 }
 
 func TestAssertReportsLine(t *testing.T) {
+	isolated(t)
 	r := &recorder{TB: t}
 	Assert(r, "match", []byte("one\nTWO\nthree\n"))
 	if len(r.msgs) != 1 {
@@ -41,6 +62,7 @@ func TestAssertReportsLine(t *testing.T) {
 }
 
 func TestAssertReportsMissingLine(t *testing.T) {
+	isolated(t)
 	r := &recorder{TB: t}
 	Assert(r, "match", []byte("one\ntwo\n"))
 	if len(r.msgs) != 1 || !strings.Contains(r.msgs[0], "line 3") {

@@ -17,19 +17,16 @@ import (
 	"github.com/dangreco/uow/internal/translate"
 )
 
-var goldenClock = time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC)
+func goldenClock() time.Time { return time.Date(2026, 12, 11, 0, 0, 0, 0, time.UTC) }
 
-var goldenAPs = []string{"onhub", "u6plus"}
-
-var (
-	vapRe   = regexp.MustCompile(`\bwifi([01])ap(\d+)\b`)
-	radioRe = regexp.MustCompile(`\bwifi([01])\b`)
-)
+func goldenAPs() []string { return []string{"onhub", "u6plus"} }
 
 // mediatekCfg rewrites a Qualcomm-named controller config into the names the
 // controller uses for a MediaTek model: radios wifi0 -> ra0, wifi1 -> rai0;
 // VAPs wifi0apN -> raN, wifi1apN -> raiN (see radioNames in unifi.go).
 func mediatekCfg(qualcomm string) string {
+	vapRe := regexp.MustCompile(`\bwifi([01])ap(\d+)\b`)
+	radioRe := regexp.MustCompile(`\bwifi([01])\b`)
 	pre := map[string]string{"0": "ra", "1": "rai"}
 	s := vapRe.ReplaceAllStringFunc(qualcomm, func(m string) string {
 		g := vapRe.FindStringSubmatch(m)
@@ -81,7 +78,7 @@ func goldenSnapshot(t *testing.T, ap string, p persona) *Snapshot {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := Parse(b, goldenClock)
+	s, err := Parse(b, goldenClock())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +96,7 @@ func readTestdata(t *testing.T, name string) string {
 }
 
 func TestGoldenParse(t *testing.T) {
-	for _, ap := range goldenAPs {
+	for _, ap := range goldenAPs() {
 		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
 		s.MediaTek, s.RearUplink = false, 0
 		golden.Assert(t, "parse-"+ap, golden.JSON(t, s))
@@ -111,7 +108,7 @@ func TestGoldenPlan(t *testing.T) {
 	if err != nil || len(cfgs) == 0 {
 		t.Fatalf("no cfg fixtures: %v", err)
 	}
-	for _, ap := range goldenAPs {
+	for _, ap := range goldenAPs() {
 		uci := readTestdata(t, ap+"-uci.txt")
 		for _, code := range []string{"U7PG2", "UAL6"} {
 			p := newPersona(t, code)
@@ -121,7 +118,8 @@ func TestGoldenPlan(t *testing.T) {
 			for _, path := range cfgs {
 				name := strings.TrimSuffix(filepath.Base(path), ".cfg")
 				cfg := p.cfg(readTestdata(t, "cfg/"+name+".cfg"))
-				r := translate.Plan(translate.ParseCfg(cfg), translate.ParseUCI(uci), f)
+				c := translate.ParseCfg(cfg)
+				r := translate.Plan(c, translate.ParseUCI(uci), f)
 				batch, err := UCIBatch(r.Ops)
 				if err != nil {
 					t.Fatalf("%s %s %s: %v", ap, code, name, err)
@@ -146,6 +144,12 @@ func TestGoldenPlan(t *testing.T) {
 				for _, x := range r.ACLs {
 					b.Write(golden.JSON(t, x))
 				}
+				b.WriteString("# steering\n")
+				b.Write(golden.JSON(t, translate.BandSteering(c)))
+				b.WriteString("# roam\n")
+				b.Write(golden.JSON(t, translate.RoamAssist(c)))
+				b.WriteString("# qos\n")
+				b.Write(golden.JSON(t, translate.QoSLimits(c)))
 				golden.Assert(t, fmt.Sprintf("plan-%s-%s-%s", ap, code, name), []byte(b.String()))
 			}
 		}
@@ -153,7 +157,7 @@ func TestGoldenPlan(t *testing.T) {
 }
 
 func TestGoldenFields(t *testing.T) {
-	for _, ap := range goldenAPs {
+	for _, ap := range goldenAPs() {
 		for _, code := range []string{"U7PG2", "UAL6", "U6IW", "U6ENT"} {
 			p := newPersona(t, code)
 			s := goldenSnapshot(t, ap, p)
@@ -164,12 +168,43 @@ func TestGoldenFields(t *testing.T) {
 }
 
 func TestGoldenSuggest(t *testing.T) {
-	for _, ap := range goldenAPs {
+	for _, ap := range goldenAPs() {
 		s := goldenSnapshot(t, ap, newPersona(t, "U7PG2"))
 		var b strings.Builder
 		for _, m := range models.Suggest(s.Describe()) {
 			b.WriteString(m.Code + "\n")
 		}
 		golden.Assert(t, "suggest-"+ap, []byte(b.String()))
+	}
+}
+
+// TestGoldenFields6G adds a 6 GHz radio to the U6+ snapshot (no fixture has
+// one) so the U6ENT persona differs from the dual-band U7PG2 in the fields.
+func TestGoldenFields6G(t *testing.T) {
+	got := map[string][]byte{}
+	for _, code := range []string{"U7PG2", "U6ENT"} {
+		p := newPersona(t, code)
+		s := goldenSnapshot(t, "u6plus", p)
+		var five Radio
+		for _, r := range s.Radios {
+			if r.Band == "na" {
+				five = r
+				break
+			}
+		}
+		if five.Iface == "" {
+			t.Fatal("no 5 GHz radio in the u6plus fixture")
+		}
+		six := five
+		six.Band, six.Channel, six.Width = "6e", 37, 80
+		six.Iface, six.Phy, six.Section = "phy2-ap0", "phy2", "radio2"
+		six.SSID, six.BSSID = "ssid-6g", "02:00:00:00:00:66"
+		s.Radios = append(s.Radios, six)
+		info := InfoFromCfg(p.cfg(readTestdata(t, "cfg/two-ssids.cfg")))
+		got[code] = golden.JSON(t, s.Fields(nil, info, p.caps))
+		golden.Assert(t, "fields-u6plus6g-"+code, got[code])
+	}
+	if string(got["U7PG2"]) == string(got["U6ENT"]) {
+		t.Error("U6ENT and U7PG2 fields are identical with a 6 GHz radio")
 	}
 }
