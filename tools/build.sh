@@ -5,8 +5,9 @@
 set -e
 cd "$(dirname "$0")/.."
 export GOTOOLCHAIN=local CGO_ENABLED=0
+VERSION=${VERSION:-dev} # stamped into the binary: uow -version
 mkdir -p dist/openwrt/bin
-b() { GOOS=linux GOARCH=$1 GOARM=$2 GOMIPS=$3 go build -trimpath -ldflags='-s -w' -o dist/openwrt/bin/uow-$4 ./cmd/uow; echo "built uow-$4"; }
+b() { GOOS=linux GOARCH=$1 GOARM=$2 GOMIPS=$3 go build -trimpath -ldflags="-s -w -X main.version=$VERSION" -o dist/openwrt/bin/uow-$4 ./cmd/uow; echo "built uow-$4"; }
 b arm 7 "" armv7      # ipq806x, ipq40xx, mvebu, bcm27xx...
 b arm64 "" "" aarch64 # mediatek filogic, ipq807x, rockchip...
 b mipsle "" softfloat mipsel # ramips mt7621/mt76x8

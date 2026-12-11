@@ -51,6 +51,9 @@ import (
 	"github.com/dangreco/uow/internal/unifiapi"
 )
 
+// version is the release version, set at build time (tools/build.sh -X main.version).
+var version = "dev"
+
 func main() {
 	informURL := flag.String("url", "http://192.168.1.1:8080/inform", "controller inform URL (IP literal host)")
 	console := flag.String("console", "192.168.1.1", "console host for read-only health checks")
@@ -70,6 +73,7 @@ func main() {
 	informEvery := flag.Duration("inform-every", 0, "inform at least this often (0 = the controller's interval, 10 s); 2s makes the panel's live bars move")
 	modelCode := flag.String("model", "U7PG2", "UniFi model to be adopted as (see -models / -suggest)")
 	listModels := flag.Bool("models", false, "list the UniFi AP models and exit")
+	showVersion := flag.Bool("version", false, "print the version and exit")
 	suggest := flag.Bool("suggest", false, "suggest the closest UniFi model for the AP (-ap) and exit")
 	profileCaps := flag.Bool("profile-caps", false, "report the real U7PG2's capability words (wifi/fw/radio caps); the translator clamps what the AP can't do")
 	apply := flag.Bool("apply", false, "apply the controller's wireless settings to the AP (with automatic rollback); default log-only")
@@ -88,6 +92,10 @@ func main() {
 	}
 	uplinkPort = *uplinkName
 	log.SetFlags(log.Ldate | log.Ltime)
+	if *showVersion {
+		fmt.Println("uow", version)
+		return
+	}
 	if *listModels {
 		for _, m := range models.All() {
 			fmt.Println(m)

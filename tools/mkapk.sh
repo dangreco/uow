@@ -12,8 +12,10 @@
 # in go_bin() picks it. A single "noarch" package with every binary would be
 # ~40 MB, too big for most flash.
 #
-# Environment: APK (apk-tools v3 binary with mkpkg), VERSION (default from
-# packaging/openwrt/unifi-openwrt/Makefile), OUT (default dist/apk),
+# Environment: APK (apk-tools v3 binary with mkpkg), SEMVER (a release version:
+# the package version becomes `relver apk $SEMVER`), VERSION (the package version;
+# default from SEMVER, else from packaging/openwrt/unifi-openwrt/Makefile),
+# OUT (default dist/apk),
 # SOURCE_DATE_EPOCH (file mtimes, for reproducible packages).
 # Output: $OUT/unifi-openwrt_<version>_<arch>.apk, unsigned: install with
 #   apk add --allow-untrusted ./unifi-openwrt_<version>_<arch>.apk
@@ -84,7 +86,11 @@ APK=$(find_apk)
 
 [ -f "$mk" ] || die "missing $mk"
 mkvar() { sed -n "s/^$1:=//p" "$mk"; }
-VERSION=${VERSION:-$(mkvar PKG_VERSION)-r$(mkvar PKG_RELEASE)}
+if [ -n "$SEMVER" ]; then
+	VERSION=${VERSION:-$(go run ./cmd/relver apk "$SEMVER")}
+else
+	VERSION=${VERSION:-$(mkvar PKG_VERSION)-r$(mkvar PKG_RELEASE)}
+fi
 OUT=${OUT:-dist/apk}
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 
