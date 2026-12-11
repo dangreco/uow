@@ -257,6 +257,7 @@ func Plan(cfg Cfg, cur UCI, f Features) Result {
 	wanted := map[iface]bool{}
 	vlanNet, _ := vlanNetworks(cfg) // VAP devname -> network of its VLAN (vlan.go)
 	radioRates := map[string][]wlanRate{}
+	ppskKeep := map[string]bool{} // wifi-station and wifi-vlan sections in use (ppsk.go)
 	for _, n := range indices(cfg, "wireless") {
 		w, a := "wireless."+n+".", "aaa."+n+"."
 		if cfg[w+"usage"] == "uplink" || cfg[w+"vwire"] == "enabled" || cfg[w+"vport"] == "enabled" {
@@ -322,9 +323,18 @@ func Plan(cfg Cfg, cur UCI, f Features) Result {
 		if note != "" {
 			r.Notes = append(r.Notes, fmt.Sprintf("%s (%q on %s): %s", ifs, ssid, sec, note))
 		}
+		var keys []ppskKey
 		if enc != "none" {
 			want["ieee80211w"] = pmf(cfg[a+"pmf.status"], cfg[a+"pmf.mode"])
+			var notes []string
+			keys, notes = ppskKeys(cfg, a)
+			r.Notes = append(r.Notes, notes...)
 		}
+		tagged := false
+		for _, key := range keys {
+			tagged = tagged || key.vid != ""
+		}
+		want["dynamic_vlan"] = boolStr(tagged)
 		for _, x := range []struct {
 			opt, what string
 			on, ok    bool
@@ -418,7 +428,9 @@ func Plan(cfg Cfg, cur UCI, f Features) Result {
 				r.Ops = append(r.Ops, Op{Key: k + "key", Value: psk, Old: cur[k+"key"], Secret: true})
 			}
 		}
+		r.Ops = append(r.Ops, planPPSK(keys, ifs, cur, ppskKeep)...)
 	}
+	r.Ops = append(r.Ops, stalePPSK(cur, ppskKeep)...)
 	r.Ops = append(r.Ops, radioRateOps(radioRates, cur, &r)...)
 	r.Ops = append(r.Ops, planStamgr(cfg, cur, &r)...)
 	r.Ops = append(r.Ops, planOutdoor(cfg, cur, &r)...)

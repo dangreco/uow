@@ -48,6 +48,9 @@ func vlanNetworks(cfg Cfg) (map[string]string, []string) {
 			}
 		}
 	}
+	for _, id := range ppskVLANs(cfg) {
+		seen[id] = true // a PPSK key's VLAN: no bridge section names it (ppsk.go)
+	}
 	var ids []string
 	for id := range seen {
 		ids = append(ids, id)

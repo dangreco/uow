@@ -276,6 +276,7 @@ A requested feature the AP lacks is left off and noted ("clamped").
 | `wireless.N` + `aaa.N` (one per radio x WLAN) | a `wifi-iface` per radio: `ssid`, `hidden`, `isolate` (`l2_isolation`), `uapsd`, `dtim_period`, `disabled`, `network`. Matched to an existing interface by SSID and radio, else created as `unifi_<radio>_<N>` |
 | `aaa.N.wpa`, `wpa.key.N.mgmt`, `wpa3.support`, `wpa3.transition`, `pmf.*` | `encryption` (`psk2+ccmp`, `sae`, `sae-mixed`, ...), `ieee80211w`, `key`. A WPA2/WPA3 WLAN arrives as `mgmt=SAE` plus `wpa3.transition=enabled` |
 | key management | `hostapd_bss_options wpa_key_mgmt=SAE WPA-PSK` (+ `FT-SAE FT-PSK` with 802.11r). OpenWrt adds `WPA-PSK-SHA256` whenever PMF is optional; a UAP does not, and some older Apple clients skip a BSS that offers it |
+| `aaa.N.wpa.psk_file.*`, `aaa.N.dynamic_vlan` (private pre-shared keys) | a `wifi-station` per key and a `wifi-vlan` per VLAN, `dynamic_vlan` on the wifi-iface. See [Private pre-shared keys](#private-pre-shared-keys-ppsk) |
 | `aaa.N.ft.status`, `11k.status`, `bss_transition` | `ieee80211r`, `ieee80211k`, `bss_transition` (if the probe allows). `11k.status` follows the WLAN's `rrm_enabled`, which the controller's UI does not offer: `-force-11k` (UCI `force_11k`) sets `ieee80211k 1` on every WLAN anyway |
 | `macacl.N.*` (keyed by VAP devname) | `macfilter allow/deny` + `maclist`; no filter = options deleted (OpenWrt rejects `macfilter disable`). A plan with nothing but MAC filter changes is applied in the running hostapd (`deny_acl`/`accept_acl`, and the `/var/run/hostapd-<if>.maclist` file) without a Wi-Fi reload: only clients the change denies are disconnected, and blocked clients stay on the deny list. A switch to or from allow, a plan with other changes, a missing `hostapd_cli`, or a list that does not read back as wanted reloads as before. After a live change UCI is committed but netifd's memory is not, and netifd restarts a BSS on a reload only if its config differs from what it last loaded. So after every apply that is not live, after a rollback, and once at start, the daemon also brings hostapd's lists in line with UCI the same way (no restart). Otherwise a later reload could leave a BSS running with older lists. |
 | `wireless.N.minrate_data`, `beacon_rate`, `mgmt_rate`, `minrate_cck_rates` | radio `supported_rates` / `basic_rate`, only when every WLAN on the radio raised its minimum (OpenWrt applies rates per radio; per-BSS beacon rates need driver support). A 2.4 GHz radio with a WLAN on the default rates gets `legacy_rates 1`: the controller's default has the 802.11b rates and OpenWrt's leaves them out |
@@ -353,6 +354,10 @@ running), `essid`, `bssid`, `radio`, `radio_name`, `channel`, `up`, `usage`
 (`user`; `uplink` for the mesh uplink), `is_guest`, `id` (the WLAN id from
 system_cfg), byte and packet counters, `tx_retries`, `wifi_tx_attempts`,
 `wifi_tx_dropped`, `avg_client_signal`, `satisfaction`.
+hostapd's per-client VLAN interfaces (`phy0-ap0-v120`, iwinfo mode
+`Master (VLAN)`, from [PPSK](#private-pre-shared-keys-ppsk)) get no row:
+The kernel lists a client only on the interface of its VLAN, so their
+clients and traffic count for the AP interface with the same BSSID.
 
 Clients are only in `vap_table[].sta_table[]` (never top level): `mac`,
 `signal`, `rssi` (signal + 95), `noise`, `tx_rate`, `rx_rate`, `uptime`,
@@ -823,6 +828,31 @@ port list.
   no DHCP, DNS or RA from the AP.
 - The WLAN's wifi-ifaces get `network uow<vid>`.
 - `uow*` sections are deleted again when the VLAN goes away.
+
+### Private pre-shared keys (PPSK)
+
+Code: `internal/translate/ppsk.go`. With PPSK on, a WLAN's `aaa.N` lists
+one key per network, each with that network's VLAN (`0` = the WLAN's own
+network), and `aaa.N.wpa.psk` becomes a random password nobody is given:
+
+    aaa.1.dynamic_vlan=1
+    aaa.1.wpa.psk_file.status=enabled
+    aaa.1.wpa.psk_file.1.psk=<key>
+    aaa.1.wpa.psk_file.1.vlanid=120
+
+No `bridge.N` names these VLANs, and the WLAN's VAPs stay on `br0`: The AP
+builds the VLANs itself. OpenWrt:
+
+- `wireless.unifi_ppsk_<iface>_<M>`: A `wifi-station` per key: `key`,
+  `vid` (none for VLAN 0), `mac 00:00:00:00:00:00` (any client). OpenWrt
+  writes them to hostapd's `wpa_psk_file` (`sae_password_file` for SAE).
+- `wireless.unifi_vlan_<iface>_<vid>`: A `wifi-vlan` per VLAN, named
+  `v<vid>`, with `network uow<vid>`: netifd puts hostapd's VLAN interface
+  (`phy0-ap0-v120`) on that VLAN's bridge, built as above.
+- `dynamic_vlan 1` on the wifi-iface while a key has a VLAN.
+- The main password stays the interface's `key`; a client that uses it
+  lands on the WLAN's own network, as on a UAP.
+- Stations and VLAN interfaces the controller no longer sends are deleted.
 
 ### Not built
 
