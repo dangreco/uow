@@ -627,7 +627,7 @@ ignored. `uow -models` and `-suggest` list the overrides too, and the daemon
 logs which file set which code at start:
 
 ```
-personas: 68; overrides: u6-lite.yaml (UAL6)
+personas: 68; overrides: /etc/unifi-openwrt/personas.d/u6-lite.yaml (UAL6)
 ```
 
 A file with a mistake stops the daemon at start with
