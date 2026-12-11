@@ -30,12 +30,12 @@ jobs:
         with:
           ref: dev
 
-      - uses: DeterminateSystems/nix-installer-action@v23
+      - uses: cachix/install-nix-action@v32
 
       - uses: nix-community/cache-nix-action@v7
         with:
-          primary-key: nix-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
-          restore-prefixes-first-match: nix-${{ runner.os }}-
+          primary-key: nix-upstream-${{ runner.os }}-${{ hashFiles('flake.nix', 'flake.lock') }}
+          restore-prefixes-first-match: nix-upstream-${{ runner.os }}-
           gc-max-store-size-linux: 4G
 
       - name: Build the feed
