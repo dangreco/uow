@@ -84,8 +84,11 @@ jobs:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: gh release upload "$TAG" dist/release/* --clobber --repo "$GITHUB_REPOSITORY"
 
+  # always(): release-please is skipped on a manual run, which would skip
+  # these too; they follow the build alone.
   feed:
     needs: build
+    if: always() && needs.build.result == 'success'
     # feed.yml deploys to Pages; a called workflow cannot exceed these.
     permissions:
       contents: read
@@ -94,10 +97,10 @@ jobs:
     uses: ./.github/workflows/feed.yml
     secrets: inherit
 
-  # A stable release from main is followed by the sync PR into dev.
+  # A stable release is followed by the sync PR into dev.
   sync:
     needs: build
-    if: github.ref_name == 'main' && !contains(needs.build.outputs.version, '-')
+    if: always() && needs.build.result == 'success' && !contains(needs.build.outputs.version, '-')
     uses: ./.github/workflows/sync.yml
     with:
       version: ${{ needs.build.outputs.version }}

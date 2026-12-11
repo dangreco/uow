@@ -75,10 +75,30 @@ jobs:
             die "branch $branch exists without an open PR; delete it and run again"
           fi
 
+          # release-please walks history in commit-date order and stops at the
+          # last release commit, so commits that arrive through this merge but
+          # are dated before the stable release would not count. They are
+          # listed as nested commits in the message of the branch's own commit
+          # below (a PR body would be applied to every commit of the PR). The
+          # promoted beta is the beta tag reachable from the stable tag. The
+          # tool is built first: the checkouts below change the tree.
+          relver=$RUNNER_TEMP/relver
+          go build -o "$relver" ./cmd/relver
+          nested=
+          if beta=$(git describe --tags --abbrev=0 --match "$tag-beta.*" "$tag" 2>/dev/null); then
+            commits=$(for sha in $(git rev-list "$beta..origin/dev"); do
+              jq -n --arg m "$(git log -1 --format=%B "$sha")" --arg d "$(git log -1 --format=%cI "$sha")" '{message: $m, date: $d}'
+            done | jq -s .)
+            nested=$(jq -n --arg c "$(git log -1 --format=%cI "$tag^{commit}")" --argjson k "$commits" '{cutoff: $c, commits: $k}' | "$relver" override -nested-only)
+          else
+            echo "no beta tag is reachable from $tag (a hotfix release); no commit window to carry"
+          fi
+
           # The branch starts from main and merges dev in (main's side of the
           # beta manifest is unchanged since the promoted beta, so a newer
           # value on dev merges cleanly), then one commit sets the beta
-          # manifest to the stable version. Authored by the App.
+          # manifest to the stable version if that is newer than what dev has.
+          # Authored by the App.
           slug="${APP_SLUG}[bot]"
           git config user.name "$slug"
           git config user.email "$(gh api "users/$slug" --jq .id)+$slug@users.noreply.github.com"
@@ -88,34 +108,32 @@ jobs:
             die "merging dev into main conflicts in: $files; resolve by hand"
           fi
           file=.release-please-manifest.beta.json
-          sed -E -i 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/' "$file"
-          jq -e --arg v "$VERSION" '.["."] == $v' "$file" >/dev/null || die "cannot set the version in $file"
-          git commit -q -m "$title" -- "$file"
+          cur=$(jq -r '.["."]' "$file")
+          order=$("$relver" compare "$VERSION" "$cur") || die "cannot compare $VERSION with '$cur' from $file"
+          msg=$title
+          [ -z "$nested" ] || msg=$title$'\n\n'$nested
+          manifest_note="The beta manifest is set to $VERSION, so the next beta is numbered after it."
+          if [ "$order" = ">" ]; then
+            sed -E -i 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/' "$file"
+            jq -e --arg v "$VERSION" '.["."] == $v' "$file" >/dev/null || die "cannot set the version in $file"
+          else
+            manifest_note="The beta manifest stays at $cur: it is not older than $VERSION."
+          fi
+          if ! git diff --quiet -- "$file"; then
+            git commit -q -m "$msg" -- "$file"
+          elif [ -n "$nested" ]; then
+            git commit -q --allow-empty -m "$msg"
+          fi
           git push "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/heads/$branch"
 
-          # release-please walks history in commit-date order and stops at the
-          # last release commit, so commits that arrive through this merge but
-          # are dated before the stable release would not count. Listing them
-          # in the PR body makes release-please count them. Only needed when
-          # there is at least one such commit.
           body=$RUNNER_TEMP/body.md
           {
-            echo "Brings main back into dev after $tag, and sets the beta manifest to $VERSION so the next beta is numbered after it."
+            echo "Brings main back into dev after $tag."
+            echo
+            echo "$manifest_note"
             echo
             echo "Merge it with a merge commit (auto-merge is set); do not squash."
           } > "$body"
-          beta=$(git tag --list "$tag-beta.*" --sort=-version:refname | sed -n 1p)
-          if [ -n "$beta" ]; then
-            commits=$(for sha in $(git rev-list "$beta..origin/dev"); do
-              jq -n --arg m "$(git log -1 --format=%B "$sha")" --arg d "$(git log -1 --format=%cI "$sha")" '{message: $m, date: $d}'
-            done | jq -s .)
-            input=$(jq -n --arg c "$(git log -1 --format=%cI "$tag^{commit}")" --argjson k "$commits" '{cutoff: $c, commits: $k, trailer: ""}')
-            if [ -n "$(go run ./cmd/relver override <<<"$input")" ]; then
-              echo >> "$body"
-              jq --arg t "$title" '.trailer = $t' <<<"$input" | go run ./cmd/relver override >> "$body"
-            fi
-          fi
-
           url=$(gh pr create --repo "$REPO" --base dev --head "$branch" --title "$title" --body-file "$body")
           echo "$url"
           gh pr merge "$url" --repo "$REPO" --auto --merge

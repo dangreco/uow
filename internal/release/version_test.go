@@ -63,3 +63,25 @@ func TestNightlyErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestCompare(t *testing.T) {
+	for _, c := range []struct {
+		a, b string
+		want int
+	}{
+		{"0.5.0", "0.5.0", 0},
+		{"0.5.0", "0.5.0-beta.3", 1},
+		{"0.5.0-beta.3", "0.6.0-beta.1", -1},
+		{"0.10.0-beta.1", "0.9.0", 1},
+		{"0.6.0-beta.10", "0.6.0-beta.9", 1},
+		{"0.5.0", "0.5.0+nightly.202612110300.2a3f422", -1},
+	} {
+		got, err := Compare(c.a, c.b)
+		if err != nil || got != c.want {
+			t.Errorf("Compare(%q, %q) = %d, %v; want %d", c.a, c.b, got, err, c.want)
+		}
+	}
+	if got, err := Compare("0.5.0", "v0.5.0"); err == nil {
+		t.Errorf("Compare with a bad version = %d; want error", got)
+	}
+}

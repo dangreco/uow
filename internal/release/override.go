@@ -24,6 +24,10 @@ type OverrideInput struct {
 	Commits []OverrideCommit `json:"commits"`
 	// Trailer is the last entry of the block (may be empty).
 	Trailer string `json:"trailer"`
+	// NestedOnly prints just the nested commit blocks, without the
+	// BEGIN_COMMIT_OVERRIDE wrapper and the trailer: for a commit message,
+	// where release-please reads nested blocks too.
+	NestedOnly bool `json:"nested_only"`
 }
 
 // conventionalHeader matches the first line of a conventional commit.
@@ -59,18 +63,39 @@ func Override(in OverrideInput) (string, error) {
 		}
 	}
 	trailer := strings.TrimRight(in.Trailer, "\r\n\t ")
+	if in.NestedOnly {
+		trailer = ""
+	}
 	if len(older) == 0 && trailer == "" {
 		return "", nil
 	}
 	slices.SortStableFunc(older, func(a, b dated) int { return a.t.Compare(b.t) })
 	var sb strings.Builder
-	sb.WriteString("BEGIN_COMMIT_OVERRIDE\n")
+	if !in.NestedOnly {
+		sb.WriteString("BEGIN_COMMIT_OVERRIDE\n")
+	}
 	if trailer != "" {
 		sb.WriteString(trailer + "\n")
 	}
 	for _, d := range older {
 		sb.WriteString("BEGIN_NESTED_COMMIT\n" + d.msg + "\nEND_NESTED_COMMIT\n")
 	}
-	sb.WriteString("END_COMMIT_OVERRIDE\n")
+	if !in.NestedOnly {
+		sb.WriteString("END_COMMIT_OVERRIDE\n")
+	}
 	return sb.String(), nil
+}
+
+// Compare orders two release versions (X.Y.Z[-beta[.N]][+build]) by
+// precedence: -1, 0 or 1. A beta is below its release, as in the apk feed.
+func Compare(a, b string) (int, error) {
+	va, err := parseFeedVer(a)
+	if err != nil {
+		return 0, err
+	}
+	vb, err := parseFeedVer(b)
+	if err != nil {
+		return 0, err
+	}
+	return va.compare(vb), nil
 }

@@ -20,8 +20,15 @@ permissions:
 
 jobs:
   pr-title:
-    # dev is squash-merged, so the PR title is the commit that counts.
-    if: github.event_name == 'pull_request'
+    # dev is squash-merged, so the PR title is the commit that counts. The
+    # PRs that release-please and the Promote workflow open have their own
+    # titles (chore(dev): release ..., chore(release): promote ...), which
+    # the scope list does not cover; their branches are the tell. A skipped
+    # job passes ci-ok.
+    if: >-
+      github.event_name == 'pull_request'
+      && !startsWith(github.head_ref, 'release-please--')
+      && !startsWith(github.head_ref, 'release/')
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read

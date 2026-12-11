@@ -7,6 +7,12 @@ inputs:
   semver:
     description: Release version as SemVer, without a leading v (0.4.0-beta.1, 0.5.0).
     required: true
+  apk-version:
+    description: >-
+      apk package version to use as is (nightly builds, whose SemVer carries
+      build metadata that `relver apk` rejects). Default: derived from semver.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -50,13 +56,19 @@ runs:
       shell: bash
       env:
         SEMVER: ${{ inputs.semver }}
+        APK_VERSION: ${{ inputs.apk-version }}
         GOTOOLCHAIN: local
         CGO_ENABLED: "0"
       run: |
         set -eu
         SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
         export SOURCE_DATE_EPOCH
-        nix develop -c env SEMVER="$SEMVER" SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" tools/mkapk.sh
+        # An explicit apk version goes in as VERSION, without SEMVER.
+        if [ -n "$APK_VERSION" ]; then
+          nix develop -c env VERSION="$APK_VERSION" SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" tools/mkapk.sh
+        else
+          nix develop -c env SEMVER="$SEMVER" SOURCE_DATE_EPOCH="$SOURCE_DATE_EPOCH" tools/mkapk.sh
+        fi
 
     - name: Collect release files
       shell: bash

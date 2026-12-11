@@ -125,7 +125,10 @@ func TestOverrideStableOrderOnEqualDates(t *testing.T) {
 			{Message: "fix(b): second", Date: at(1)},
 		},
 	}
-	got, _ := Override(in)
+	got, err := Override(in)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if !strings.Contains(got, nested("fix(a): first")+nested("fix(b): second")) {
 		t.Errorf("equal dates changed the input order: %q", got)
 	}
@@ -139,5 +142,29 @@ func TestOverrideErrors(t *testing.T) {
 		if got, err := Override(in); err == nil {
 			t.Errorf("Override(%+v) = %q; want error", in, got)
 		}
+	}
+}
+
+func TestOverrideNestedOnly(t *testing.T) {
+	in := OverrideInput{
+		Cutoff: at(12),
+		Commits: []OverrideCommit{
+			{Message: "fix(b): newer", Date: at(2)},
+			{Message: "feat(a)!: older", Date: at(1)},
+			{Message: "fix(c): after", Date: at(13)},
+		},
+		Trailer:    "chore: ignored in nested-only output",
+		NestedOnly: true,
+	}
+	got, err := Override(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := nested("feat(a)!: older") + nested("fix(b): newer"); got != want {
+		t.Errorf("Override = %q; want %q", got, want)
+	}
+	in.Commits = in.Commits[2:]
+	if got, err := Override(in); err != nil || got != "" {
+		t.Errorf("Override with nothing older = %q, %v; want nothing", got, err)
 	}
 }

@@ -5,7 +5,8 @@
 //	relver apk <semver>                          apk version of a release
 //	relver nightly <base> <RFC3339 time> <sha>   "semver apk" of a nightly build
 //	relver feed-plan                             "channel tag" lines from `gh release list --json tagName,name,isPrerelease,publishedAt` on stdin
-//	relver override                              BEGIN_COMMIT_OVERRIDE block for a PR body, from {"cutoff","commits":[{"message","date"}],"trailer"} JSON on stdin
+//	relver compare <a> <b>                       "<", "=" or ">": precedence of release version a against b
+//	relver override [-nested-only]               BEGIN_COMMIT_OVERRIDE block for a PR body, from {"cutoff","commits":[{"message","date"}],"trailer"} JSON on stdin
 package main
 
 import (
@@ -17,7 +18,7 @@ import (
 	"github.com/dangreco/uow/internal/release"
 )
 
-const usage = "usage: relver apk <semver> | relver nightly <base> <RFC3339 time> <sha> | relver feed-plan < releases.json | relver override < input.json"
+const usage = "usage: relver apk <semver> | relver nightly <base> <RFC3339 time> <sha> | relver feed-plan < releases.json | relver compare <a> <b> | relver override [-nested-only] < input.json"
 
 func main() {
 	if len(os.Args) < 2 {
@@ -64,14 +65,25 @@ func main() {
 		for _, l := range lines {
 			fmt.Println(l)
 		}
+	case "compare":
+		if len(args) != 2 {
+			usageExit()
+		}
+		c, err := release.Compare(args[0], args[1])
+		if err != nil {
+			fail(err)
+		}
+		fmt.Println([]string{"<", "=", ">"}[c+1])
 	case "override":
-		if len(args) != 0 {
+		nestedOnly := len(args) == 1 && args[0] == "-nested-only"
+		if len(args) != 0 && !nestedOnly {
 			usageExit()
 		}
 		var in release.OverrideInput
 		if err := json.NewDecoder(os.Stdin).Decode(&in); err != nil {
 			fail(fmt.Errorf("override input: %w", err))
 		}
+		in.NestedOnly = nestedOnly
 		block, err := release.Override(in)
 		if err != nil {
 			fail(err)

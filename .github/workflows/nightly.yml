@@ -72,6 +72,7 @@ jobs:
           {
             echo "base=$base"
             echo "semver=$semver"
+            echo "apk=$apk"
             echo "stamp=$stamp"
           } >> "$GITHUB_OUTPUT"
           echo "nightly $semver (apk $apk) on $base"
@@ -80,6 +81,8 @@ jobs:
         uses: ./.github/actions/build
         with:
           semver: ${{ steps.ver.outputs.semver }}
+          # The SemVer carries build metadata, which `relver apk` rejects.
+          apk-version: ${{ steps.ver.outputs.apk }}
 
       # The release keeps the files of its last 5 builds, so every file is
       # named per build (the stamp) and old builds can be pruned by stamp.
@@ -118,9 +121,34 @@ jobs:
 
           # The tag follows the newest build. The release itself is kept (not
           # deleted): it still holds the files of the older builds.
+          rid_of() { gh api "repos/$GITHUB_REPOSITORY/releases/tags/nightly" --jq .id; }
+          # Delete every asset of this build's stamp (ids from the asset list).
+          drop_stamp() {
+            failed=0
+            rid=$(rid_of)
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
+              --jq '.[] | "\(.id) \(.name)"' > "$RUNNER_TEMP/assets"
+            for s in "$@"; do
+              grep -F -- "$s" "$RUNNER_TEMP/assets" > "$RUNNER_TEMP/doomed" || true
+              while read -r id name; do
+                echo "deleting $name"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id" >/dev/null || { echo "::error::could not delete $name"; failed=1; }
+              done < "$RUNNER_TEMP/doomed"
+            done
+            return "$failed"
+          }
+
+          # The tag follows the newest build. The release itself is kept (not
+          # deleted): it still holds the files of the older builds.
           git tag -f nightly "$SHA"
           if gh release view nightly >/dev/null 2>&1; then
-            gh release upload nightly dist/release/* --clobber
+            # A half-uploaded build must not stay: it would count as one of
+            # the 5 and have apks missing.
+            if ! gh release upload nightly dist/release/* --clobber; then
+              echo "::error::upload failed; removing what was uploaded of this build"
+              drop_stamp "_p$STAMP" || true
+              exit 1
+            fi
             git push -f origin refs/tags/nightly
             gh release edit nightly --title "$SEMVER" --notes-file "$notes" --prerelease --latest=false
           else
@@ -129,16 +157,12 @@ jobs:
           fi
 
           # Keep the files of the 5 newest builds, delete the rest.
-          rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/nightly" --jq .id)
+          rid=$(rid_of)
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
-            --jq '.[] | "\(.id) \(.name)"' > "$RUNNER_TEMP/assets"
-          stale=$(grep -oE '_p[0-9]{12}' "$RUNNER_TEMP/assets" | sort -ru | tail -n +6)
-          for s in $stale; do
-            grep -F -- "$s" "$RUNNER_TEMP/assets" | while read -r id name; do
-              echo "deleting $name"
-              gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$id"
-            done
-          done
+            --jq '.[] | .name' > "$RUNNER_TEMP/names"
+          stale=$(grep -oE '_p[0-9]{12}' "$RUNNER_TEMP/names" | sort -ru | tail -n +6)
+          # shellcheck disable=SC2086 # stamps hold no spaces
+          [ -z "$stale" ] || drop_stamp $stale
 
   feed:
     needs: nightly
