@@ -326,3 +326,46 @@ wireless.4.devname=rai1
 		t.Errorf("Qualcomm radios = %v, want %v", got, want)
 	}
 }
+
+// With PPSK VLANs the kernel moves each client to hostapd's VLAN interface
+// for its key (phy0-ap0-v120, iwinfo mode "Master (VLAN)", the BSSID of its
+// BSS). The client belongs to the BSS: Read on the VLAN interface only, it
+// was missing from the WLAN, and the VLAN interface was no WLAN.
+func TestStationsOnVLANInterfaces(t *testing.T) {
+	out := `=== board
+{"hostname":"ap","model":"m","release":{"description":"OpenWrt"}}
+=== iface phy0-ap0 phy0
+{"ssid":"iot","bssid":"02:00:00:00:00:00","mode":"Master","channel":6,"frequency":2437}
+=== assoc phy0-ap0
+{"results":[]}
+=== hostapd phy0-ap0
+{"clients":{"02:00:00:00:01:01":{"he":true}}}
+=== stats phy0-ap0
+rx_bytes=100
+tx_bytes=200
+=== iface phy0-ap0-v120 phy0
+{"ssid":"iot","bssid":"02:00:00:00:00:00","mode":"Master (VLAN)","channel":6,"frequency":2437}
+=== assoc phy0-ap0-v120
+{"results":[{"mac":"02:00:00:00:01:01","signal":-50,"authorized":true}]}
+=== stats phy0-ap0-v120
+rx_bytes=1000
+tx_bytes=2000
+`
+	s, err := Parse([]byte(out), time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s.Radios) != 1 || len(s.Radios[0].VAPs) != 1 {
+		t.Fatalf("radios = %+v, want one radio with one VAP", s.Radios)
+	}
+	v := s.Radios[0].VAPs[0]
+	if v.Iface != "phy0-ap0" || len(v.Stations) != 1 || v.Stations[0].MAC != "02:00:00:00:01:01" {
+		t.Fatalf("VAP %s stations %+v, want the VLAN interface's client on phy0-ap0", v.Iface, v.Stations)
+	}
+	if !v.Stations[0].HE {
+		t.Error("the BSS's hostapd flags were not applied to the client")
+	}
+	if v.Stats["rx_bytes"] != 1100 || v.Stats["tx_bytes"] != 2200 {
+		t.Errorf("stats = %v, want the VLAN interface's traffic added", v.Stats)
+	}
+}

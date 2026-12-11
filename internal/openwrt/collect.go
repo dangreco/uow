@@ -369,6 +369,7 @@ func Parse(out []byte, now time.Time) (*Snapshot, error) {
 			s.Ports = append(s.Ports, p)
 		}
 	}
+	s.Radios = foldVLANs(s.Radios, secs)
 	s.FDB = parseFDB(secs.get("fdb"))
 	s.LLDP = parseLLDP(secs.get("lldp"))
 	// Group interfaces into radios: one radio per wifi-device when the
@@ -679,12 +680,7 @@ func parseRadio(iface, phy string, secs *secMap) (Radio, error) {
 	if err := json.Unmarshal(secs.get("assoc "+iface), &al); err != nil {
 		return r, fmt.Errorf("assoclist: %w", err)
 	}
-	// hostapd's flags per client, by lower-case MAC (no output for a STA
-	// interface: it has no hostapd object)
-	var hc struct {
-		Clients map[string]struct{ HT, VHT, HE bool } `json:"clients"`
-	}
-	_ = json.Unmarshal(secs.get("hostapd "+iface), &hc)
+	hc := hostapdClients(secs, iface)
 	for _, a := range al.Results {
 		st := Station{
 			MAC: strings.ToLower(a.MAC), Signal: a.Signal, SignalAvg: a.SignalAvg, Noise: a.Noise,
@@ -698,12 +694,61 @@ func parseRadio(iface, phy string, secs *secMap) (Radio, error) {
 		// keep-alives go at legacy rates); hostapd what it associated with.
 		// Either one saying yes counts: a hostapd that does not report a
 		// flag must not take away what the rates show.
-		if c, ok := hc.Clients[st.MAC]; ok {
+		if c, ok := hc[st.MAC]; ok {
 			st.HT, st.VHT, st.HE = st.HT || c.HT, st.VHT || c.VHT, st.HE || c.HE
 		}
 		r.Stations = append(r.Stations, st)
 	}
 	return r, nil
+}
+
+type hostapdFlags struct{ HT, VHT, HE bool }
+
+// hostapdClients is hostapd's flags per client of an interface, by
+// lower-case MAC (none for a STA interface: it has no hostapd object).
+func hostapdClients(secs *secMap, iface string) map[string]hostapdFlags {
+	var hc struct {
+		Clients map[string]hostapdFlags `json:"clients"`
+	}
+	_ = json.Unmarshal(secs.get("hostapd "+iface), &hc)
+	return hc.Clients
+}
+
+// foldVLANs moves the clients of hostapd's VLAN interfaces (iwinfo mode
+// "Master (VLAN)": phy0-ap0-v120 for the clients of a PPSK key on VLAN 120)
+// to the AP interface with the same phy and BSSID, adds their traffic, and
+// drops them: The kernel lists a client only on the interface of its VLAN,
+// but the client is on the AP interface's WLAN, and a VLAN interface is no
+// WLAN of its own.
+func foldVLANs(rs []Radio, secs *secMap) []Radio {
+	var out, vlans []Radio
+	for _, r := range rs {
+		if r.Mode == "Master (VLAN)" {
+			vlans = append(vlans, r)
+		} else {
+			out = append(out, r)
+		}
+	}
+	for _, v := range vlans {
+		for i := range out {
+			p := &out[i]
+			if p.Mode != "Master" || p.Phy != v.Phy || p.BSSID != v.BSSID {
+				continue
+			}
+			hc := hostapdClients(secs, p.Iface)
+			for _, st := range v.Stations {
+				if c, ok := hc[st.MAC]; ok {
+					st.HT, st.VHT, st.HE = st.HT || c.HT, st.VHT || c.VHT, st.HE || c.HE
+				}
+				p.Stations = append(p.Stations, st)
+			}
+			for k, n := range v.Stats {
+				p.Stats[k] += n
+			}
+			break
+		}
+	}
+	return out
 }
 
 // iwRate is the rx or tx side of an iwinfo assoclist entry: mcs is there
