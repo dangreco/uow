@@ -71,7 +71,9 @@ func Documents(fsys fs.FS, file, shown string) ([]Doc, error) {
 }
 
 // Strict decodes a mapping node into T and rejects keys T does not have;
-// Node.Decode alone would not.
+// Node.Decode alone would not. It checks the top-level keys only: a value
+// that is itself a mapping must stay a yaml.Node in T, and be decoded with
+// Strict in turn, or its unknown keys go unnoticed.
 func Strict[T any](n *yaml.Node) (T, error) {
 	var v T
 	if n.Kind == yaml.MappingNode {

@@ -398,8 +398,7 @@ comes up.
 
 The controller names VAPs after their radio, and how depends on the chip
 its model table gives the model (Network 10.6; the persona's `naming` must
-match it). For a Qualcomm model, radio
-`wifiN` gets VAPs `wifiNap0`, `wifiNap1`, ... For a MediaTek model (U6+,
+match it). For a Qualcomm model, radio `wifiN` gets VAPs `wifiNap0`, `wifiNap1`, ... For a MediaTek model (U6+,
 U6 Lite, U6 LR, nanoHD, Flex HD and others; persona `naming: mediatek`) a VAP
 is the radio name without its last character plus the VAP's index on that
 radio. `wifi0` and `wifi1` would both give `wifi0`, `wifi1`, ..., so one
@@ -632,7 +631,10 @@ personas: 68; overrides: u6-lite.yaml (UAL6)
 ```
 
 A file with a mistake stops the daemon at start with
-`/etc/unifi-openwrt/personas.d/u6-lite.yaml:4: <what is wrong>`.
+`/etc/unifi-openwrt/personas.d/u6-lite.yaml:4: <what is wrong>`. The error is
+in `logread`; procd restarts the daemon every 10 s and it stops again each
+time, so the AP stays gone from the controller until the file is fixed or
+removed.
 
 Example, `/etc/unifi-openwrt/personas.d/u6-lite.yaml`, a U6-Lite that shows
 another name in the controller:
@@ -640,9 +642,9 @@ another name in the controller:
 ```yaml
 code: UAL6
 display: U6-Lite (attic)
-firmware: 6.7.55.15700
+firmware: 6.7.54.15663
 gen: 6
-naming: mediatek         # qualcomm or mediatek
+naming: mediatek        # qualcomm or mediatek
 rear_uplink_port: 0     # 0 = the uplink is port 1
 caps: base-ac-pro       # a built-in set (internal/persona/data/caps), or an inline mapping
 radios:
@@ -652,8 +654,9 @@ radios:
 
 `naming` and `rear_uplink_port` must match the controller's model table for
 that code: the controller decides from the code which builder configures the
-AP, and a mismatch makes VAP names clash (see the paragraph on VAP naming
-under [Radios](#radios-radio_table-1)).
+AP. A wrong `naming` makes VAP names clash (see the paragraph on VAP naming
+under [Radios](#radios-radio_table-1)); a wrong `rear_uplink_port` renumbers
+the port table (see [Ports](#ports-if_table-port_table)).
 
 `code`, `display`, `firmware`, `naming`, `caps` and at least one radio are
 required; `gen` 0 (the default) keeps the persona out of `-suggest`. Unknown
@@ -695,7 +698,10 @@ quirks: 2; overrides: /etc/unifi-openwrt/quirks.d/mine.yaml
 ```
 
 A file with a mistake stops the daemon at start with
-`/etc/unifi-openwrt/quirks.d/mine.yaml:4: <what is wrong>`.
+`/etc/unifi-openwrt/quirks.d/mine.yaml:4: <what is wrong>`. The error is in
+`logread`; procd restarts the daemon every 10 s and it stops again each time,
+so the AP stays gone from the controller until the file is fixed or removed.
+Restart the daemon after changing a file.
 
 Example, `/etc/unifi-openwrt/quirks.d/mine.yaml`, an AP whose LED should stay
 dark when idle:
@@ -706,7 +712,7 @@ match:                  # at least one key; each is a glob (path.Match), all mus
   driver: "mt798x*"     # true when any phy's driver matches
   # board_model: and release: work the same way
 why: bedroom, no light at night   # required
-led_idle_default: off   # off, steady or rainbow; optional
+led_idle_default: off   # off, steady or rainbow; optional; no effect yet, the daemon does not act on it
 ```
 
 A later file overrides a built-in quirk for the platforms both match.

@@ -5,13 +5,13 @@ devices only, so a report from another device helps as much as code.
 
 ## Set up
 
-`nix develop` gives you everything: Go, gopls, apk-tools 3, commitizen, gh,
-shellcheck, jq, actionlint and Node (for `npx release-please` dry runs). It also
-installs the git hooks: gofmt, `go vet` and shellcheck before a commit, a
-Conventional Commits check on the commit message (commitizen), and a branch-name
-check before a push. With direnv, `.envrc` does it for you. `nix flake check` runs
-the same checks as CI. Without Nix, install Go and shellcheck yourself and follow
-the same rules by hand.
+`nix develop` gives you everything: Go, gopls, golangci-lint, apk-tools 3,
+commitizen, gh, shellcheck, jq, actionlint and Node (for `npx release-please` dry
+runs). It also installs the git hooks: gofmt, `go vet` and shellcheck before a
+commit, a Conventional Commits check on the commit message (commitizen), and a
+branch-name check before a push. With direnv, `.envrc` does it for you.
+`nix flake check` runs the same checks as CI. Without Nix, install Go, golangci-lint
+and shellcheck yourself and follow the same rules by hand.
 
 The hooks are shared by all worktrees of the repository; run `nix develop` (or
 `direnv allow`) once in each worktree to activate them there. A worktree that has not
@@ -88,8 +88,8 @@ in a beta (hotfixes excepted).
 
 ## Before you send code
 
-- Run `gofmt -l .` (no output), `go vet ./...` and `go test ./...` (in `nix develop`
-  the hooks and `nix flake check` do this too).
+- Run `gofmt -l .` (no output), `go vet ./...`, `golangci-lint run ./...` and
+  `go test ./...` (in `nix develop` the hooks and `nix flake check` do this too).
 - One topic per pull request, rebased on `dev`, no merge commits.
 - Add a test for what you fix. Most of the code is tested with text captured
   from a real AP, so a new case is usually a few lines.
