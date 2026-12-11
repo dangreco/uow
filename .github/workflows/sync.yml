@@ -50,6 +50,7 @@ jobs:
       - name: Open the sync PR
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
           REPO: ${{ github.repository }}
           VERSION: ${{ inputs.version }}
           GOTOOLCHAIN: local
@@ -74,24 +75,23 @@ jobs:
             die "branch $branch exists without an open PR; delete it and run again"
           fi
 
-          main_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
-          gh api "repos/$REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$main_sha" >/dev/null
-
-          # One commit on the branch (made through the API, so the App is the
-          # author): the beta manifest becomes the stable version. sed keeps
-          # the file's formatting.
-          file=.release-please-manifest.beta.json
-          cur=$(gh api "repos/$REPO/contents/$file?ref=$branch")
-          old=$(jq -r .content <<<"$cur" | base64 -d)
-          new=$(printf '%s\n' "$old" | sed -E 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/')
-          jq -e --arg v "$VERSION" '.["."] == $v' <<<"$new" >/dev/null || die "cannot set the version in $file"
-          if [ "$new" != "$old" ]; then
-            gh api -X PUT "repos/$REPO/contents/$file" \
-              -f message="$title" \
-              -f content="$(printf '%s\n' "$new" | base64 -w0)" \
-              -f sha="$(jq -r .sha <<<"$cur")" \
-              -f branch="$branch" >/dev/null
+          # The branch starts from main and merges dev in (main's side of the
+          # beta manifest is unchanged since the promoted beta, so a newer
+          # value on dev merges cleanly), then one commit sets the beta
+          # manifest to the stable version. Authored by the App.
+          slug="${APP_SLUG}[bot]"
+          git config user.name "$slug"
+          git config user.email "$(gh api "users/$slug" --jq .id)+$slug@users.noreply.github.com"
+          git checkout -q -B "$branch" origin/main
+          if ! git merge --no-ff origin/dev -m "chore: merge dev into sync branch"; then
+            files=$(git diff --name-only --diff-filter=U | tr '\n' ' ')
+            die "merging dev into main conflicts in: $files; resolve by hand"
           fi
+          file=.release-please-manifest.beta.json
+          sed -E -i 's/("\."[[:space:]]*:[[:space:]]*")[^"]*"/\1'"$VERSION"'"/' "$file"
+          jq -e --arg v "$VERSION" '.["."] == $v' "$file" >/dev/null || die "cannot set the version in $file"
+          git commit -q -m "$title" -- "$file"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" "HEAD:refs/heads/$branch"
 
           # release-please walks history in commit-date order and stops at the
           # last release commit, so commits that arrive through this merge but

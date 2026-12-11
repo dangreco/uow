@@ -12,6 +12,10 @@ func at(h int) string {
 	return time.Date(2026, 12, 10, h, 0, 0, 0, time.UTC).Format(time.RFC3339)
 }
 
+func nested(m string) string {
+	return "BEGIN_NESTED_COMMIT\n" + m + "\nEND_NESTED_COMMIT\n"
+}
+
 const promoteTrailer = "chore(release): promote v0.5.0-beta.3 to stable\n\nRelease-As: 0.5.0"
 
 func TestOverrideOrderAndCutoff(t *testing.T) {
@@ -30,9 +34,9 @@ func TestOverrideOrderAndCutoff(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "BEGIN_COMMIT_OVERRIDE\n" +
-		"fix(device): oldest\n\n" +
-		"fix(inform): newer\n\n" +
 		promoteTrailer + "\n" +
+		nested("fix(device): oldest") +
+		nested("fix(inform): newer") +
 		"END_COMMIT_OVERRIDE\n"
 	if got != want {
 		t.Errorf("Override =\n%q\nwant\n%q", got, want)
@@ -85,10 +89,29 @@ func TestOverrideKeepsFullMessages(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "BEGIN_COMMIT_OVERRIDE\n" +
-		strings.TrimRight(body, "\n") + "\n\n" +
-		"fix(feed): next\n\nRelease-As: 1.2.3\n\n" +
 		"chore: sync main v0.5.0 into dev\n" +
+		nested(strings.TrimRight(body, "\n")) +
+		nested("fix(feed): next\n\nRelease-As: 1.2.3") +
 		"END_COMMIT_OVERRIDE\n"
+	if got != want {
+		t.Errorf("Override =\n%q\nwant\n%q", got, want)
+	}
+}
+
+// A breaking header and a body line that looks like a commit header stay
+// inside their own nested block, whole.
+func TestOverrideBreakingAndConventionalLookingBody(t *testing.T) {
+	breaking := "feat(openwrt)!: drop the old option\n\nBREAKING CHANGE: option x is gone"
+	tricky := "fix(inform): first\n\nfix: looks like a second commit\n\nRefs: #4"
+	got, err := Override(OverrideInput{
+		Cutoff:  at(12),
+		Commits: []OverrideCommit{{Message: tricky, Date: at(2)}, {Message: breaking, Date: at(1)}},
+		Trailer: "chore: sync main v0.5.0 into dev",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "BEGIN_COMMIT_OVERRIDE\nchore: sync main v0.5.0 into dev\n" + nested(breaking) + nested(tricky) + "END_COMMIT_OVERRIDE\n"
 	if got != want {
 		t.Errorf("Override =\n%q\nwant\n%q", got, want)
 	}
@@ -103,7 +126,7 @@ func TestOverrideStableOrderOnEqualDates(t *testing.T) {
 		},
 	}
 	got, _ := Override(in)
-	if !strings.Contains(got, "fix(a): first\n\nfix(b): second\n") {
+	if !strings.Contains(got, nested("fix(a): first")+nested("fix(b): second")) {
 		t.Errorf("equal dates changed the input order: %q", got)
 	}
 }

@@ -33,11 +33,11 @@ var conventionalHeader = regexp.MustCompile(`^(feat|fix|docs|style|refactor|perf
 // "" when there is nothing to say. release-please walks history in commit-date
 // order and stops at the last release commit, so commits that reach a branch
 // through a merge but are dated before that release are never counted. The
-// block lists their full messages, oldest first, then the trailer, so
-// release-please counts them (release-please splits the block on a blank line
-// followed by a conventional header; footers stay with the entry they follow).
-// Messages that are not conventional commits would not count anyway and are
-// left out.
+// block makes release-please count them: the trailer is the main message and
+// each older commit (full message, oldest first) is its own
+// BEGIN_NESTED_COMMIT/END_NESTED_COMMIT block, which release-please extracts
+// whatever the message looks like. Messages that are not conventional commits
+// would not count anyway and are left out.
 func Override(in OverrideInput) (string, error) {
 	cutoff, err := time.Parse(time.RFC3339, in.Cutoff)
 	if err != nil {
@@ -63,12 +63,14 @@ func Override(in OverrideInput) (string, error) {
 		return "", nil
 	}
 	slices.SortStableFunc(older, func(a, b dated) int { return a.t.Compare(b.t) })
-	entries := make([]string, 0, len(older)+1)
-	for _, d := range older {
-		entries = append(entries, d.msg)
-	}
+	var sb strings.Builder
+	sb.WriteString("BEGIN_COMMIT_OVERRIDE\n")
 	if trailer != "" {
-		entries = append(entries, trailer)
+		sb.WriteString(trailer + "\n")
 	}
-	return "BEGIN_COMMIT_OVERRIDE\n" + strings.Join(entries, "\n\n") + "\nEND_COMMIT_OVERRIDE\n", nil
+	for _, d := range older {
+		sb.WriteString("BEGIN_NESTED_COMMIT\n" + d.msg + "\nEND_NESTED_COMMIT\n")
+	}
+	sb.WriteString("END_COMMIT_OVERRIDE\n")
+	return sb.String(), nil
 }
