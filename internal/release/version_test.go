@@ -30,6 +30,7 @@ func TestNightly(t *testing.T) {
 	for _, c := range []struct{ base, semver, apk string }{
 		{"0.6.0-beta.2", "0.6.0-beta.2+nightly.202612110300.2a3f422", "0.6.0_beta2_p202612110300-r1"},
 		{"0.5.0", "0.5.0+nightly.202612110300.2a3f422", "0.5.0_p202612110300-r1"},
+		{"0.6.0-beta", "0.6.0-beta+nightly.202612110300.2a3f422", "0.6.0_beta0_p202612110300-r1"},
 	} {
 		semver, apk, err := Nightly(c.base, tm, "2a3f422d42")
 		if err != nil || semver != c.semver || apk != c.apk {

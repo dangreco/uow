@@ -7,6 +7,7 @@ package release
 import (
 	"fmt"
 	"regexp"
+	"strings"
 	"time"
 )
 
@@ -46,6 +47,11 @@ func Nightly(base string, t time.Time, sha string) (semver, apk string, err erro
 	}
 	if t.IsZero() {
 		return "", "", fmt.Errorf("nightly: no build time")
+	}
+	// apk orders a bare _beta above _beta1 and later, so a nightly of a bare
+	// beta must count as beta 0 to sort below the next beta.
+	if strings.HasSuffix(v, "_beta") {
+		v += "0"
 	}
 	if len(sha) < 7 {
 		return "", "", fmt.Errorf("nightly: commit %q is shorter than 7 characters", sha)
