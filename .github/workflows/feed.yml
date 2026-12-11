@@ -42,7 +42,8 @@ jobs:
           CGO_ENABLED: "0"
         run: |
           set -eu
-          umask 077
+          # mktemp creates the key file 0600; a umask here would make the
+          # published files unreadable to Pages.
           key=$(mktemp "$RUNNER_TEMP/apk-key.XXXXXX")
           trap 'rm -f "$key"' EXIT
           printf '%s\n' "$APK_SIGNING_KEY" > "$key"
