@@ -77,6 +77,13 @@
           sh tools/check-branch_test.sh
           touch $out
         '';
+        feed-setup = pkgs.runCommand "feed-setup-test" { } ''
+          cp -r ${./.} src
+          chmod -R u+w src
+          cd src
+          sh packaging/test/feed_setup_test.sh
+          touch $out
+        '';
       });
 
       devShells = forAllSystems (system: pkgs: {

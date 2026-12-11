@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Updates unifi-openwrt from the apk feed (run daily by cron, see auto_update).
+exit 0

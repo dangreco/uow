@@ -86,10 +86,12 @@ endef
 endif
 
 define Package/unifi-openwrt/install
-	$(INSTALL_DIR) $(1)/usr/bin $(1)/etc/init.d $(1)/etc/config
+	$(INSTALL_DIR) $(1)/usr/bin $(1)/usr/libexec $(1)/etc/init.d $(1)/etc/config $(1)/etc/apk/keys
 	$(INSTALL_BIN) $(GO_PKG_BUILD_BIN_DIR)/uow $(1)/usr/bin/uow
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/packaging/files/etc/init.d/unifi-openwrt $(1)/etc/init.d/
 	$(INSTALL_CONF) $(PKG_BUILD_DIR)/packaging/files/etc/config/unifi-openwrt $(1)/etc/config/
+	$(INSTALL_BIN) $(PKG_BUILD_DIR)/packaging/files/usr/libexec/uow-update $(1)/usr/libexec/
+	$(INSTALL_DATA) $(PKG_BUILD_DIR)/packaging/files/etc/apk/keys/uow.pem $(1)/etc/apk/keys/
 endef
 
 # Runs after OpenWrt's default_postinst (which enables the init script at
@@ -122,7 +124,13 @@ endef
 
 define Package/unifi-openwrt/postrm
 #!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] || [ ! -d /etc/unifi-openwrt ] || \
+[ -z "$${IPKG_INSTROOT}" ] || exit 0
+rm -f /etc/apk/repositories.d/uow.list
+if grep -qF /usr/libexec/uow-update /etc/crontabs/root 2>/dev/null; then
+	sed -i '\|/usr/libexec/uow-update|d' /etc/crontabs/root
+	/etc/init.d/cron restart
+fi
+[ ! -d /etc/unifi-openwrt ] || \
 	echo "unifi-openwrt: kept /etc/unifi-openwrt (adoption state); rm -rf /etc/unifi-openwrt to forget it"
 exit 0
 endef

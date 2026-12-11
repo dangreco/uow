@@ -8,7 +8,58 @@ USE_PROCD=1
 PROG=/usr/bin/uow
 STATE=/etc/unifi-openwrt/state
 
+UOW_UPDATE=/usr/libexec/uow-update
+
+# The apk feed line for the release channel and the daily auto-update cron
+# line. Runs on every start and reload (a config change reloads, which
+# restarts), also while the daemon is disabled. Paths are under ${ROOT:-} so
+# the test can run it off-device.
+feed_setup() {
+	local root=${ROOT:-} channel auto_update arch mac last prev h m cron old new list
+	config_load unifi-openwrt
+	config_get channel main channel stable
+	case "$channel" in
+		stable|beta|nightly) ;;
+		*) logger -t unifi-openwrt "unknown channel '$channel', using stable"; channel=stable ;;
+	esac
+	config_get_bool auto_update main auto_update 1
+
+	arch=
+	[ -r "$root/etc/apk/arch" ] && read -r arch < "$root/etc/apk/arch"
+	if [ -n "$arch" ]; then
+		list=$root/etc/apk/repositories.d/uow.list
+		mkdir -p "${list%/*}"
+		echo "https://dangreco.github.io/uow/$channel/$arch/packages.adb" > "$list"
+	else
+		logger -t unifi-openwrt "no /etc/apk/arch, not writing the apk feed line"
+	fi
+
+	# the update time comes from the MAC, so APs do not all update at once
+	mac=
+	[ -r "$root/sys/class/net/br-lan/address" ] && read -r mac < "$root/sys/class/net/br-lan/address"
+	last=${mac##*:}; prev=${mac%:*}; prev=${prev##*:}
+	case "$last$prev" in
+		""|*[!0-9a-fA-F]*) logger -t unifi-openwrt "no usable br-lan MAC, leaving the cron line alone"; return 0 ;;
+	esac
+	h=$((3 + 0x$last % 2))
+	m=$((0x$prev % 60))
+
+	cron=$root/etc/crontabs/root
+	old=$(cat "$cron" 2>/dev/null)
+	new=$(printf '%s\n' "$old" | grep -vF "$UOW_UPDATE")
+	[ "$auto_update" = 1 ] && new="$new${new:+
+}$m $h * * * $UOW_UPDATE"
+	[ "$new" = "$old" ] && return 0
+	mkdir -p "${cron%/*}"
+	if [ -n "$new" ]; then echo "$new" > "$cron"; else : > "$cron"; fi
+	# crond reads its crontabs at start; the test points CRON_INIT at a stub
+	if [ -n "$CRON_INIT" ]; then "$CRON_INIT" restart
+	elif [ -z "$root" ]; then /etc/init.d/cron restart
+	fi
+}
+
 start_service() {
+	feed_setup
 	config_load unifi-openwrt
 	local inform_every hw_caps mesh_uplink enabled model inform_url hostname apply profile_caps locate_beep ssh_port console
 	config_get_bool enabled main enabled 0

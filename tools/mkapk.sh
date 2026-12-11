@@ -126,9 +126,11 @@ for s in post-install post-upgrade pre-deinstall post-deinstall; do sh -n "$work
 
 # the data tree shared by every arch (the binary is added per arch)
 r=$work/root
-mkdir -p "$r/usr/bin" "$r/etc/init.d" "$r/etc/config" "$r/lib/upgrade/keep.d" "$r/lib/apk/packages"
+mkdir -p "$r/usr/bin" "$r/usr/libexec" "$r/etc/init.d" "$r/etc/config" "$r/etc/apk/keys" "$r/lib/upgrade/keep.d" "$r/lib/apk/packages"
 install -m 755 packaging/files/etc/init.d/unifi-openwrt "$r/etc/init.d/unifi-openwrt"
 install -m 644 packaging/files/etc/config/unifi-openwrt "$r/etc/config/unifi-openwrt"
+install -m 755 packaging/files/usr/libexec/uow-update "$r/usr/libexec/uow-update"
+install -m 644 packaging/files/etc/apk/keys/uow.pem "$r/etc/apk/keys/uow.pem"
 # conffiles the package does not ship go to sysupgrade's keep list
 echo /etc/unifi-openwrt/ > "$r/lib/upgrade/keep.d/$pkg"
 echo /etc/config/unifi-openwrt > "$work/conffiles"
